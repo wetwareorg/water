@@ -87,6 +87,8 @@ partial def values (cs : List Char) : Except String (List Json) := do
   | [] => return []
   | cs =>
     let (t, rest) := token cs
+    if !(rest.isEmpty || rest.head? == some ' ') then
+      throw s!"a space must follow {String.ofList t}"
     let v ← Json.parse (String.ofList t)
     return v :: (← values rest)
 

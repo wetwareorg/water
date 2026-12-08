@@ -43,6 +43,8 @@ def _json_args(s: str) -> list:
             i += 1
             continue
         v, i = _dec.raw_decode(s, i)
+        if i < len(s) and s[i] != " ":
+            raise BlueError(f"a space must follow {s[:i]!r}")
         out.append(v)
     return out
 
