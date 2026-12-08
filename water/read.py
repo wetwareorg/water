@@ -184,6 +184,11 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                     break
                 if toks[j].t == "word" and toks[j].text in BREAK:
                     break
+            ref = next((th for th in reversed(sc.things) if th.noun == base), None) if prev[-1:] == ["the"] else None
+            if ref is not None:
+                noun_at[i] = ref
+                t.used = True
+                continue
             if w in L.PLURALS and count == 1:
                 count = 2
             th = Thing(base, L.BODY_NOUNS[base], count)
