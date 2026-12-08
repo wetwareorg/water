@@ -206,6 +206,21 @@ class FlowTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             flow("A ball is thrown up at 10 m/s.", "Reach a height of 2 m by changing the speed between -10 and 10 m/s.")
 
+    def test_extreme_nearest_observable(self):
+        g = steer("Maximize the range by adjusting the angle of flight.")
+        self.assertEqual((g.observable, g.mode, g.control), ("range", "max", "angle"))
+
+    def test_period_metre_bounds_steer_length(self):
+        g = steer("A period of 1 s between 0.2 and 2 m.")
+        self.assertEqual((g.control, g.bounds), ("length", (0.2, 2.0)))
+
+    def test_body_nearest_control(self):
+        names = {"ball1", "ball2"}
+        for text in ("Hit ball2 at 1 m/s by changing the speed of ball1.", "Change the speed of ball1 so ball2 is hit at 1 m/s."):
+            g = steer(text, names)
+            self.assertEqual((g.body, g.control), ("ball1", "speed"))
+        self.assertEqual(steer("Hit ball2 at 1 m/s.", names).body, "ball2")
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)
