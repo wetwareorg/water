@@ -193,6 +193,19 @@ class FlowTest(unittest.TestCase):
                           "Hit it at 15 m/s by changing the speed between 10 and 20 m/s.")
         self.assertTrue(f.reached)
 
+    def test_minimum_time(self):
+        g = steer("Land in the minimum time.")
+        self.assertEqual((g.observable, g.mode), ("t", "min"))
+
+    def test_mixed_unit_bounds_unread(self):
+        g = steer("Land 30 m away with the angle between 5 m/s and 45 degrees.")
+        self.assertIsNone(g.bounds)
+        self.assertEqual(g.unread, ["5 m/s", "45 degrees"])
+
+    def test_negative_speed_bounds(self):
+        with self.assertRaises(ValueError):
+            flow("A ball is thrown up at 10 m/s.", "Reach a height of 2 m by changing the speed between -10 and 10 m/s.")
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)
