@@ -650,8 +650,12 @@ def build(sc: Scene, text: str) -> Node:
     else:
         rest = dyn
     fall_hint = t_hint is None
+    shared = next((x.attrs["_speed"] for x in rest if x.attrs.get("_speed", (None,))[0] is not None),
+                  (None, None)) if flags.get("each") else (None, None)
     for i, b in enumerate(rest):
         v, vread = speed_of(b)
+        if v is None:
+            v, vread = shared
         ang, aread = angle_of(b)
         h, hread = height_of(b)
         d = b.attrs.pop("_dir", (None, None))[0]
