@@ -41,7 +41,7 @@ ARTICLES = {"the", "its", "a", "an", "their"}
 CUE = {"changing", "change", "varying", "vary", "adjusting", "adjust", "tuning", "tune", "choose", "pick", "set", "launch",
        "drop", "initial", "starting", "release"}
 HOLD_BEFORE = {"keep", "keeping", "hold", "holding", "fix", "fixing"}
-HOLD_AFTER = {"fixed", "constant", "unchanged"}
+HOLD_AFTER = {"fixed", "constant", "unchanged", "held"}
 KNOWN = set().union(*(w for _, w in OBSERVE.values()), *(w for _, w in CONTROLS.values()), MAX, MIN,
                     HOLD_BEFORE, HOLD_AFTER) | set(
     """a an the of is are was were be it its to and at by in on from for so that what which how must should would
