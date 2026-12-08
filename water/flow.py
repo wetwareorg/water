@@ -232,6 +232,8 @@ def _horizon(t: Node, bid: str, impact: bool = True):
             ge = sink / b.attrs["mass"]
             u = fall * ge / vt ** 2
             need = max(need, 1.5 * vt / ge * (u + math.log(2) if u > 20 else math.acosh(math.exp(u))) + 1.0)
+    if "dt" in t.read:
+        dt = t.attrs["dt"]
     t_end = min(max(t_end, round(need, 1)), MAX_STEPS * dt)
     if dt != t.attrs["dt"] and "dt" not in t.read:
         t.set("dt", dt)
