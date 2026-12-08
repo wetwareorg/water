@@ -37,6 +37,7 @@ CONTROLS = {
     "mass": ("mass", {"mass", "heavy", "heavier", "weight", "weigh", "massive"}),
 }
 # a control word right after one of these names the control even if it also names the observable ("changing the speed")
+ARTICLES = {"the", "its", "a", "an", "their"}
 CUE = {"changing", "change", "varying", "vary", "adjusting", "adjust", "tuning", "tune", "choose", "pick", "set", "launch",
        "drop", "initial", "starting", "release"}
 KNOWN = set().union(*(w for _, w in OBSERVE.values()), *(w for _, w in CONTROLS.values()), MAX, MIN) | set(
@@ -57,6 +58,10 @@ class Goal:
     body: str | None = None
     words: dict = field(default_factory=dict)  # observable/target/control/bounds -> source words
     unread: list = field(default_factory=list)
+
+
+def _cued(words, k):
+    return k > 0 and (words[k - 1] in CUE or (k > 1 and words[k - 1] in ARTICLES and words[k - 2] in CUE))
 
 
 def steer(text: str, names=()) -> Goal:
@@ -109,7 +114,7 @@ def steer(text: str, names=()) -> Goal:
             obs = EXTREME_OBS.get(ext)
         if obs is None:
             k0 = words.index(ext) if ext else 0
-            near = sorted((abs(k - k0), k, o) for k, w in enumerate(words) if not (k > 0 and words[k - 1] in CUE)
+            near = sorted((abs(k - k0), k, o) for k, w in enumerate(words) if not _cued(words, k)
                           for o, (_, ws) in OBSERVE.items() if w in ws)
             obs = near[0][2] if near else None
             if obs and ext in ("longest", "shortest") and obs not in ("t", "period", "range"):
@@ -122,7 +127,7 @@ def steer(text: str, names=()) -> Goal:
     control = None
     skip = {"speed": "speed", "z_max": "height"}.get(obs)
     for k, w in enumerate(words):
-        cued = k > 0 and words[k - 1] in CUE
+        cued = _cued(words, k)
         c = next((c for c, (_, ws) in CONTROLS.items() if w in ws and (c != skip or cued)), None)
         if c:
             control = c
@@ -142,8 +147,12 @@ def steer(text: str, names=()) -> Goal:
             bounds = (lo, hi)
 
     low = text.lower()
-    body = next((n for n in sorted(names, key=len, reverse=True)
-                 if re.search(rf"(?<![a-z0-9]){re.escape(n.lower())}(?![a-z0-9])", low)), None)
+    hits = sorted((m.start(), -len(n), n) for n in names
+                  for m in re.finditer(rf"(?<![a-z0-9]){re.escape(n.lower())}(?![a-z0-9])", low))
+    cw = re.search(rf"(?<![a-z0-9]){re.escape(src['control'])}(?![a-z0-9])", low) if "control" in src else None
+    if cw and hits:
+        hits.sort(key=lambda h: (abs(h[0] - cw.start()), h[0], h[1]))
+    body = hits[0][2] if hits else None
     used = {x.text for x in toks if x.used}
     unread = [x.text for x in toks if not x.used and (x.t != "word" or (x.text not in KNOWN and x.text not in names))]
     unread = [u for u in unread if u not in used]
