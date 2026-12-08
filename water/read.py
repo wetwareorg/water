@@ -531,7 +531,7 @@ def build(sc: Scene, text: str) -> Node:
     scales = []  # fastest time scales the step must resolve
     joints = []
     if sc.pendulum is not None and dyn:
-        b = dyn[0]
+        b = next((x for x in dyn if "_speed" not in x.attrs and "_angle" not in x.attrs), dyn[0])
         length, lread = sc.pendulum.get("length", (1.0, None))
         ang, aread = sc.pendulum.get("angle", (10.0, None))
         top = length + 0.5 + (0.0 if ground is None else rest_z(b))
@@ -544,7 +544,7 @@ def build(sc: Scene, text: str) -> Node:
         joints.append(rod)
         if gmag > 0:
             t_hint = 4 * 2 * math.pi * math.sqrt(length / gmag)
-        rest = dyn[1:]
+        rest = [x for x in dyn if x is not b]
     elif sc.springs and dyn:
         sp = sc.springs[0]
         k, kread = sp.get("stiffness", (100.0, None))
