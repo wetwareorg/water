@@ -316,6 +316,17 @@ class ReadTest(unittest.TestCase):
         body(t, "ground").attrs["static"] = "false"
         self.assertTrue(any(e.startswith("ground:") for e in validate(t)))
 
+    def test_each_speed_stays_in_its_sentence(self):
+        t, _ = read("Two balls move at 2 m/s each. A block is dropped from 3 m.")
+        self.assertEqual(body(t, "ball2").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0])
+
+    def test_inelastic_wall_keeps_its_restitution(self):
+        t, _ = read("A ball bounces elastically on the floor and hits an inelastic wall.")
+        mats = {n.id: n.attrs["restitution"] for n in t.walk() if n.kind == "material"}
+        self.assertEqual(mats["wall.material"], 0.0)
+        self.assertEqual(mats["ground.material"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
