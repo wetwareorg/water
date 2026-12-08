@@ -327,7 +327,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 give(owner, "edge", t.v, t.text + " side")
             elif (before & {"from", "height", "high", "above"} or near & {"high", "above"}) and not near & {"away", "apart"} \
                     and _ahead_noun(toks, i, L.ROD_NOUNS | {"pendulum", "spring", "springs"}) is None:
-                give(prev_thing or nxt_thing or last(), "height", t.v, " ".join(_words(toks, i, 2)[-1:] + [t.text]))
+                below = i + 1 < len(toks) and toks[i + 1].text in {"below", "beneath", "under"}
+                words = " ".join(_words(toks, i, 2)[-1:] + [t.text] + ([toks[i + 1].text] if below else []))
+                give(prev_thing or nxt_thing or last(), "height", -t.v if below else t.v, words)
+                if below:
+                    toks[i + 1].used = True
+                    sc.surface = True
             elif near & {"deep", "depth"}:
                 sc.depth = (t.v, t.text + " deep")
             elif near & {"apart", "away", "separated", "distance", "between"}:
