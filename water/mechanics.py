@@ -261,6 +261,42 @@ def _event(events, t, a, b, speed):
         events.append({"t": t, "a": a.id, "b": b.id, "speed": speed, "at": list(a.x)})
 
 
+def _half(b):
+    return [s / 2 for s in b.shape.attrs["size"]]
+
+
+def _overlap(a, b):
+    """(normal from a to b, penetration depth) for axis-aligned boxes and spheres, or None if apart."""
+    d = sub(b.x, a.x)
+    ta, tb = a.shape.attrs["type"], b.shape.attrs["type"]
+    if ta == "sphere" and tb == "sphere":
+        dist = norm(d)
+        depth = a.shape.attrs["radius"] + b.shape.attrs["radius"] - dist
+        return (mul(d, 1 / dist) if dist > 0 else [1.0, 0.0, 0.0], depth) if depth > 0 else None
+    if ta == "box" and tb == "box":
+        ha, hb = _half(a), _half(b)
+        depths = [ha[k] + hb[k] - abs(d[k]) for k in range(3)]
+        k = min(range(3), key=lambda k: depths[k])
+        if depths[k] <= 0:
+            return None
+        n = [0.0, 0.0, 0.0]
+        n[k] = 1.0 if d[k] >= 0 else -1.0
+        return n, depths[k]
+    if ta == "sphere":
+        n, depth = _overlap(b, a) or (None, 0)
+        return (mul(n, -1), depth) if n else None
+    h, r = _half(a), b.shape.attrs["radius"]
+    q = [max(-h[k], min(h[k], d[k])) for k in range(3)]
+    gap = sub(d, q)
+    dist = norm(gap)
+    if dist > 0:
+        return (mul(gap, 1 / dist), r - dist) if dist < r else None
+    k = min(range(3), key=lambda k: h[k] - abs(d[k]))
+    n = [0.0, 0.0, 0.0]
+    n[k] = 1.0 if d[k] >= 0 else -1.0
+    return n, h[k] - abs(d[k]) + r
+
+
 def _contacts(w: World, t: float, events: list):
     gmag = norm(w.g)
     v_rest = 2 * gmag * w.dt + 1e-9
@@ -287,12 +323,10 @@ def _contacts(w: World, t: float, events: list):
         for b in dyn[i + 1:]:
             if a.shape.attrs["type"] == "point" or b.shape.attrs["type"] == "point":
                 continue
-            d = sub(b.x, a.x)
-            dist = norm(d)
-            n = mul(d, 1 / dist) if dist > 0 else [1.0, 0.0, 0.0]
-            overlap = a.ext(n) + b.ext(n) - dist
-            if overlap <= 0:
+            hit = _overlap(a, b)
+            if hit is None:
                 continue
+            n, overlap = hit
             ws = a.w + b.w
             a.x = sub(a.x, mul(n, overlap * a.w / ws))
             b.x = add(b.x, mul(n, overlap * b.w / ws))
