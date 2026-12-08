@@ -85,9 +85,11 @@ def steer(text: str, names=()) -> Goal:
     if qtys:
         i = qtys[0]
         q = toks[i]
-        near = {x.text for x in toks[max(0, i - 4):i + 4] if x.t == "word"}
         if q.dim == "length":
-            obs = "z_max" if near & OBSERVE["z_max"][1] and not near & OBSERVE["range"][1] else "range"
+            left = [x.text for x in reversed(toks[max(0, i - 4):i]) if x.t == "word"]
+            right = [x.text for x in toks[i + 1:i + 5] if x.t == "word"]
+            hit = next((o for w in left + right for o in ("z_max", "range") if w in OBSERVE[o][1]), "range")
+            obs = hit
         elif q.dim == "speed":
             obs = "speed"
         else:
