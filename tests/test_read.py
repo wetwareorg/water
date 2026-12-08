@@ -203,6 +203,25 @@ class ReadTest(unittest.TestCase):
         fluid = next(n for n in t.walk() if n.kind == "field" and n.attrs["type"] == "fluid")
         self.assertNotIn("surface", fluid.attrs)
 
+    def test_the_ball_is_the_same_ball(self):
+        t, _ = read("A ball drops from 2 m. The ball hits the floor.")
+        self.assertEqual([b.id for b in bodies(t) if not b.attrs.get("static")], ["ball"])
+
+    def test_spring_launch_from_equilibrium(self):
+        t, _ = read("A 1 kg block on a frictionless table is attached to a spring with k = 50 N/m and moves at 2 m/s.")
+        self.assertEqual(body(t, "block").attrs["position"][0], 0.0)
+        self.assertEqual(body(t, "block").attrs["velocity"], [2.0, 0.0, 0.0])
+
+    def test_stone_wall(self):
+        t, _ = read("A ball rolls toward a stone wall at 2 m/s.")
+        self.assertEqual([b.id for b in bodies(t) if not b.attrs.get("static")], ["ball"])
+        self.assertEqual(part(body(t, "wall"), "material").attrs["name"], "stone")
+
+    def test_signed_gravity_points_down(self):
+        t, _ = read("A ball is dropped from 5 m with gravity -9.81 m/s^2.")
+        g = next(n for n in t.children if n.id == "gravity")
+        self.assertEqual(g.attrs["g"], [0.0, 0.0, -9.81])
+
 
 if __name__ == "__main__":
     unittest.main()
