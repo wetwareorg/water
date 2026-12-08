@@ -228,7 +228,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                     continue
                 if name == "up" and w == "straight" and nxt not in ("up", "upward", "upwards"):
                     continue
+                if name == "up" and w == "vertically" and nxt in DIR_DOWN:
+                    t.used = True
+                    continue
                 sc.flags.setdefault(name, w)
+                if name in ("up", "down"):
+                    give(last(), "dir", name, w)
                 t.used = True
         if w == "rest" and "at" in prev:
             give(last(), "speed", 0.0, "at rest")
@@ -562,6 +567,7 @@ def build(sc: Scene, text: str) -> Node:
         v, vread = speed_of(b)
         ang, aread = angle_of(b)
         h, hread = height_of(b)
+        d = b.attrs.pop("_dir", (None, None))[0]
         x = 1.5 * i
         if fluid is not None and "surface" in fluid.attrs and h is None:
             z = 0.0 if not flags.get("submerged") else -1.0
@@ -576,9 +582,9 @@ def build(sc: Scene, text: str) -> Node:
             if ang is not None:
                 a = math.radians(ang)
                 vel = (v * math.cos(a), 0, v * math.sin(a))
-            elif flags.get("up"):
+            elif (d or flags.get("up") and "up") == "up":
                 vel = (0, 0, v)
-            elif flags.get("down"):
+            elif (d or flags.get("down") and "down") == "down":
                 vel = (0, 0, -v)
             else:
                 vel = (v, 0, 0)
@@ -614,6 +620,7 @@ def build(sc: Scene, text: str) -> Node:
     u.children += dyn + joints
     for n in u.walk():
         n.attrs.pop("_default", None)
+        n.attrs.pop("_dir", None)
     if sc.t_end:
         u.set("t_end", _r(sc.t_end[0]), sc.t_end[1])
     else:
@@ -683,7 +690,7 @@ def _body(th: Thing, name: str, flags) -> Node:
     else:
         b.set("mass", 1.0)
     b.fix("static", False)
-    for key in ("speed", "angle", "height"):
+    for key in ("speed", "angle", "height", "dir"):
         if key in at:
             b.attrs["_" + key] = at[key]
     b.children += [sh, m]
