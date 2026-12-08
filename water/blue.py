@@ -123,7 +123,7 @@ def step(s: State, line: str) -> State:
         s.unread.append(args[0])
         return s
     if verb == "make":
-        parts = rest.split()
+        parts = [w for w in rest.split(" ") if w]
         if len(parts) not in (2, 3):
             raise BlueError("make <kind> <id> [<parent>]")
         kind, nid = parts[:2]
@@ -140,7 +140,7 @@ def step(s: State, line: str) -> State:
         parent.children.append(n)
         return s
     if verb == "drop":
-        nid = rest.strip()
+        nid = rest
         n, parent = _find(s.tree, nid)
         if n is None:
             raise BlueError(f"no node {nid}")
