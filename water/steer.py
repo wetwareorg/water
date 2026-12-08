@@ -79,7 +79,8 @@ def steer(text: str, names=()) -> Goal:
                 lv, hv = (lv * unit.v, hv) if hi.dim else (lv, hv * unit.v)
             bounds = (min(lv, hv), max(lv, hv), dim)
             src["bounds"] = " ".join(x.text for x in toks[i:i + 4])
-            for x in toks[i:i + 4]:
+            btoks = toks[i:i + 4]
+            for x in btoks:
                 x.used = True
 
     qtys = [i for i, t in enumerate(toks) if t.t == "qty" and not t.used and t.dim in ("length", "speed", "time")]
@@ -132,6 +133,8 @@ def steer(text: str, names=()) -> Goal:
         if control is None or (dim and CONTROLS[control][0] != dim):
             src.pop("bounds")
             bounds = None
+            for x in btoks:
+                x.used = False
         else:
             bounds = (lo, hi)
 
