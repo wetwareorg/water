@@ -74,8 +74,8 @@ def steer(text: str, names=()) -> Goal:
             dim = hi.dim or lo.dim
             lv = lo.v
             if not lo.dim and hi.dim:
-                raw = float(re.match(r"-?[\d.e+-]+", hi.text).group(0))
-                lv *= hi.v / raw if raw else 1.0
+                unit = next(x for st in tokenize(re.sub(r"^-?[\d.e+-]+", "1", hi.text)) for x in st if x.t == "qty")
+                lv *= unit.v
             bounds = (min(lv, hi.v), max(lv, hi.v), dim)
             src["bounds"] = " ".join(x.text for x in toks[i:i + 4])
             for x in toks[i:i + 4]:
