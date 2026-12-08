@@ -157,13 +157,13 @@ def _horizon(t: Node, bid: str):
     rod, spring = _joint(t, "rod", bid), _joint(t, "spring", bid)
     if rod and g > 0:
         need = 4.5 * 2 * math.pi * math.sqrt(rod.attrs["length"] / g)
-    elif spring:
+    elif spring and spring.attrs["stiffness"] > 0:
         ends = [_body(t, spring.attrs[k]) for k in ("a", "b")]
         ms = [e.attrs["mass"] for e in ends if not e.attrs.get("static")]
         mu = ms[0] if len(ms) == 1 else ms[0] * ms[1] / (ms[0] + ms[1])
-        period = 2 * math.pi * math.sqrt(mu / spring.attrs["stiffness"])
+        period = 2 * math.pi * math.sqrt(max(mu, 0.0) / spring.attrs["stiffness"])
         need = 4.5 * period
-        if period / 20 < dt:
+        if 0 < period / 20 < dt:
             dt = _nice_floor(period / 20)
     elif g > 0:
         ground = max((c.child("shape").attrs["offset"] for c in bodies(t)
