@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -270,7 +271,7 @@ def run(a, stdin) -> int:
     if a.verb == "check":
         bad = 0
         for f in a.files:
-            errs = check(load(f))
+            errs = check(load(f)) if os.path.exists(f) else ["no such file"]
             for e in errs:
                 print(f"{f}: {e}")
             if not errs:
