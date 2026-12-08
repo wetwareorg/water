@@ -222,7 +222,7 @@ def writes(lines: list[str]) -> list[tuple[int, Node]]:
 
 def load(path) -> list[str]:
     try:
-        with open(path, encoding="utf-8") as fh:
+        with open(path, encoding="utf-8", newline="") as fh:
             text = fh.read()
     except FileNotFoundError:
         return []
@@ -232,7 +232,7 @@ def load(path) -> list[str]:
 
 
 def append(path, new: list[str]) -> None:
-    with open(path, "a", encoding="utf-8") as fh:
+    with open(path, "a", encoding="utf-8", newline="") as fh:
         fh.write("".join(l + "\n" for l in new))
 
 
