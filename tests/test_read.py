@@ -335,6 +335,27 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A steel ball is submerged in a pool of water 0.5 m deep.")
         self.assertGreater(body(t, "ball").attrs["position"][2], -0.5)
 
+    def test_speed_after_toward_target_goes_to_roller(self):
+        t, _ = read("A ball rolls toward a block at 2 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0])
+
+    def test_plural_respectively_speeds(self):
+        t, _ = read("Two balls collide head-on at 2 m/s and 1 m/s respectively.")
+        self.assertEqual(body(t, "ball1").attrs["velocity"][0], 2.0)
+        self.assertEqual(body(t, "ball2").attrs["velocity"][0], -1.0)
+
+    def test_slide_down_ramp_follows_slope(self):
+        t, _ = read("A block slides down a ramp at 2 m/s.")
+        vx, _, vz = body(t, "block").attrs["velocity"]
+        self.assertGreater(vx, 0)
+        self.assertAlmostEqual(math.hypot(vx, vz), 2.0)
+
+    def test_spring_holds_body_from_its_sentence(self):
+        t, _ = read("A block rests on the floor. A ball hangs from a spring.")
+        j = next(n for n in t.walk() if n.kind == "joint")
+        self.assertEqual(j.attrs["b"], "ball")
+
 
 if __name__ == "__main__":
     unittest.main()
