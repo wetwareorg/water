@@ -71,6 +71,8 @@ def steer(text: str, names=()) -> Goal:
         if t.t == "word" and t.text == "between" and i + 3 < len(toks) and toks[i + 2].text == "and" \
                 and toks[i + 1].t in ("num", "qty") and toks[i + 3].t in ("num", "qty"):
             lo, hi = toks[i + 1], toks[i + 3]
+            if lo.dim and hi.dim and lo.dim != hi.dim:
+                continue
             dim = hi.dim or lo.dim
             lv, hv = lo.v, hi.v
             if bool(lo.dim) != bool(hi.dim):
