@@ -125,6 +125,7 @@ def tokenize(text: str) -> list[list[Tok]]:
         sentences.append(cur)
     return sentences
 
+PAIR_WORDS = {"between", "connects", "connected", "connecting", "joins", "joined", "joining", "links", "linked"}
 LAUNCH_WORDS = {"launched", "launches", "launch", "thrown", "throws", "throw", "tossed", "tosses", "fired", "fires",
                 "kicked", "kicks", "shot", "shoots", "projected", "elevation", "horizontal", "horizontally"}
 
@@ -431,6 +432,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 give(owner, "density", t.v, t.text)
         elif t.dim == "accel":
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
+    if {x.text for x in toks} & (VERB_COLLIDE | PAIR_WORDS):
+        for th in {id(x): x for x in noun_at.values()}.values():
+            th.attrs.setdefault("role", (True, None))
     _mark(toks, {"radius", "diameter", "side", "edge", "wide", "from", "height", "high", "above", "deep", "depth",
                  "apart", "separated", "distance", "between", "long", "length", "stretched", "compressed",
                  "displaced", "pulled", "extended"})
@@ -602,21 +606,21 @@ def build(sc: Scene, text: str) -> Node:
         damping, cread = sp.get("damping", (0.0, None))
         vertical = bool(flags.get("hang")) or sc.anchor == "ceiling"
         words = set(re.findall(r"[a-z]+", text.lower()))
-        pair = len(dyn) >= 2 and not vertical and sc.anchor is None and bool(
-            words & {"between", "connects", "connected", "connecting", "joins", "joined", "joining", "links", "linked"})
-        held = dyn[:2] if pair else ([b for b in dyn if "_spring" in b.attrs] or [b for b in dyn if "_height" not in b.attrs] or dyn)[:1]
+        pair = len(dyn) >= 2 and not vertical and sc.anchor is None and bool(words & PAIR_WORDS)
+        cast = sorted(dyn, key=lambda b: "_role" not in b.attrs)
+        held = cast[:2] if pair else ([b for b in dyn if "_spring" in b.attrs] or [b for b in dyn if "_height" not in b.attrs] or dyn)[:1]
         kick = {b.id: speed_of(b) for b in held}
         if disp is None and any(v for v, _ in kick.values()):
             disp, dread = 0.0, None
         if disp is None:
             disp, dread = 0.1, None
         if pair:
-            a_b, b_b = dyn[0], dyn[1]
+            a_b, b_b = cast[0], cast[1]
             za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
             place(a_b, (0, 0, za), (kick[a_b.id][0] or 0.0, 0, 0), None, kick[a_b.id][1])
             place(b_b, (rl + disp, 0, zb), (kick[b_b.id][0] or 0.0, 0, 0), dread, kick[b_b.id][1])
             ends = (a_b.id, b_b.id)
-            rest = dyn[2:]
+            rest = cast[2:]
             mu_ = a_b.attrs["mass"] * b_b.attrs["mass"] / (a_b.attrs["mass"] + b_b.attrs["mass"])
         else:
             b = held[0]
@@ -643,7 +647,8 @@ def build(sc: Scene, text: str) -> Node:
         if damping > 0:
             scales.append(mu_ / damping / 2)
     elif flags.get("collide") and len(dyn) >= 2:
-        a_b, b_b = dyn[0], dyn[1]
+        cast = sorted(dyn, key=lambda b: "_role" not in b.attrs)
+        a_b, b_b = cast[0], cast[1]
         sep, sread = sc.sep if sc.sep else (2.0, None)
         va, varead = speed_of(a_b)
         vb, vbread = speed_of(b_b)
@@ -664,7 +669,7 @@ def build(sc: Scene, text: str) -> Node:
         for b in (a_b, b_b):
             angle_of(b)
         t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
-        rest = dyn[2:]
+        rest = cast[2:]
     elif sc.incline is not None and dyn:
         b = dyn[0]
         v, vread = speed_of(b)
@@ -752,6 +757,7 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_default", None)
         n.attrs.pop("_dir", None)
         n.attrs.pop("_spring", None)
+        n.attrs.pop("_role", None)
         if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
                 and not (n.id == "ground.material" and sc.ground_restitution):
             n.set("restitution", 1.0, flags["elastic"])
@@ -824,7 +830,7 @@ def _body(th: Thing, name: str, flags) -> Node:
     else:
         b.set("mass", 1.0)
     b.fix("static", False)
-    for key in ("speed", "angle", "height", "dir", "spring"):
+    for key in ("speed", "angle", "height", "dir", "spring", "role"):
         if key in at:
             b.attrs["_" + key] = at[key]
     b.children += [sh, m]
