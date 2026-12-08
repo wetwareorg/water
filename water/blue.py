@@ -283,6 +283,8 @@ def run(a, stdin) -> int:
         elif a.verb == "think":
             new = [l.strip() for l in a.lines]
             for l in new:
+                if "\n" in l or "\r" in l:
+                    raise BlueError(f"{l!r}: a verb is one line")
                 if l.partition(" ")[0] not in THINK:
                     raise BlueError(f"{l!r}: think takes {', '.join(THINK)}")
         else:
