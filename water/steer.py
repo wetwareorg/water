@@ -61,6 +61,7 @@ class Goal:
     body: str | None = None
     words: dict = field(default_factory=dict)  # observable/target/control/bounds -> source words
     unread: list = field(default_factory=list)
+    held: list = field(default_factory=list)  # controls the goal keeps fixed
 
 
 def _held(words, k):
@@ -150,11 +151,12 @@ def steer(text: str, names=()) -> Goal:
         obs = obs or "range"
     src["observable"] = obs
 
-    control = None
+    control, held = None, []
     skip = {"speed": "speed", "z_max": "height"}.get(obs)
     for k, w in enumerate(words):
         cued = _cued(words, k)
         if _held(words, k):
+            held += [c for c, (_, ws) in CONTROLS.items() if w in ws and words[k] not in HOLD_AFTER]
             continue
         c = next((c for c, (_, ws) in CONTROLS.items() if w in ws and (c != skip or cued)), None)
         if c:
@@ -184,4 +186,4 @@ def steer(text: str, names=()) -> Goal:
     used = {x.text for x in toks if x.used}
     unread = [x.text for x in toks if not x.used and (x.t != "word" or (x.text not in KNOWN and x.text not in names))]
     unread = [u for u in unread if u not in used]
-    return Goal(obs, mode, target, control, bounds, body, src, unread)
+    return Goal(obs, mode, target, control, bounds, body, src, unread, held)

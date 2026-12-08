@@ -261,11 +261,12 @@ def observe(tree: Node, bid: str, observable: str):
 
 def _default_control(tree, bid, goal: Goal) -> str:
     if goal.observable == "period":
-        return "length" if _joint(tree, "rod", bid) else "stiffness"
-    v = _body(tree, bid).attrs["velocity"]
-    if any(v):
-        return "angle" if goal.mode != "target" and goal.observable in ("range", "t", "z_max") else "speed"
-    return "height"
+        order = ["length" if _joint(tree, "rod", bid) else "stiffness", "mass"]
+    elif any(_body(tree, bid).attrs["velocity"]):
+        order = ["angle", "speed"] if goal.mode != "target" and goal.observable in ("range", "t", "z_max") else ["speed", "angle"]
+    else:
+        order = ["height"]
+    return next((c for c in order if c not in goal.held), order[0])
 
 
 def _bounds(x0, control, goal):
