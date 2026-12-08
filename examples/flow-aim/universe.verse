@@ -1,4 +1,4 @@
-# water/0 universe sha256:3ca0900e38d41683614307baa35334e24fd6bb80994a9bf5a6444d51d402a31c
+# water/0 universe sha256:d13b2f7f46047ea3caee15e122cd79d2dfa4fe2238914cebaef3379e040721a2
 # read: A ball is thrown at 20 m/s at 60 degrees.
 
 vec3 := struct<computes>:
@@ -102,7 +102,7 @@ BlueprintG<public>:vec3 = vec3{X := 0.0, Y := 0.0, Z := -9.80665}
 
 Blueprint<public>:universe =
     universe{
-        Id := "sha256:3ca0900e38d41683614307baa35334e24fd6bb80994a9bf5a6444d51d402a31c"
+        Id := "sha256:d13b2f7f46047ea3caee15e122cd79d2dfa4fe2238914cebaef3379e040721a2"
         Dt := 0.001
         TEnd := 11.6
         Fields := array{
@@ -110,7 +110,7 @@ Blueprint<public>:universe =
         }
         Bodies := array{
             body{Id := "ground", Static := true, Position := vec3{X := 0.0, Y := 0.0, Z := 0.0}, Velocity := vec3{X := 0.0, Y := 0.0, Z := 0.0}, Shape := shape{Type := shape_type.Plane, Normal := vec3{X := 0.0, Y := 0.0, Z := 1.0}, Offset := 0.0}, Material := material{Name := "concrete", Density := 2400.0, Restitution := 0.7, Friction := 0.7}},
-            body{Id := "ball", Static := false, Mass := 3.97935069455, Position := vec3{X := 0.0, Y := 0.0, Z := 0.1}, Velocity := vec3{X := 8.029978599297735, Y := 0.0, Z := 18.31718984165446}, Shape := shape{Type := shape_type.Sphere, Radius := 0.1}, Material := material{Name := "plastic", Density := 950.0, Restitution := 0.7, Friction := 0.35}}
+            body{Id := "ball", Static := false, Mass := 3.97935069455, Position := vec3{X := 0.0, Y := 0.0, Z := 0.1}, Velocity := vec3{X := 8.029503336940369, Y := 0.0, Z := 18.31739818212326}, Shape := shape{Type := shape_type.Sphere, Radius := 0.1}, Material := material{Name := "plastic", Density := 950.0, Restitution := 0.7, Friction := 0.35}}
         }
         Joints := array{}
     }

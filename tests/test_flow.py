@@ -271,6 +271,28 @@ class FlowTest(unittest.TestCase):
                           "Land in 20 s by changing the height.")
         self.assertTrue(f.reached)
 
+    def test_air_drop_horizon(self):
+        tree, _ = read("A steel ball is dropped from 2 m onto the floor in air.")
+        t = rewrite(tree, next(b.id for b in tree.walk() if b.kind == "body" and not b.attrs.get("static")), "height", 1.0, "steer")
+        self.assertLess(t.attrs["t_end"], 20)
+
+    def test_held_quantity_not_target(self):
+        for text in ("Keep the speed at 20 m/s and adjust the angle to land 30 m away.",
+                     "Land 30 m away with the speed fixed at 20 m/s."):
+            g = steer(text)
+            self.assertEqual((g.observable, g.target, g.unread), ("range", 30.0, []))
+
+    def test_default_control_skips_held(self):
+        _, _, _, f = flow(THROW, "Land 30 m away while keeping the speed fixed.")
+        self.assertEqual((f.control, f.reached), ("angle", True))
+
+    def test_start_splits_roots(self):
+        sc = "A ball is thrown at 20 m/s at 35.4 degrees from a 20 m cliff."
+        _, _, _, f = flow(sc, "Land 57.3 m away by changing the angle.")
+        self.assertTrue(f.alternatives)
+        _, _, _, f = flow(sc, "Land 57.1 m away by changing the angle.")
+        self.assertLess(abs(f.best.control - 35.4), 4)
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)

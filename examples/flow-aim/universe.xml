@@ -1,4 +1,4 @@
-<universe id="sha256:3ca0900e38d41683614307baa35334e24fd6bb80994a9bf5a6444d51d402a31c" engine="water/0" units="SI" axes="z-up">
+<universe id="sha256:d13b2f7f46047ea3caee15e122cd79d2dfa4fe2238914cebaef3379e040721a2" engine="water/0" units="SI" axes="z-up">
   <read>A ball is thrown at 20 m/s at 60 degrees.</read>
   <tree>
     <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
@@ -6,24 +6,24 @@
       <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" assumed="normal offset type"/>
       <material id="ground.material" name="concrete" density="2400" restitution="0.7" friction="0.7" assumed="density friction name restitution"/>
     </body>
-    <body id="ball" name="ball" mass="3.97935" static="false" position="0 0 0.1" velocity="8.02998 0 18.3172" read.name="ball" read.velocity="steer: Choose the angle so it lands 30 m away." assumed="mass position">
+    <body id="ball" name="ball" mass="3.97935" static="false" position="0 0 0.1" velocity="8.0295 0 18.3174" read.name="ball" read.velocity="steer: Choose the angle so it lands 30 m away." assumed="mass position">
       <shape id="ball.shape" type="sphere" radius="0.1" read.type="ball" assumed="radius"/>
       <material id="ball.material" name="plastic" density="950" restitution="0.7" friction="0.35" assumed="density friction name restitution"/>
     </body>
   </tree>
   <mechanics integrator="velocity-verlet" dt="0.001" t_end="11.6" steps="11600" assumed="dt t_end"/>
-  <observe energy.start="799.773" energy.end="136.732">
-    <body id="ball" position="93.1478 0 0.214394" velocity="8.02998 0 -0.187037" z_max="17.2067" t_z_max="1.868" first_contact.t="3.736" first_contact.with="ground" first_contact.speed="18.3156" first_contact.range="30"/>
-    <contact t="3.736" a="ball" b="ground" speed="18.3156"/>
-    <contact t="6.351" a="ball" b="ground" speed="12.8186"/>
-    <contact t="8.181" a="ball" b="ground" speed="8.96825"/>
-    <contact t="9.462" a="ball" b="ground" speed="6.27964"/>
-    <contact t="10.359" a="ball" b="ground" speed="4.39591"/>
-    <contact t="10.987" a="ball" b="ground" speed="3.07653"/>
-    <contact t="11.427" a="ball" b="ground" speed="2.15645"/>
+  <observe energy.start="799.773" energy.end="136.712">
+    <body id="ball" position="93.1422 0 0.214625" velocity="8.0295 0 -0.168147" z_max="17.2071" t_z_max="1.868" first_contact.t="3.736" first_contact.with="ground" first_contact.speed="18.3153" first_contact.range="29.9982"/>
+    <contact t="3.736" a="ball" b="ground" speed="18.3153"/>
+    <contact t="6.351" a="ball" b="ground" speed="12.8187"/>
+    <contact t="8.182" a="ball" b="ground" speed="8.97795"/>
+    <contact t="9.464" a="ball" b="ground" speed="6.28266"/>
+    <contact t="10.361" a="ball" b="ground" speed="4.3938"/>
+    <contact t="10.989" a="ball" b="ground" speed="3.07801"/>
+    <contact t="11.429" a="ball" b="ground" speed="2.15541"/>
   </observe>
   <unread></unread>
-  <flow runtime="type2" type1="sha256:44cd15198919b17da963b6aa3c0d77e5594f370343d944b5df31ce7972d0c071" body="ball" observe="first_contact.range" mode="target" target="30" control="angle" unit="degrees" bounds="0 90" start="60" result="66.3281" observed="30" reached="true" alternatives="23.6663" thoughts="28" read.target="30 m" read.control="angle">
+  <flow runtime="type2" type1="sha256:44cd15198919b17da963b6aa3c0d77e5594f370343d944b5df31ce7972d0c071" body="ball" observe="first_contact.range" mode="target" target="30" control="angle" unit="degrees" bounds="0 90" start="60" result="66.3296" observed="29.9982" reached="true" alternatives="23.6663" thoughts="26" read.target="30 m" read.control="angle">
     <steer>Choose the angle so it lands 30 m away.</steer>
     <think i="0" angle="60" observed="35.33" universe="sha256:44cd15198919b17da963b6aa3c0d77e5594f370343d944b5df31ce7972d0c071"/>
     <think i="1" angle="0" observed="none" universe="sha256:77bcd722e9eefe9a01e16a5a72ff1fc0dcc5806f23af077520f0a7a6983c8f98"/>
@@ -49,10 +49,8 @@
     <think i="21" angle="23.6626" observed="30.0057" universe="sha256:eb95bb4f102c6f41ca5b875b0f46d1e82b9ebf49c93ed95fd0a2376f38dfee11"/>
     <think i="22" angle="23.6622" observed="30.0058" universe="sha256:6a19bfee196902cf7f2a74fdebe0b4160eebfdc8be74a4203fefa6a97921aa25"/>
     <think i="23" angle="23.6616" observed="29.9876" universe="sha256:b3c443a85ceb1adc818896c55b9204e2eab38104daaceab4f892516a63e76937"/>
-    <think i="24" angle="66.0328" observed="30.2873" universe="sha256:b3c35ebed82a453a9726b3e0d84c0b939567a1e5ba711b3452e56c09781b8848"/>
-    <think i="25" angle="66.3254" observed="30.0032" universe="sha256:dc4fccbd533088ed43d55481034d5f33b49c413c85f3d451e85c58bb3dab4d6e"/>
-    <think i="26" angle="66.3319" observed="29.9954" universe="sha256:f709cbbd140a967457b6d199a2a3a787ddb72d44c875cdb558fa5bfbb0eef4a0"/>
-    <think i="27" angle="66.3281" observed="30" universe="sha256:3ca0900e38d41683614307baa35334e24fd6bb80994a9bf5a6444d51d402a31c"/>
+    <think i="24" angle="66.1658" observed="30.1614" universe="sha256:d39f34ffb7b73fcf11f51e93027a2abcce457e0aa5bedab1cd2d6fd44f099041"/>
+    <think i="25" angle="66.3296" observed="29.9982" universe="sha256:d13b2f7f46047ea3caee15e122cd79d2dfa4fe2238914cebaef3379e040721a2"/>
     <unread></unread>
   </flow>
 </universe>
