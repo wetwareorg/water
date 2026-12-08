@@ -354,6 +354,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             give(owner, "speed", t.v, t.text)
             if "each" in _words(toks, i, 0, 1):
                 sc.flags["each"] = "each"
+                for th in {id(x): x for x in noun_at.values()}.values():
+                    give(th, "speed", t.v, t.text)
         elif t.dim == "angle":
             launched = set(_words(toks, i, 6)) & LAUNCH_WORDS
             terrain = _ahead_noun(toks, i, L.INCLINE_NOUNS, span=1) is not None or (
@@ -650,12 +652,8 @@ def build(sc: Scene, text: str) -> Node:
     else:
         rest = dyn
     fall_hint = t_hint is None
-    shared = next((x.attrs["_speed"] for x in rest if x.attrs.get("_speed", (None,))[0] is not None),
-                  (None, None)) if flags.get("each") else (None, None)
     for i, b in enumerate(rest):
         v, vread = speed_of(b)
-        if v is None:
-            v, vread = shared
         ang, aread = angle_of(b)
         h, hread = height_of(b)
         d = b.attrs.pop("_dir", (None, None))[0]
