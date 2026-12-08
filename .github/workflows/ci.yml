@@ -37,7 +37,9 @@ jobs:
           python-version: "3.12"
       - name: install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          curl -sSfLo elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz" | sha256sum -c -
+          tar xzf elan.tar.gz && ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: build proofs and checker
         working-directory: lean
@@ -56,9 +58,13 @@ jobs:
           git remote add origin "https://github.com/${{ github.repository }}"
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${{ github.token }}" | base64 -w0)" fetch -q --depth=1 origin "${{ github.sha }}"
           git checkout -q FETCH_HEAD
-      - run: git clone -q --depth 1 https://github.com/verselang/book verse-book
+      - name: verselang/book lexer, pinned
+        run: |
+          git init -q verse-book
+          git -C verse-book fetch -q --depth 1 https://github.com/verselang/book 98ce267e03d2f3044b0e39ec3b3fade95ee65366
+          git -C verse-book checkout -q FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pygments
+      - run: pip install pygments==2.21.0
       - run: python tools/verse_lex.py verse-book examples/*/universe.verse
