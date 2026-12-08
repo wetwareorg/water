@@ -356,6 +356,11 @@ class ReadTest(unittest.TestCase):
         j = next(n for n in t.walk() if n.kind == "joint")
         self.assertEqual(j.attrs["b"], "ball")
 
+    def test_height_below_surface_is_underwater(self):
+        t, _ = read("A ball is released from 1 m below the surface of a pool.")
+        self.assertEqual(body(t, "ball").attrs["position"][2], -1.0)
+        self.assertEqual(body(t, "ball").read["position"], "from 1 m below")
+
 
 if __name__ == "__main__":
     unittest.main()
