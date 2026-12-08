@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from water.read import read
@@ -240,6 +241,30 @@ class ReadTest(unittest.TestCase):
     def test_stretched_to_length(self):
         t, _ = read("A spring with rest length 0.5 m and k = 50 N/m is stretched to 0.7 m with a 1 kg block on a frictionless table.")
         self.assertAlmostEqual(body(t, "block").attrs["position"][0], 0.2)
+
+    def test_launch_angle_beside_ramp(self):
+        t, _ = read("A ball is launched at 10 m/s at 45 degrees toward a 20 degree ramp.")
+        ramp = next(n for n in t.walk() if n.id == "incline.shape")
+        self.assertAlmostEqual(ramp.attrs["normal"][0], math.sin(math.radians(20)))
+        vx, _, vz = body(t, "ball").attrs["velocity"]
+        self.assertAlmostEqual(vx, vz)
+
+    def test_launch_angle_beside_pendulum(self):
+        t, _ = read("A ball is thrown at 40 degrees at 8 m/s. A 1 kg bob hangs from a 1 m pendulum released from 20 degrees.")
+        rod = next(c for c in t.children if c.kind == "joint")
+        self.assertEqual(rod.attrs["b"], "bob")
+        self.assertAlmostEqual(body(t, "bob").attrs["position"][0], math.sin(math.radians(20)))
+        vx, _, vz = body(t, "ball").attrs["velocity"]
+        self.assertAlmostEqual(vz / vx, math.tan(math.radians(40)))
+
+    def test_head_on_keeps_height(self):
+        t, _ = read("Two balls collide head-on at 3 m/s each, 2 m above the floor, 1 m apart.")
+        self.assertEqual(body(t, "ball1").attrs["position"][2], 2.0)
+        self.assertEqual(body(t, "ball2").attrs["position"][2], 2.0)
+
+    def test_wall_distance_from_mover(self):
+        t, _ = read("A ball rolls at 2 m/s toward a wall 3 m away. A box sits on the floor.")
+        self.assertAlmostEqual(body(t, "wall").attrs["position"][0], 3.1)
 
 
 if __name__ == "__main__":
