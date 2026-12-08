@@ -611,11 +611,14 @@ def build(sc: Scene, text: str) -> Node:
         if va is None:
             va, varead = (1.0, None)
         vb = vb or 0.0
-        za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
-        place(a_b, (-(sep / 2 + rest_z(a_b, (1, 0, 0))), 0, za), (va, 0, 0), sread, varead)
-        place(b_b, (sep / 2 + rest_z(b_b, (1, 0, 0)), 0, zb), (-vb, 0, 0), sread, vbread)
+        ha, hb = height_of(a_b), height_of(b_b)
+        ha, hb = (ha if ha[0] is not None else hb), (hb if hb[0] is not None else ha)
+        za, zb = ((h[0] if h[0] is not None else (rest_z(b) if ground else 0.0))
+                  for h, b in ((ha, a_b), (hb, b_b)))
+        place(a_b, (-(sep / 2 + rest_z(a_b, (1, 0, 0))), 0, za), (va, 0, 0), both(sread, ha[1]), varead)
+        place(b_b, (sep / 2 + rest_z(b_b, (1, 0, 0)), 0, zb), (-vb, 0, 0), both(sread, hb[1]), vbread)
         for b in (a_b, b_b):
-            angle_of(b), height_of(b)
+            angle_of(b)
         t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
         rest = dyn[2:]
     elif sc.incline is not None and dyn:
