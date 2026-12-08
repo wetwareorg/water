@@ -209,6 +209,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             sc.things.append(th)
             noun_at[i] = th
             t.used = True
+        elif w == "surface" and allwords & (set(L.MEDIUM_WORDS) - {"air"}):
+            sc.surface = True
+            t.used = True
         elif w in L.GROUND_NOUNS:
             sc.ground = sc.ground or {"words": w}
             t.used = True
