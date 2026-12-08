@@ -87,6 +87,7 @@ class Scene:
     sep: tuple | None = None
     depth: tuple | None = None
     accel: tuple | None = None
+    anchor_material: tuple | None = None
     medium_density: tuple | None = None
 
 
@@ -246,10 +247,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         if t.t != "word" or t.text not in L.MATERIAL_WORDS:
             continue
         mat = L.MATERIAL_WORDS[t.text]
-        j = _ahead_noun(toks, i, set(L.BODY_NOUNS) | L.GROUND_NOUNS | L.INCLINE_NOUNS)
+        j = _ahead_noun(toks, i, set(L.BODY_NOUNS) | L.GROUND_NOUNS | L.INCLINE_NOUNS | L.ANCHOR_NOUNS)
         if j is not None and j != i:
             target = L.PLURALS.get(toks[j].text, toks[j].text)
-            if target in L.GROUND_NOUNS:
+            if target in L.ANCHOR_NOUNS:
+                sc.anchor_material = (mat, f"{t.text} {toks[j].text}")
+            elif target in L.GROUND_NOUNS:
                 sc.ground["material"] = (mat, f"{t.text} {toks[j].text}")
             elif target in L.INCLINE_NOUNS:
                 sc.incline["material"] = (mat, f"{t.text} {toks[j].text}")
@@ -605,7 +608,7 @@ def build(sc: Scene, text: str) -> Node:
         wall = Node("body", "wall").set("name", "wall", "wall").set("static", True, "wall")
         wall.fix("position", _vec(x_w, 0, 0)).fix("velocity", _vec(0, 0, 0))
         sh = Node("shape", "wall.shape").set("type", "plane", "wall").set("normal", _vec(-1, 0, 0)).set("offset", _r(-x_w) + 0.0, sread)
-        wall.children += [sh, _material("wall", None, None, L.DEFAULT_GROUND)]
+        wall.children += [sh, _material("wall", sc.anchor_material, None, L.DEFAULT_GROUND)]
         u.children.append(wall)
         vx = max(b.attrs["velocity"][0] for b in dyn)
         if vx > 0:
