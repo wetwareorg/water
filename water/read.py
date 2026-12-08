@@ -203,7 +203,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             sc.pendulum = sc.pendulum or {"words": w}
             t.used = True
         elif w == "spring" or w == "springs":
-            sc.springs.append({"words": w})
+            if not sc.springs or w == "springs" or set(prev) & {"another", "second"}:
+                sc.springs.append({"words": w})
             t.used = True
         elif w in L.PLACES and (set(prev) & {"on", "in", "at", "outer", "orbiting"} or w in ("earth", "moon", "mars")):
             sc.gravity = (L.PLACES[w], " ".join(prev[-2:] + [w]))
