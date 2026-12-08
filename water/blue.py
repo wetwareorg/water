@@ -243,6 +243,8 @@ def load(path) -> list[str]:
             text = fh.read()
     except FileNotFoundError:
         return []
+    except UnicodeDecodeError as e:
+        raise BlueError(f"{path}: not UTF-8 ({e.reason} at byte {e.start})") from None
     if text and not text.endswith("\n"):
         raise BlueError(f"{path}: does not end with a newline")
     return text.split("\n")[:-1] if text else []
