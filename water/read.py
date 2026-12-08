@@ -49,7 +49,7 @@ KNOWN = (VERB_DROP | VERB_THROW | VERB_MOVE | VERB_COLLIDE | VERB_HANG | VERB_FL
             "tied", "released", "initially", "starts", "start", "begins", "ends", "end"})
 
 UNIT_RE = "|".join(re.escape(u) for u in sorted(L.UNITS, key=len, reverse=True))
-TOKEN_RE = re.compile(rf"(?P<num>\d+(?:\.\d+)?(?:e[-+]?\d+)?|\.\d+)\s*(?P<unit>(?:{UNIT_RE})(?![a-z0-9]))?"
+TOKEN_RE = re.compile(rf"(?P<num>(?<![a-z0-9.])-?(?:\d+(?:\.\d+)?(?:e[-+]?\d+)?|\.\d+))\s*(?P<unit>(?:{UNIT_RE})(?![a-z0-9]))?"
                       rf"|(?P<word>[a-z][a-z'\-]*)|(?P<punct>[.;!?])")
 
 
