@@ -222,6 +222,25 @@ class ReadTest(unittest.TestCase):
         g = next(n for n in t.children if n.id == "gravity")
         self.assertEqual(g.attrs["g"], [0.0, 0.0, -9.81])
 
+    def test_spring_ignores_unattached_ball(self):
+        t, _ = read("A block is attached to a wall by a spring with k = 50 N/m. A ball is dropped from 3 m.")
+        spring = next(c for c in t.children if c.kind == "joint")
+        self.assertEqual((spring.attrs["a"], spring.attrs["b"]), ("wall", "block"))
+        self.assertEqual(body(t, "ball").attrs["position"][2], 3.0)
+
+    def test_pendulum_length_after_from(self):
+        t, _ = read("A bob hangs from a 2 m pendulum released from 30 degrees.")
+        rod = next(c for c in t.children if c.kind == "joint")
+        self.assertEqual(rod.attrs["length"], 2.0)
+
+    def test_up_launch_from_ramp(self):
+        t, _ = read("A ball is launched straight up at 5 m/s from a 30 degree ramp.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 5.0])
+
+    def test_stretched_to_length(self):
+        t, _ = read("A spring with rest length 0.5 m and k = 50 N/m is stretched to 0.7 m with a 1 kg block on a frictionless table.")
+        self.assertAlmostEqual(body(t, "block").attrs["position"][0], 0.2)
+
 
 if __name__ == "__main__":
     unittest.main()
