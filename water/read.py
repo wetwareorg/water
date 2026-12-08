@@ -570,10 +570,9 @@ def build(sc: Scene, text: str) -> Node:
         if va is None:
             va, varead = (1.0, None)
         vb = vb or 0.0
-        gap = sep / 2 + max(rest_z(a_b, (1, 0, 0)), rest_z(b_b, (1, 0, 0)))
         za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
-        place(a_b, (-gap, 0, za), (va, 0, 0), sread, varead)
-        place(b_b, (gap, 0, zb), (-vb, 0, 0), sread, vbread)
+        place(a_b, (-(sep / 2 + rest_z(a_b, (1, 0, 0))), 0, za), (va, 0, 0), sread, varead)
+        place(b_b, (sep / 2 + rest_z(b_b, (1, 0, 0)), 0, zb), (-vb, 0, 0), sread, vbread)
         for b in (a_b, b_b):
             angle_of(b), height_of(b)
         t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
