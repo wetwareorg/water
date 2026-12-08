@@ -185,6 +185,23 @@ def _horizon(t: Node, bid: str):
         closing = -sum(a * x for a, x in zip(n, b.attrs["velocity"]))
         if gap > 0 and closing > 0:
             need = max(need, 2 * gap / closing + 1.0)
+    xb, vb = b.attrs["position"], b.attrs["velocity"]
+    for c in bodies(t):
+        if c is b or c.attrs.get("static") or "point" in (c.child("shape").attrs["type"], b.child("shape").attrs["type"]):
+            continue
+        d = [p - q for p, q in zip(c.attrs["position"], xb)]
+        dist = math.sqrt(sum(x * x for x in d))
+        if dist == 0:
+            continue
+        u = tuple(x / dist for x in d)
+        gap = dist - extent(b.child("shape"), u) - extent(c.child("shape"), tuple(-x for x in u))
+        closing = sum(x * (p - q) for x, p, q in zip(u, vb, c.attrs["velocity"]))
+        if gap > 0 and closing > 0:
+            need = max(need, 2 * gap / closing + 1.0)
+        size = min(extent(b.child("shape"), u), extent(c.child("shape"), u))
+        rel = math.sqrt(sum((p - q) ** 2 for p, q in zip(vb, c.attrs["velocity"])))
+        if rel > 0 and 0 < size / rel < dt:
+            dt = _nice_floor(size / rel)
     sh = b.child("shape").attrs
     for fl in (c for c in t.children if c.kind == "field" and c.attrs["type"] == "fluid"):
         if sh["type"] == "sphere":
