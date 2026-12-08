@@ -534,12 +534,18 @@ def build(sc: Scene, text: str) -> Node:
     elif sc.incline is not None and dyn:
         b = dyn[0]
         v, vread = speed_of(b)
-        angle_of(b), height_of(b)
+        angle_of(b)
+        h, hread = height_of(b)
         n = incline_n
         z = extent(b.child("shape"), n)
         rad = math.atan2(n[0], n[2])
         down = (math.cos(rad), 0, -math.sin(rad))
-        place(b, (n[0] * z, 0, n[2] * z), tuple((v or 0.0) * d for d in down), None, vread)
+        if h is not None:
+            place(b, (0, 0, h), (0, 0, -(v or 0.0)), hread, vread)
+            if gmag > 0:
+                t_hint = math.sqrt(2 * max(h, 0.0) / gmag) + 5.0
+        else:
+            place(b, (n[0] * z, 0, n[2] * z), tuple((v or 0.0) * d for d in down), None, vread)
         rest = dyn[1:]
     else:
         rest = dyn
