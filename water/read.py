@@ -88,6 +88,7 @@ class Scene:
     depth: tuple | None = None
     accel: tuple | None = None
     anchor_material: tuple | None = None
+    dt: tuple | None = None
     medium_density: tuple | None = None
 
 
@@ -216,6 +217,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             t.used = True
             if w == "gravity":
                 toks[i - 1].used = True
+        elif w in L.MEDIUM_WORDS and nxt in ("resistance", "drag") and set(prev) & {"without", "no", "ignoring", "neglecting", "ignore", "neglect"}:
+            for k in range(max(0, i - 2), i + 2):
+                if toks[k].t == "word" and toks[k].text in set(prev) | {w, nxt}:
+                    toks[k].used = True
         elif w in L.MEDIUM_WORDS and (w != "air" or nxt in ("resistance", "drag") or set(prev) & {"in", "through"}):
             name = L.MEDIUM_WORDS[w]
             sc.medium = (name, " ".join(prev[-1:] + [w]))
@@ -227,6 +232,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                             (DIR_DOWN, "down"), (DIR_SIDE, "side"), (ELASTIC, "elastic"), (INELASTIC, "inelastic"),
                             (FRICTIONLESS, "frictionless")):
             if w in group:
+                if name == "collide" and _ahead_noun(toks, i, L.ANCHOR_NOUNS) is not None:
+                    t.used = True
+                    continue
                 if name == "inelastic" and w == "together" and "stick" not in allwords and "sticks" not in allwords:
                     continue
                 if name == "up" and w == "straight" and nxt not in ("up", "upward", "upwards"):
@@ -337,7 +345,16 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             else:
                 give(owner, "angle", t.v, t.text)
         elif t.dim == "time":
-            sc.t_end = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
+            near = [k for k in range(max(0, i - 3), min(len(toks), i + 3))
+                    if toks[k].t == "word" and toks[k].text in ("step", "timestep", "time-step", "dt")]
+            if near:
+                sc.dt = (t.v, f"{t.text} {toks[near[0]].text}")
+                for k in near:
+                    toks[k].used = True
+                    if k > 0 and toks[k - 1].text == "time":
+                        toks[k - 1].used = True
+            else:
+                sc.t_end = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
         elif t.dim == "stiffness":
             if not sc.springs:
                 sc.springs.append({"words": "spring"})
@@ -474,6 +491,19 @@ def build(sc: Scene, text: str) -> Node:
     def height_of(b):
         return b.attrs.pop("_height", (None, None))
 
+    def both(*reads):
+        return " ".join(r for r in reads if r) or None
+
+    def launch(v, ang, d, default):
+        if ang is not None:
+            a = math.radians(ang)
+            return (v * math.cos(a), 0, v * math.sin(a))
+        if (d or flags.get("up") and "up") == "up":
+            return (0, 0, v)
+        if (d or flags.get("down") and "down") == "down":
+            return (0, 0, -v)
+        return (v, 0, 0) if flags.get("side") or default == "side" else (0, 0, -v)
+
     t_hint = None
     scales = []  # fastest time scales the step must resolve
     joints = []
@@ -547,10 +577,9 @@ def build(sc: Scene, text: str) -> Node:
         if va is None:
             va, varead = (1.0, None)
         vb = vb or 0.0
-        gap = sep / 2 + max(rest_z(a_b, (1, 0, 0)), rest_z(b_b, (1, 0, 0)))
         za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
-        place(a_b, (-gap, 0, za), (va, 0, 0), sread, varead)
-        place(b_b, (gap, 0, zb), (-vb, 0, 0), sread, vbread)
+        place(a_b, (-(sep / 2 + rest_z(a_b, (1, 0, 0))), 0, za), (va, 0, 0), sread, varead)
+        place(b_b, (sep / 2 + rest_z(b_b, (1, 0, 0)), 0, zb), (-vb, 0, 0), sread, vbread)
         for b in (a_b, b_b):
             angle_of(b), height_of(b)
         t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
@@ -558,14 +587,15 @@ def build(sc: Scene, text: str) -> Node:
     elif sc.incline is not None and dyn:
         b = dyn[0]
         v, vread = speed_of(b)
-        angle_of(b)
+        ang, aread = angle_of(b)
         h, hread = height_of(b)
+        d = b.attrs.pop("_dir", (None, None))[0]
         n = incline_n
         z = extent(b.child("shape"), n)
         rad = math.atan2(n[0], n[2])
         down = (math.cos(rad), 0, -math.sin(rad))
         if h is not None:
-            place(b, (0, 0, h), (0, 0, -(v or 0.0)), hread, vread)
+            place(b, (0, 0, h), launch(v or 0.0, ang, d, "down"), hread, both(vread, aread if ang is not None else None))
             if gmag > 0:
                 t_hint = math.sqrt(2 * max(h, 0.0) / gmag) + 5.0
         else:
@@ -588,18 +618,8 @@ def build(sc: Scene, text: str) -> Node:
             z = rest_z(b)
         else:
             z = 0.0
-        vel = (0.0, 0.0, 0.0)
-        if v:
-            if ang is not None:
-                a = math.radians(ang)
-                vel = (v * math.cos(a), 0, v * math.sin(a))
-            elif (d or flags.get("up") and "up") == "up":
-                vel = (0, 0, v)
-            elif (d or flags.get("down") and "down") == "down":
-                vel = (0, 0, -v)
-            else:
-                vel = (v, 0, 0)
-        place(b, (x, 0, z), vel, hread, vread if v is not None else None)
+        vel = launch(v, ang, d, "side") if v else (0.0, 0.0, 0.0)
+        place(b, (x, 0, z), vel, hread, both(vread, aread if v else None) if v is not None else None)
         if gmag > 0 and fall_hint:
             vz = vel[2]
             fall = (vz + math.sqrt(vz * vz + 2 * gmag * max(z, 0.0))) / gmag
@@ -634,7 +654,9 @@ def build(sc: Scene, text: str) -> Node:
             drag = 6 * math.pi * fluid.attrs["viscosity"] * r + 0.5 * fluid.attrs["density"] * cd * area * speed
             if drag > 0:
                 scales.append(b.attrs["mass"] / drag / 2)
-    if scales and min(scales) < u.attrs["dt"]:
+    if sc.dt:
+        u.set("dt", _r(sc.dt[0]), sc.dt[1])
+    elif scales and min(scales) < u.attrs["dt"]:
         e = 10.0 ** math.floor(math.log10(min(scales)))
         u.set("dt", _r(math.floor(min(scales) / e) * e))
     u.children += dyn + joints

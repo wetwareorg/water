@@ -139,7 +139,7 @@
    ],
    "read": {
     "name": "ball",
-    "velocity": "20 m/s"
+    "velocity": "20 m/s 45 degrees"
    },
    "assumed": [
     "mass",

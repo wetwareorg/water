@@ -149,6 +149,36 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A rubber ball is dropped from 2 m and bounces elastically.")
         self.assertEqual(part(body(t, "ground"), "material").attrs["restitution"], 1.0)
 
+    def test_time_step_is_dt(self):
+        t, unread = read("A ball is dropped from 10 m for 2 s with a time step of 1 ms.")
+        self.assertEqual((t.attrs["dt"], t.attrs["t_end"]), (0.001, 2.0))
+        self.assertEqual(unread, [])
+
+    def test_horizontal_launch_above_ramp(self):
+        t, _ = read("A ball is launched horizontally at 3 m/s from 2 m above a 30 degree ramp.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [3.0, 0.0, 0.0])
+
+    def test_toward_wall_with_another_body(self):
+        t, _ = read("A ball rolls toward a wall at 2 m/s. A box sits on the floor.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "box").attrs["velocity"], [0.0, 0.0, 0.0])
+
+    def test_without_air_resistance(self):
+        t, unread = read("A ball is thrown at 10 m/s without air resistance.")
+        self.assertEqual([n.id for n in t.children if n.kind == "field"], ["gravity"])
+        self.assertIn("ground", [n.id for n in t.children])
+        self.assertEqual(unread, [])
+
+    def test_unequal_head_on_gap(self):
+        t, _ = read("A 1 cm ball and a 10 cm ball collide head-on at 2 m/s each, 1 m apart.")
+        a, b = body(t, "ball1"), body(t, "ball2")
+        gap = b.attrs["position"][0] - a.attrs["position"][0] - 0.005 - 0.05
+        self.assertAlmostEqual(gap, 1.0)
+
+    def test_angle_in_velocity_provenance(self):
+        t, _ = read("A ball is thrown at 10 m/s at 45 degrees.")
+        self.assertIn("45", body(t, "ball").read["velocity"])
+
 
 if __name__ == "__main__":
     unittest.main()
