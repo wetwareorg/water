@@ -217,6 +217,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             t.used = True
             if w == "gravity":
                 toks[i - 1].used = True
+        elif w in L.MEDIUM_WORDS and nxt in ("resistance", "drag") and set(prev) & {"without", "no", "ignoring", "neglecting", "ignore", "neglect"}:
+            for k in range(max(0, i - 2), i + 2):
+                if toks[k].t == "word" and toks[k].text in set(prev) | {w, nxt}:
+                    toks[k].used = True
         elif w in L.MEDIUM_WORDS and (w != "air" or nxt in ("resistance", "drag") or set(prev) & {"in", "through"}):
             name = L.MEDIUM_WORDS[w]
             sc.medium = (name, " ".join(prev[-1:] + [w]))
