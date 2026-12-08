@@ -10,6 +10,10 @@ def main (args : List String) : IO UInt32 := do
   let mut ok := true
   for p in args do
     let text ← IO.FS.readFile p
+    if !text.isEmpty && !text.endsWith "\n" then
+      IO.println s!"{p}: does not end with a newline"
+      ok := false
+      continue
     let lines := (text.splitOn "\n").dropLast
     match Blue.replay lines with
     | .error e =>
