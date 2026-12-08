@@ -110,6 +110,28 @@ class BlueTest(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn("an earlier line was changed", r.stdout)
 
+    def test_cli_refuses_without_touching_the_file(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "u.blue"
+            r = water("blue", "think", str(f), "make universe u", "fix u.dt 0.01", "fix u.t_end 1", "fix u.gravity [0,0,-9.81]")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("no blueprint", r.stderr)
+            self.assertFalse(f.exists())
+            self.assertEqual(water("blue", "read", str(f), "A 2 kg steel ball is dropped from 10 m.").returncode, 0)
+            before = f.read_bytes()
+            r = water("blue", "think", str(f), 'fix ball.position [\n0,\n0,\n20]')
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("one line", r.stderr)
+            self.assertEqual(f.read_bytes(), before)
+            f.write_bytes(before.replace(b"\n", b"\r\n", 1))
+            self.assertEqual(water("blue", "check", str(f)).returncode, 1)
+            f.write_bytes(before.replace(b'"SI"', b'"US"', 1))
+            tampered = f.read_bytes()
+            r = water("blue", "think", str(f), 'set ball.mass 3 "3 kg"')
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("an earlier line was changed", r.stderr)
+            self.assertEqual(f.read_bytes(), tampered)
+
     def test_bad_lines(self):
         for line, msg in (("jump ball", "unknown verb"), ("fix ball", "is not <id>.<attr>"), ('read "a" "b"', "one JSON string"),
                           ("make shape s.shape nowhere", "the first node made is the root")):
