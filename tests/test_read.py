@@ -179,6 +179,30 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A ball is thrown at 10 m/s at 45 degrees.")
         self.assertIn("45", body(t, "ball").read["velocity"])
 
+    def test_dt_then_duration(self):
+        t, unread = read("A ball is dropped from 10 m, dt 10 ms for 2 s.")
+        self.assertEqual((t.attrs["dt"], t.attrs["t_end"]), (0.01, 2.0))
+        self.assertEqual(unread, [])
+
+    def test_speeds_respectively(self):
+        t, _ = read("A 1 kg ball and a 2 kg ball collide head-on at 3 m/s and 1 m/s respectively.")
+        self.assertEqual(body(t, "ball1").attrs["velocity"][0], 3.0)
+        self.assertEqual(body(t, "ball2").attrs["velocity"][0], -1.0)
+
+    def test_wall_distance_away(self):
+        t, _ = read("A ball rolls toward a wall from 5 m away at 2 m/s.")
+        self.assertEqual(body(t, "ball").attrs["position"][2], 0.1)
+        self.assertAlmostEqual(body(t, "wall").attrs["position"][0], 5.1)
+
+    def test_spring_keeps_other_body_height(self):
+        t, _ = read("A 1 kg block hangs from a spring with k = 50 N/m. A ball is dropped from 3 m.")
+        self.assertEqual(body(t, "ball").attrs["position"][2], 3.0)
+
+    def test_air_has_no_surface(self):
+        t, _ = read("A light ball floats in air.")
+        fluid = next(n for n in t.walk() if n.kind == "field" and n.attrs["type"] == "fluid")
+        self.assertNotIn("surface", fluid.attrs)
+
 
 if __name__ == "__main__":
     unittest.main()

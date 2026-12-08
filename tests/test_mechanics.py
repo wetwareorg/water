@@ -142,6 +142,11 @@ class MechanicsTest(unittest.TestCase):
         hits = [e["speed"] for e in o["events"] if e.get("b") == "ground"]
         self.assertAlmostEqual(hits[1], hits[0], delta=0.02 * hits[0])
 
+    def test_gentle_wall_impact_bounces(self):
+        o = run("A ball rolls toward a wall at 0.01 m/s from 0.01 m away.")
+        self.assertTrue(any(e.get("b") == "wall" for e in o["events"]))
+        self.assertLess(o["bodies"]["ball"]["velocity"][0], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
