@@ -557,6 +557,7 @@ def build(sc: Scene, text: str) -> Node:
         rest = dyn[1:]
     else:
         rest = dyn
+    fall_hint = t_hint is None
     for i, b in enumerate(rest):
         v, vread = speed_of(b)
         ang, aread = angle_of(b)
@@ -582,10 +583,10 @@ def build(sc: Scene, text: str) -> Node:
             else:
                 vel = (v, 0, 0)
         place(b, (x, 0, z), vel, hread, vread if v is not None else None)
-        if gmag > 0 and t_hint is None:
+        if gmag > 0 and fall_hint:
             vz = vel[2]
             fall = (vz + math.sqrt(vz * vz + 2 * gmag * max(z, 0.0))) / gmag
-            t_hint = 10.0 if fluid is not None else 3 * fall + 1.0
+            t_hint = max(t_hint or 0.0, 10.0 if fluid is not None else 3 * fall + 1.0)
     if sc.anchor == "wall" and sc.pendulum is None and not sc.springs and dyn:
         dist, sread = sc.sep if sc.sep else (2.0, None)
         x_w = max(b.attrs["position"][0] + rest_z(b, (1, 0, 0)) for b in dyn) + dist
