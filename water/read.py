@@ -621,7 +621,8 @@ def build(sc: Scene, text: str) -> Node:
             if gmag > 0:
                 t_hint = math.sqrt(2 * max(h, 0.0) / gmag) + 5.0
         else:
-            place(b, (n[0] * z, 0, n[2] * z), tuple((v or 0.0) * d for d in down), None, vread)
+            vel = launch(v or 0.0, ang, d, "down") if ang is not None or d else tuple((v or 0.0) * c for c in down)
+            place(b, (n[0] * z, 0, n[2] * z), vel, None, both(vread, aread if ang is not None else None))
         rest = dyn[1:]
     else:
         rest = dyn
