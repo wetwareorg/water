@@ -174,6 +174,8 @@ def _horizon(t: Node, bid: str, impact: bool = True):
         if 0 < period / 20 < dt:
             dt = _nice_floor(period / 20)
     else:
+        if g > 0 and b.attrs["velocity"][2] > 0:
+            need = 1.5 * b.attrs["velocity"][2] / g + 1.0
         ground = max((c.child("shape").attrs["offset"] for c in bodies(t)
                       if c.child("shape").attrs["type"] == "plane" and c.child("shape").attrs["normal"][2] > 0), default=None)
         if ground is not None:
