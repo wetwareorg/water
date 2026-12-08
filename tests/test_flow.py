@@ -43,6 +43,7 @@ class SteerTest(unittest.TestCase):
         self.assertEqual(steer("Hit the ground at 10 m/s by changing the launch speed.").control, "speed")
         self.assertEqual(steer("Reach 5 m high, between 1 and 3 m.").control, "height")
         self.assertEqual(steer("Make ball2 land 3 m away.", {"ball1", "ball2"}).body, "ball2")
+        self.assertEqual(steer("Reach a height of 5 m before landing.").observable, "z_max")
         g = steer("Land in the shortest time.")
         self.assertEqual((g.observable, g.mode), ("t", "min"))
 
@@ -108,6 +109,18 @@ class FlowTest(unittest.TestCase):
         _, _, _, f = flow("Two balls of 1 kg are joined by a spring with k = 10 N/m.", "A period of 1 s.")
         self.assertEqual(f.body, "ball2")
         self.assertAlmostEqual(f.best.control, 4 * math.pi**2 * 0.5, delta=0.1)
+
+    def test_zero_stiffness_bound(self):
+        _, _, _, f = flow("A 1 kg block on a frictionless table is attached to a spring with k = 25 N/m and stretched 0.2 m.",
+                          "A period of 1 s, stiffness between 0 and 100 N/m.")
+        self.assertEqual(f.bounds, (0.0, 100.0))
+        self.assertAlmostEqual(f.best.control, 4 * math.pi**2, delta=0.2)
+
+    def test_read_t_end_is_kept(self):
+        _, tree, obs, f = flow("A ball is thrown at 20 m/s at 30 degrees. Simulate for 1 s.", "Land 30 m away.")
+        self.assertEqual(tree.attrs["t_end"], 1.0)
+        self.assertFalse(f.reached)
+        self.assertLessEqual(obs["bodies"]["ball"]["first_contact"]["t"], 1.0)
 
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
