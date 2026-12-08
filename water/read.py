@@ -266,7 +266,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         before = set(_words(toks, i, 3))
         j = _ahead_noun(toks, i, set(L.BODY_NOUNS))
         nxt_thing = noun_at.get(j) if j is not None else None
-        owner = nxt_thing or last()
+        prv = [k for k in noun_at if k < i]
+        prev_thing = noun_at[max(prv)] if prv else None
+        if nxt_thing is not None and prev_thing is not None and any(
+                x.t == "word" and x.text in BREAK for x in toks[i + 1:j]):
+            nxt_thing = None
+        owner = nxt_thing or prev_thing or last()
         t.used = True
         if t.dim == "mass":
             give(owner, "mass", t.v, t.text)
@@ -279,7 +284,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             elif near & {"side", "edge", "wide", "sides"}:
                 give(owner, "edge", t.v, t.text + " side")
             elif before & {"from", "height", "high", "above"} or near & {"high", "above"}:
-                give(last() or nxt_thing, "height", t.v, " ".join(_words(toks, i, 2)[-1:] + [t.text]))
+                give(prev_thing or nxt_thing or last(), "height", t.v, " ".join(_words(toks, i, 2)[-1:] + [t.text]))
             elif near & {"deep", "depth"}:
                 sc.depth = (t.v, t.text + " deep")
             elif near & {"apart", "away", "separated", "distance", "between"}:
