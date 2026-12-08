@@ -131,7 +131,8 @@ def steer(text: str, names=()) -> Goal:
     if bounds is not None:
         lo, hi, dim = bounds
         if control is None:
-            control = next((c for c, (d, _) in CONTROLS.items() if d == dim), None)
+            order = ["length", "stiffness", "mass"] if obs == "period" else list(CONTROLS)
+            control = next((c for c in order if CONTROLS[c][0] == dim), None)
         if control is None or (dim and CONTROLS[control][0] != dim):
             src.pop("bounds")
             bounds = None
