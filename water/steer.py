@@ -117,8 +117,14 @@ def steer(text: str, names=()) -> Goal:
         k0 = words.index(ext) if ext else 0
         near = sorted((abs(k - k0), k, o) for k, w in enumerate(words) if not _cued(words, k)
                       for o, (_, ws) in OBSERVE.items() if w in ws)
-        if ext and not any(ext in ws for _, ws in OBSERVE.values()) and near and near[0][0] <= 1:
-            obs = near[0][2]
+        if ext and not any(ext in ws for _, ws in OBSERVE.values()):
+            j, head = k0 + 1, None
+            while j < len(words) and not _cued(words, j):
+                o = next((o for o, (_, ws) in OBSERVE.items() if words[j] in ws), None)
+                if o is None:
+                    break
+                head, j = o, j + 1
+            obs = head or obs
         if obs is None:
             obs = near[0][2] if near else None
             if obs and ext in ("longest", "shortest") and obs not in ("t", "period", "range"):
