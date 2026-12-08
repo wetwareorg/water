@@ -168,7 +168,8 @@ def _horizon(t: Node, bid: str, impact: bool = True):
         ends = [_body(t, spring.attrs[k]) for k in ("a", "b")]
         ms = [e.attrs["mass"] for e in ends if not e.attrs.get("static")]
         mu = ms[0] if len(ms) == 1 else ms[0] * ms[1] / (ms[0] + ms[1])
-        period = 2 * math.pi * math.sqrt(max(mu, 0.0) / spring.attrs["stiffness"])
+        w2 = spring.attrs["stiffness"] / mu - (spring.attrs["damping"] / (2 * mu)) ** 2 if mu > 0 else 0.0
+        period = 2 * math.pi / math.sqrt(w2 if w2 > 0 else spring.attrs["stiffness"] / max(mu, 1e-300))
         need = 4.5 * period
         if 0 < period / 20 < dt:
             dt = _nice_floor(period / 20)
