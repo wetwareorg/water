@@ -113,7 +113,7 @@ def _usable(tree, bid, control) -> str | None:
     return None
 
 
-def rewrite(tree: Node, bid: str, control: str, x: float, words: str) -> Node:
+def rewrite(tree: Node, bid: str, control: str, x: float, words: str, impact: bool = True) -> Node:
     """One production of the derivation: the tree with `control` of body `bid` set to x."""
     t = copy.deepcopy(tree)
     b = _body(t, bid)
@@ -144,7 +144,7 @@ def rewrite(tree: Node, bid: str, control: str, x: float, words: str) -> Node:
         _joint(t, "spring", bid).set("stiffness", x, why)
     else:
         b.set("mass", x, why)
-    _horizon(t, bid)
+    _horizon(t, bid, impact)
     return t
 
 
@@ -153,8 +153,10 @@ def _nice_floor(x):
     return math.floor(x / e) * e
 
 
-def _horizon(t: Node, bid: str):
-    """Keep dt and t_end long enough to see what the goal asks about, after a rewrite."""
+def _horizon(t: Node, bid: str, impact: bool = True):
+    """Keep dt and t_end long enough to see what the goal asks about, after a rewrite.
+
+    `impact`: the goal is an impact speed, so wait for the body to reach a wall or another body."""
     b = _body(t, bid)
     g = _gmag(t)
     dt, t_end = t.attrs["dt"], t.attrs["t_end"]
@@ -179,7 +181,7 @@ def _horizon(t: Node, bid: str):
             need = 1.5 * (vz + math.sqrt(vz * vz + 2 * g * max(z, 0.0))) / g + 1.0
     for c in bodies(t):
         n, off = c.child("shape").attrs.get("normal"), c.child("shape").attrs.get("offset")
-        if c is b or n is None or abs(n[2]) > 0.5:
+        if not impact or c is b or n is None or abs(n[2]) > 0.5:
             continue
         gap = sum(a * x for a, x in zip(n, b.attrs["position"])) - off - extent(b.child("shape"), tuple(-x for x in n))
         closing = -sum(a * x for a, x in zip(n, b.attrs["velocity"]))
@@ -196,7 +198,7 @@ def _horizon(t: Node, bid: str):
         u = tuple(x / dist for x in d)
         gap = dist - extent(b.child("shape"), u) - extent(c.child("shape"), tuple(-x for x in u))
         closing = sum(x * (p - q) for x, p, q in zip(u, vb, c.attrs["velocity"]))
-        if gap > 0 and closing > 0:
+        if impact and gap > 0 and closing > 0:
             need = max(need, 2 * gap / closing + 1.0)
         size = min(extent(b.child("shape"), u), extent(c.child("shape"), u))
         rel = math.sqrt(sum((p - q) ** 2 for p, q in zip(vb, c.attrs["velocity"])))
@@ -301,7 +303,7 @@ def flow(scene: str, goal_text: str):
 
     def ev(u):
         x = back(u)
-        t = rewrite(tree, body.id, control, x, words)
+        t = rewrite(tree, body.id, control, x, words, impact=goal.observable == "speed")
         o, obs = observe(t, body.id, goal.observable)
         th = Think(x, o, cost(o), tree_id(t))
         f.thoughts.append(th)
