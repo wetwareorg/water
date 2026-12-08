@@ -263,7 +263,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                     t.used = True
                     continue
                 sc.flags.setdefault(name, w)
-                if name in ("up", "down"):
+                if name in ("up", "down", "side"):
                     give(last(), "dir", name, w)
                 t.used = True
         if w == "rest" and "at" in prev:
