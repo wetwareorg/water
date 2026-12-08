@@ -630,6 +630,8 @@ def build(sc: Scene, text: str) -> Node:
     for n in u.walk():
         n.attrs.pop("_default", None)
         n.attrs.pop("_dir", None)
+        if n.kind == "material" and flags.get("elastic"):
+            n.set("restitution", 1.0, flags["elastic"])
     if sc.t_end:
         u.set("t_end", _r(sc.t_end[0]), sc.t_end[1])
     else:
