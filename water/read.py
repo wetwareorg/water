@@ -544,13 +544,16 @@ def build(sc: Scene, text: str) -> Node:
             disp, dread = -sp["compress"][0], sp["compress"][1]
         damping, cread = sp.get("damping", (0.0, None))
         vertical = bool(flags.get("hang")) or sc.anchor == "ceiling"
-        held = dyn[:2] if len(dyn) >= 2 and not vertical else dyn[:1]
+        words = set(re.findall(r"[a-z]+", text.lower()))
+        pair = len(dyn) >= 2 and not vertical and sc.anchor is None and bool(
+            words & {"between", "connects", "connected", "connecting", "joins", "joined", "joining", "links", "linked"})
+        held = dyn[:2] if pair else ([b for b in dyn if "_height" not in b.attrs] or dyn)[:1]
         kick = {b.id: speed_of(b) for b in held}
         if disp is None and any(v for v, _ in kick.values()):
             disp, dread = 0.0, None
         if disp is None:
             disp, dread = 0.1, None
-        if len(dyn) >= 2 and not vertical:
+        if pair:
             a_b, b_b = dyn[0], dyn[1]
             za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
             place(a_b, (0, 0, za), (kick[a_b.id][0] or 0.0, 0, 0), None, kick[a_b.id][1])
@@ -559,7 +562,7 @@ def build(sc: Scene, text: str) -> Node:
             rest = dyn[2:]
             mu_ = a_b.attrs["mass"] * b_b.attrs["mass"] / (a_b.attrs["mass"] + b_b.attrs["mass"])
         else:
-            b = dyn[0]
+            b = held[0]
             if vertical:
                 top = rl + abs(disp) + 2.0
                 anchor = _anchor(sc.anchor or "ceiling", (0, 0, top), sc.anchor)
@@ -571,9 +574,9 @@ def build(sc: Scene, text: str) -> Node:
                 place(b, (disp, 0, z), (kick[b.id][0] or 0.0, 0, 0), dread, kick[b.id][1])
             u.children.append(anchor)
             ends = (anchor.id, b.id)
-            rest = dyn[1:]
+            rest = [x for x in dyn if x is not b]
             mu_ = b.attrs["mass"]
-        for b in dyn[:len(dyn) - len(rest)]:
+        for b in held:
             speed_of(b), angle_of(b), height_of(b)
         spring = Node("joint", "spring").set("type", "spring", sp["words"]).fix("a", ends[0]).fix("b", ends[1])
         spring.set("stiffness", _r(k), kread).set("rest_length", _r(rl), rlread).set("damping", _r(damping), cread)
