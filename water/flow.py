@@ -393,6 +393,7 @@ def flow(scene: str, goal_text: str):
     if goal.mode == "target" and inside and th0.observed is not None \
             and abs(th0.observed - goal.target) <= _tol(goal.target):
         roots.append(th0)
+    roots = list({r.control: r for r in roots}.values())
     if roots:
         roots.sort(key=lambda r: abs(fwd(r.control) - fwd(x0)) if x0 > 0 or not log else r.control)
         f.best, f.alternatives = roots[0], roots[1:]
