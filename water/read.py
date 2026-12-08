@@ -88,6 +88,7 @@ class Scene:
     depth: tuple | None = None
     accel: tuple | None = None
     anchor_material: tuple | None = None
+    dt: tuple | None = None
     medium_density: tuple | None = None
 
 
@@ -337,7 +338,16 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             else:
                 give(owner, "angle", t.v, t.text)
         elif t.dim == "time":
-            sc.t_end = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
+            near = [k for k in range(max(0, i - 3), min(len(toks), i + 3))
+                    if toks[k].t == "word" and toks[k].text in ("step", "timestep", "time-step", "dt")]
+            if near:
+                sc.dt = (t.v, f"{t.text} {toks[near[0]].text}")
+                for k in near:
+                    toks[k].used = True
+                    if k > 0 and toks[k - 1].text == "time":
+                        toks[k - 1].used = True
+            else:
+                sc.t_end = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
         elif t.dim == "stiffness":
             if not sc.springs:
                 sc.springs.append({"words": "spring"})
@@ -634,7 +644,9 @@ def build(sc: Scene, text: str) -> Node:
             drag = 6 * math.pi * fluid.attrs["viscosity"] * r + 0.5 * fluid.attrs["density"] * cd * area * speed
             if drag > 0:
                 scales.append(b.attrs["mass"] / drag / 2)
-    if scales and min(scales) < u.attrs["dt"]:
+    if sc.dt:
+        u.set("dt", _r(sc.dt[0]), sc.dt[1])
+    elif scales and min(scales) < u.attrs["dt"]:
         e = 10.0 ** math.floor(math.log10(min(scales)))
         u.set("dt", _r(math.floor(min(scales) / e) * e))
     u.children += dyn + joints
