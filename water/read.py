@@ -484,6 +484,16 @@ def build(sc: Scene, text: str) -> Node:
     def height_of(b):
         return b.attrs.pop("_height", (None, None))
 
+    def launch(v, ang, d, default):
+        if ang is not None:
+            a = math.radians(ang)
+            return (v * math.cos(a), 0, v * math.sin(a))
+        if (d or flags.get("up") and "up") == "up":
+            return (0, 0, v)
+        if (d or flags.get("down") and "down") == "down":
+            return (0, 0, -v)
+        return (v, 0, 0) if flags.get("side") or default == "side" else (0, 0, -v)
+
     t_hint = None
     scales = []  # fastest time scales the step must resolve
     joints = []
@@ -568,14 +578,15 @@ def build(sc: Scene, text: str) -> Node:
     elif sc.incline is not None and dyn:
         b = dyn[0]
         v, vread = speed_of(b)
-        angle_of(b)
+        ang, aread = angle_of(b)
         h, hread = height_of(b)
+        d = b.attrs.pop("_dir", (None, None))[0]
         n = incline_n
         z = extent(b.child("shape"), n)
         rad = math.atan2(n[0], n[2])
         down = (math.cos(rad), 0, -math.sin(rad))
         if h is not None:
-            place(b, (0, 0, h), (0, 0, -(v or 0.0)), hread, vread)
+            place(b, (0, 0, h), launch(v or 0.0, ang, d, "down"), hread, vread)
             if gmag > 0:
                 t_hint = math.sqrt(2 * max(h, 0.0) / gmag) + 5.0
         else:
@@ -598,17 +609,7 @@ def build(sc: Scene, text: str) -> Node:
             z = rest_z(b)
         else:
             z = 0.0
-        vel = (0.0, 0.0, 0.0)
-        if v:
-            if ang is not None:
-                a = math.radians(ang)
-                vel = (v * math.cos(a), 0, v * math.sin(a))
-            elif (d or flags.get("up") and "up") == "up":
-                vel = (0, 0, v)
-            elif (d or flags.get("down") and "down") == "down":
-                vel = (0, 0, -v)
-            else:
-                vel = (v, 0, 0)
+        vel = launch(v, ang, d, "side") if v else (0.0, 0.0, 0.0)
         place(b, (x, 0, z), vel, hread, vread if v is not None else None)
         if gmag > 0 and fall_hint:
             vz = vel[2]
