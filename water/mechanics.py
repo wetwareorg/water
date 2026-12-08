@@ -329,6 +329,8 @@ def simulate(tree: Node, trace_every: int = 0):
     for k in range(steps):
         step(w, t, events)
         t = (k + 1) * w.dt
+        if not all(math.isfinite(c) for b in dyn for c in b.x + b.v):
+            raise ValueError(f"simulation diverged at t={t:g} s; dt={w.dt:g} s is too large")
         for b in dyn:
             tr = track[b.id]
             if b.x[2] > tr["z_max"]:

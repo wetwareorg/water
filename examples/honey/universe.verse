@@ -1,4 +1,4 @@
-# water/0 universe sha256:a7fd5e1214506bf3592610aa452d53c79ef97f8ef3c8ba2d5c4f7a588f974489
+# water/0 universe sha256:78e9c8fca3427a15de77a1fb09babe78fc8a3a132d42bffc012d82e78db34e42
 # read: A 5 mm steel marble falls through honey from 0.5 m.
 
 vec3 := struct<computes>:
@@ -102,8 +102,8 @@ BlueprintG<public>:vec3 = vec3{X := 0.0, Y := 0.0, Z := -9.80665}
 
 Blueprint<public>:universe =
     universe{
-        Id := "sha256:a7fd5e1214506bf3592610aa452d53c79ef97f8ef3c8ba2d5c4f7a588f974489"
-        Dt := 0.001
+        Id := "sha256:78e9c8fca3427a15de77a1fb09babe78fc8a3a132d42bffc012d82e78db34e42"
+        Dt := 0.0005
         TEnd := 10.0
         Fields := array{
             force_field{Id := "gravity", Type := field_type.Gravity, G := vec3{X := 0.0, Y := 0.0, Z := -9.80665}},

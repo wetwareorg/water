@@ -589,6 +589,19 @@ def build(sc: Scene, text: str) -> Node:
         vx = max(b.attrs["velocity"][0] for b in dyn)
         if vx > 0:
             t_hint = max(t_hint or 0.0, 2 * dist / vx + 1.0)
+    if fluid is not None and fluid.attrs["viscosity"] > 0:
+        for b in dyn:
+            sh = b.child("shape")
+            if sh.attrs["type"] == "sphere":
+                r = sh.attrs["radius"]
+            elif sh.attrs["type"] == "box":
+                r = (3 * math.prod(sh.attrs["size"]) / (4 * math.pi)) ** (1 / 3)
+            else:
+                continue
+            tau = b.attrs["mass"] / (6 * math.pi * fluid.attrs["viscosity"] * r)
+            if tau / 2 < u.attrs["dt"]:
+                e = 10.0 ** math.floor(math.log10(tau / 2))
+                u.set("dt", _r(math.floor(tau / 2 / e) * e))
     u.children += dyn + joints
     for n in u.walk():
         n.attrs.pop("_default", None)
