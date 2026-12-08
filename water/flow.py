@@ -358,6 +358,8 @@ def flow(scene: str, goal_text: str):
                         good, last = (good + bad) / 2, th
                 if last is not (tb if ta.observed is None else ta):
                     pts.append((good, last))
+        if f.bounds[0] <= x0 <= f.bounds[1] and th0.observed is not None:
+            pts.append((fwd(x0), th0))
         pts.sort(key=lambda p: p[0])
         h = [None if g.observed is None else g.observed - goal.target for _, g in pts]
         brackets = [(i, i + 1) for i in range(len(pts) - 1) if h[i] is not None and h[i + 1] is not None and h[i] * h[i + 1] <= 0]
