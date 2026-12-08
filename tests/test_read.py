@@ -368,6 +368,12 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 5.0])
         self.assertEqual(body(t, "block").attrs["velocity"], [3.0, 0.0, 0.0])
 
+    def test_respectively_stays_in_its_sentence(self):
+        t, _ = read("A block rests on the floor. A ball and a cube move at 2 m/s and 1 m/s respectively.")
+        self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0])
+        self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "cube").attrs["velocity"], [1.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()
