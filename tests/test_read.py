@@ -455,6 +455,13 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(mats["incline.material"], 0.0)
         self.assertGreater(mats["ground.material"], 0.0)
 
+    def test_resting_collision_target_stays_still(self):
+        for text in ("A block rests on the floor. A ball rolls toward the block.",
+                     "A block rests on the floor. A ball rolls toward the block at 2 m/s."):
+            t, _ = read(text)
+            self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0], text)
+            self.assertNotEqual(body(t, "ball").attrs["velocity"][0], 0.0, text)
+
 
 if __name__ == "__main__":
     unittest.main()

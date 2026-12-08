@@ -297,8 +297,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 if name == "submerged":
                     give(last(), "submerged", True, w)
                 t.used = True
-        if w == "rest" and "at" in prev and nxt != "length":
-            give(last(), "speed", 0.0, "at rest")
+        if w == "rest" and "at" in prev and nxt != "length" or w == "rests":
+            give(last(), "speed", 0.0, "at rest" if w == "rest" else w)
             t.used = True
 
     # pass 1b: material words
@@ -669,7 +669,7 @@ def build(sc: Scene, text: str) -> Node:
         if damping > 0:
             scales.append(mu_ / damping / 2)
     elif flags.get("collide") and len(dyn) >= 2:
-        cast = sorted(dyn, key=lambda b: "_role" not in b.attrs)
+        cast = sorted(dyn, key=lambda b: ("_role" not in b.attrs, b.attrs.get("_speed", (None,))[0] == 0.0))
         a_b, b_b = cast[0], cast[1]
         sep, sread = sc.sep if sc.sep else (2.0, None)
         va, varead = speed_of(a_b)
