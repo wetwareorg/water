@@ -682,18 +682,26 @@ def build(sc: Scene, text: str) -> Node:
         sep, sread = sc.sep if sc.sep else (2.0, None)
         va, varead = speed_of(a_b)
         vb, vbread = speed_of(b_b)
-        if va is None:
-            va, varead = (1.0, None)
-        vb = vb or 0.0
-        ha, hb = height_of(a_b), height_of(b_b)
-        ha, hb = (ha if ha[0] is not None else hb), (hb if hb[0] is not None else ha)
-        za, zb = ((h[0] if h[0] is not None else (rest_z(b) if ground else 0.0))
-                  for h, b in ((ha, a_b), (hb, b_b)))
-        place(a_b, (-(sep / 2 + rest_z(a_b, (1, 0, 0))), 0, za), (va, 0, 0), both(sread, ha[1]), varead)
-        place(b_b, (sep / 2 + rest_z(b_b, (1, 0, 0)), 0, zb), (-vb, 0, 0), both(sread, hb[1]), vbread)
+        if flags.get("drop") and va is None and vb is None and ("_height" in a_b.attrs) != ("_height" in b_b.attrs):
+            if "_height" in b_b.attrs:
+                a_b, b_b = b_b, a_b
+            h, hread = height_of(a_b)
+            place(b_b, (0, 0, rest_z(b_b) if ground else 0.0), (0, 0, 0))
+            place(a_b, (0, 0, h), (0, 0, 0), hread)
+            t_hint = 3 * math.sqrt(2 * max(h, 0.0) / gmag) + 1.0 if gmag > 0 else None
+        else:
+            if va is None:
+                va, varead = (1.0, None)
+            vb = vb or 0.0
+            ha, hb = height_of(a_b), height_of(b_b)
+            ha, hb = (ha if ha[0] is not None else hb), (hb if hb[0] is not None else ha)
+            za, zb = ((h[0] if h[0] is not None else (rest_z(b) if ground else 0.0))
+                      for h, b in ((ha, a_b), (hb, b_b)))
+            place(a_b, (-(sep / 2 + rest_z(a_b, (1, 0, 0))), 0, za), (va, 0, 0), both(sread, ha[1]), varead)
+            place(b_b, (sep / 2 + rest_z(b_b, (1, 0, 0)), 0, zb), (-vb, 0, 0), both(sread, hb[1]), vbread)
+            t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
         for b in (a_b, b_b):
             angle_of(b)
-        t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
         rest = cast[2:]
     elif sc.incline is not None and dyn:
         cast = sorted(dyn, key=lambda b: "_ramp" not in b.attrs)
