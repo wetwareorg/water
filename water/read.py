@@ -649,7 +649,9 @@ def build(sc: Scene, text: str) -> Node:
             a_b, b_b = cast[0], cast[1]
             za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
             place(a_b, (0, 0, za), (kick[a_b.id][0] or 0.0, 0, 0), None, kick[a_b.id][1])
-            place(b_b, (rl + disp, 0, zb), (kick[b_b.id][0] or 0.0, 0, 0), dread, kick[b_b.id][1])
+            span, dz = rl + disp, zb - za
+            xb = math.sqrt(span * span - dz * dz) if span > abs(dz) else span
+            place(b_b, (xb, 0, zb), (kick[b_b.id][0] or 0.0, 0, 0), dread, kick[b_b.id][1])
             ends = (a_b.id, b_b.id)
             rest = cast[2:]
             mu_ = a_b.attrs["mass"] * b_b.attrs["mass"] / (a_b.attrs["mass"] + b_b.attrs["mass"])

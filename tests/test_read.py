@@ -514,6 +514,11 @@ class ReadTest(unittest.TestCase):
         o = simulate(t)[0]
         self.assertIsNone(o["bodies"]["ball"].get("first_contact"))
 
+    def test_spring_pair_at_different_heights_spans_rest_length(self):
+        t, _ = read("A ball of radius 0.3 m and a block connected by a spring at rest length 0.5 m sit on the floor.")
+        a, b = body(t, "ball").attrs["position"], body(t, "block").attrs["position"]
+        self.assertAlmostEqual(math.dist(a, b), 0.5, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()
