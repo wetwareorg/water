@@ -498,6 +498,11 @@ class ReadTest(unittest.TestCase):
         self.assertLess(block["position"][2], 1.0)
         self.assertEqual(simulate(t)[0]["bodies"]["ball"]["first_contact"]["with"], "block")
 
+    def test_spelled_out_number_with_short_unit(self):
+        t, unread = read("A two kg steel ball is dropped from 1 m.")
+        self.assertEqual(body(t, "ball").attrs["mass"], 2.0)
+        self.assertNotIn("kg", unread)
+
 
 if __name__ == "__main__":
     unittest.main()
