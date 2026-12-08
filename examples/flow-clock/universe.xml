@@ -1,0 +1,36 @@
+<universe id="sha256:296d4a9366a3536b68e1f0d844a8903d1dfcfb4fa60de9a8e842084cbf6cc04c" engine="water/0" units="SI" axes="z-up">
+  <read>A simple pendulum of length 2 m with a 1 kg bob is released from 10 degrees.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="pivot" name="pivot" static="true" position="0 0 2.5" velocity="0 0 0" assumed="name position static">
+      <shape id="pivot.shape" type="point" assumed="type"/>
+    </body>
+    <body id="bob" name="bob" mass="1" static="false" position="0.171955 0 1.52479" velocity="0 0 0" read.mass="1 kg" read.name="bob" read.position="steer: A period of 2 s." assumed="velocity">
+      <shape id="bob.shape" type="sphere" radius="0.0631048" read.type="bob" assumed="radius"/>
+      <material id="bob.material" name="plastic" density="950" restitution="0.7" friction="0.35" assumed="density friction name restitution"/>
+    </body>
+    <joint id="rod" type="rod" a="pivot" b="bob" length="0.990252" read.length="steer: A period of 2 s." read.type="pendulum"/>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="11.3" steps="11300" assumed="dt t_end"/>
+  <observe energy.start="14.9531" energy.end="14.9451">
+    <body id="bob" position="-0.0994525 0 1.51476" velocity="0.423002 0 -0.0426986" z_max="1.52479" t_z_max="0" period="2.0002"/>
+  </observe>
+  <unread></unread>
+  <flow runtime="type2" type1="sha256:fec98604099c4fbb763b376d9eb5cfce72484c07b65c1fdccd49f7174dcc6422" body="bob" observe="period" mode="target" target="2" control="length" unit="m" bounds="0.2 20" start="2" result="0.990252" observed="2.0002" reached="true" thoughts="13" read.target="2 s">
+    <steer>A period of 2 s.</steer>
+    <think i="0" length="2" observed="2.84267" universe="sha256:fec98604099c4fbb763b376d9eb5cfce72484c07b65c1fdccd49f7174dcc6422"/>
+    <think i="1" length="0.2" observed="0.89875" universe="sha256:16e6761e1624b6161295b53c844733c8ed9b8d193ddede599a725d80b8328d5a"/>
+    <think i="2" length="0.355656" observed="1.19863" universe="sha256:0c7e38685c6c19176a6834dfd5dbd2fa67db9dac53452f387db4756af7268ccd"/>
+    <think i="3" length="0.632456" observed="1.5985" universe="sha256:2c531a6bebbead22c1d5279e44625e2b788a63c22a202e98016bcd77df861cbf"/>
+    <think i="4" length="1.12468" observed="2.132" universe="sha256:7122f6cad13f1b15334bdcddb4951bd771b1232bb451cc038dcf78b8a83c3489"/>
+    <think i="5" length="2" observed="2.84275" universe="sha256:5c1cc5e4bb310317cede38d072c186e5e9c172a5a46b15da07fa25cf43a48ba2"/>
+    <think i="6" length="3.55656" observed="3.791" universe="sha256:831d9a9cf80a1717cd80e13638b0e464bf74ce91c1d36f832733b75642211387"/>
+    <think i="7" length="6.32456" observed="5.05533" universe="sha256:f544b7680fd7df843f0dd2ee8c750c888c202dce93d2ae6922d80dc7e5256881"/>
+    <think i="8" length="11.2468" observed="6.74167" universe="sha256:66e1c2fffcafdd2f110dc4ce206f453f1c262d59b83168a05c934a6831e77a1d"/>
+    <think i="9" length="20" observed="8.98967" universe="sha256:336dcf2a93075a5c36798dbac8750597b9758df3be27780cb9553a94b12b87ce"/>
+    <think i="10" length="0.975381" observed="1.9852" universe="sha256:b301561572693451258ea7d2a436319f0962c526fbc80663f9003f5753eaf73d"/>
+    <think i="11" length="0.989488" observed="1.9996" universe="sha256:cfd16d2675219bf2e69225165bd5e87dbc5f2e628d097a9c3ac34e7560a3ce04"/>
+    <think i="12" length="0.990252" observed="2.0002" universe="sha256:296d4a9366a3536b68e1f0d844a8903d1dfcfb4fa60de9a8e842084cbf6cc04c"/>
+    <unread></unread>
+  </flow>
+</universe>

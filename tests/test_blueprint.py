@@ -13,7 +13,7 @@ from water.tree import tree_id
 from water.verse import to_verse
 
 ROOT = Path(__file__).resolve().parent.parent
-EXAMPLES = sorted(p for p in (ROOT / "examples").iterdir() if p.is_dir())
+EXAMPLES = sorted(p for p in (ROOT / "examples").iterdir() if p.is_dir() and not (p / "steer.txt").exists())
 BOOK = os.environ.get("VERSE_BOOK")
 
 
@@ -75,7 +75,7 @@ class VerseTest(unittest.TestCase):
 
     @unittest.skipUnless(BOOK, "set VERSE_BOOK to a checkout of github.com/verselang/book")
     def test_lexes(self):
-        files = [str(d / "universe.verse") for d in EXAMPLES]
+        files = [str(d / "universe.verse") for d in (ROOT / "examples").iterdir() if d.is_dir()]
         r = subprocess.run([sys.executable, str(ROOT / "tools/verse_lex.py"), BOOK, *files], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 

@@ -1,0 +1,132 @@
+"""READ a steering sentence: what to observe, what to aim for, and which knob of the universe to turn.
+
+Like `read`, it is rule-based and deterministic, and words it cannot use are returned, never dropped.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from .read import tokenize
+
+# observable -> (unit dimension of a target, words that name it)
+OBSERVE = {
+    "range": ("length", {"land", "lands", "landing", "range", "away", "far", "farther", "farthest", "further", "furthest",
+                         "distance", "travel", "travels", "carry", "carries", "downrange"}),
+    "z_max": ("length", {"high", "higher", "highest", "height", "rise", "rises", "apex", "peak", "altitude", "top"}),
+    "speed": ("speed", {"impact", "speed", "fast", "faster", "fastest", "slowest", "hit", "hits", "strike", "strikes"}),
+    "t": ("time", {"flight", "airborne", "time", "quickest", "soonest", "after"}),
+    "period": ("time", {"period", "oscillate", "oscillates", "oscillation", "swing", "swings", "tick", "ticks"}),
+}
+MAX = {"farthest", "furthest", "farther", "further", "highest", "higher", "fastest", "faster", "longest", "maximum",
+       "maximise", "maximize", "maximal", "max", "most", "greatest", "largest"}
+MIN = {"shortest", "quickest", "soonest", "minimum", "minimise", "minimize", "minimal", "min", "least", "lowest",
+       "slowest", "smallest"}
+EXTREME_OBS = {"farthest": "range", "furthest": "range", "farther": "range", "further": "range", "highest": "z_max",
+               "higher": "z_max", "lowest": "z_max", "fastest": "speed", "faster": "speed", "slowest": "speed",
+               "quickest": "t", "soonest": "t"}
+
+# control -> (unit dimension, words that name it)
+CONTROLS = {
+    "angle": ("angle", {"angle", "aim", "aimed", "elevation", "tilt", "inclination"}),
+    "speed": ("speed", {"speed", "fast", "velocity", "hard", "quickly"}),
+    "height": ("length", {"height", "high", "tall", "elevated"}),
+    "length": ("length", {"length"}),
+    "stiffness": ("stiffness", {"stiffness", "stiff", "stiffer", "constant", "k"}),
+    "mass": ("mass", {"mass", "heavy", "heavier", "weight", "weigh", "massive"}),
+}
+KNOWN = set().union(*(w for _, w in OBSERVE.values()), *(w for _, w in CONTROLS.values()), MAX, MIN) | set(
+    """a an the of is are was were be it its to and at by in on from for so that what which how must should would
+    can could does do did need needs make makes made we i you choose chosen pick find set adjust adjusted change changed
+    vary varied tune tuned between thrown throw launched launch dropped drop released release kicked fired shot
+    ground floor exactly just possible ball block bob it's has have given keep with when as reach reaches changing
+    changes spring rod string pendulum by into lands""".split())
+
+
+@dataclass
+class Goal:
+    observable: str  # range | z_max | speed | t | period (per body, see water.flow.OBSERVABLES)
+    mode: str  # target | max | min
+    target: float | None = None
+    control: str | None = None  # angle | speed | height | length | stiffness | mass; None = let the flow choose
+    bounds: tuple | None = None  # (lo, hi) in SI units (degrees for angle)
+    body: str | None = None
+    words: dict = field(default_factory=dict)  # observable/target/control/bounds -> source words
+    unread: list = field(default_factory=list)
+
+
+def steer(text: str, names=()) -> Goal:
+    """READ what the universe should do, e.g. "land 30 m away", "farthest", "a period of 2 s"."""
+    toks = [t for s in tokenize(text) for t in s]
+    words = [t.text for t in toks if t.t == "word"]
+    obs = mode = target = None
+    src = {}
+
+    bounds = None
+    for i, t in enumerate(toks):
+        if t.t == "word" and t.text == "between" and i + 3 < len(toks) and toks[i + 2].text == "and" \
+                and toks[i + 1].t in ("num", "qty") and toks[i + 3].t in ("num", "qty"):
+            lo, hi = toks[i + 1], toks[i + 3]
+            dim = hi.dim or lo.dim
+            lv = lo.v
+            if not lo.dim and hi.dim:
+                raw = float(re.match(r"-?[\d.e+-]+", hi.text).group(0))
+                lv *= hi.v / raw if raw else 1.0
+            bounds = (min(lv, hi.v), max(lv, hi.v), dim)
+            src["bounds"] = " ".join(x.text for x in toks[i:i + 4])
+            for x in toks[i:i + 4]:
+                x.used = True
+
+    qtys = [i for i, t in enumerate(toks) if t.t == "qty" and not t.used and t.dim in ("length", "speed", "time")]
+    if qtys:
+        i = qtys[0]
+        q = toks[i]
+        near = {x.text for x in toks[max(0, i - 4):i + 4] if x.t == "word"}
+        if q.dim == "length":
+            obs = "z_max" if near & OBSERVE["z_max"][1] and not near & OBSERVE["range"][1] else "range"
+        elif q.dim == "speed":
+            obs = "speed"
+        else:
+            obs = "period" if set(words) & OBSERVE["period"][1] else "t"
+        mode, target = "target", q.v
+        q.used = True
+        src["target"] = q.text
+    else:
+        ext = next((w for w in words if w in MAX or w in MIN), None)
+        if ext:
+            mode = "max" if ext in MAX else "min"
+            src["mode"] = ext
+            obs = EXTREME_OBS.get(ext)
+        if obs is None:
+            obs = next((o for w in words for o, (_, ws) in OBSERVE.items() if w in ws), None)
+            if obs and ext in ("longest", "shortest") and obs not in ("t", "period", "range"):
+                obs = None
+        if mode is None:
+            raise ValueError(f"no goal in {text!r}: give a target quantity (\"land 30 m away\") or an extreme (\"farthest\")")
+        obs = obs or "range"
+    src["observable"] = obs
+
+    control = None
+    skip = {"speed": "speed", "z_max": "height"}.get(obs)
+    for w in words:
+        c = next((c for c, (_, ws) in CONTROLS.items() if w in ws and c != skip), None)
+        if c:
+            control = c
+            src["control"] = w
+            break
+    if bounds is not None:
+        lo, hi, dim = bounds
+        if control is None:
+            control = next((c for c, (d, _) in CONTROLS.items() if d == dim and c != skip), None)
+        if control is None or (dim and CONTROLS[control][0] != dim):
+            src.pop("bounds")
+            bounds = None
+        else:
+            bounds = (lo, hi)
+
+    body = next((w for w in words if w in names), None)
+    used = {x.text for x in toks if x.used}
+    unread = [x.text for x in toks if not x.used and (x.t != "word" or (x.text not in KNOWN and x.text not in names))]
+    unread = [u for u in unread if u not in used]
+    return Goal(obs, mode, target, control, bounds, body, src, unread)

@@ -1,4 +1,4 @@
-"""`water imagine "<text>"` prints <universe>BLUEPRINT</universe>."""
+"""`water imagine "<text>"` prints <universe>BLUEPRINT</universe>; `water flow "<text>" "<goal>"` steers it first."""
 
 from __future__ import annotations
 
@@ -8,9 +8,17 @@ import sys
 from pathlib import Path
 
 from .blueprint import imagine
+from .flow import flow
 from .mechanics import simulate
 from .tree import Node, validate
 from .verse import to_verse
+
+
+def _write(out: Path, text: str, tree: Node, xml: str):
+    (out / "prompt.txt").write_text(text.strip() + "\n")
+    (out / "tree.json").write_text(json.dumps(tree.to_json(), indent=1, ensure_ascii=False) + "\n")
+    (out / "universe.xml").write_text(xml)
+    (out / "universe.verse").write_text(to_verse(tree))
 
 
 def main(argv=None) -> int:
@@ -21,6 +29,10 @@ def main(argv=None) -> int:
     im.add_argument("--out", type=Path, help="also write tree.json, universe.xml and universe.verse into this directory")
     im.add_argument("--trace", type=Path, help="write a CSV of sampled positions")
     im.add_argument("--every", type=int, default=10, help="trace every N steps")
+    fl = sub.add_parser("flow", help="TYPE 2: imagine the scene, then search its universe for one that meets a natural-language goal")
+    fl.add_argument("text", help="scene description")
+    fl.add_argument("goal", help='steering goal, e.g. "Choose the angle so it lands 30 m away."')
+    fl.add_argument("--out", type=Path, help="also write prompt.txt, steer.txt, tree.json, universe.xml and universe.verse into this directory")
     ck = sub.add_parser("check", help="validate tree.json files")
     ck.add_argument("files", nargs="+", type=Path)
     a = p.parse_args(argv)
@@ -34,15 +46,24 @@ def main(argv=None) -> int:
                 print(f"{f}: ok")
             bad += bool(errs)
         return 1 if bad else 0
+    if a.cmd == "flow":
+        try:
+            xml, tree, _, _ = flow(a.text, a.goal)
+        except ValueError as e:
+            print(f"water flow: {e}", file=sys.stderr)
+            return 2
+        sys.stdout.write(xml)
+        if a.out:
+            a.out.mkdir(parents=True, exist_ok=True)
+            (a.out / "steer.txt").write_text(a.goal.strip() + "\n")
+            _write(a.out, a.text, tree, xml)
+        return 0
     text = a.text if a.text is not None else sys.stdin.read()
     xml, tree, _, _ = imagine(text)
     sys.stdout.write(xml)
     if a.out:
         a.out.mkdir(parents=True, exist_ok=True)
-        (a.out / "prompt.txt").write_text(text.strip() + "\n")
-        (a.out / "tree.json").write_text(json.dumps(tree.to_json(), indent=1, ensure_ascii=False) + "\n")
-        (a.out / "universe.xml").write_text(xml)
-        (a.out / "universe.verse").write_text(to_verse(tree))
+        _write(a.out, text, tree, xml)
     if a.trace:
         _, samples = simulate(tree, trace_every=a.every)
         with a.trace.open("w") as fh:

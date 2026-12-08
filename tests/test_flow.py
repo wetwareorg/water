@@ -1,0 +1,121 @@
+import math
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from water.flow import flow
+from water.read import read
+from water.steer import steer
+from water.tree import tree_id, validate
+
+ROOT = Path(__file__).resolve().parent.parent
+FLOWS = sorted(p for p in (ROOT / "examples").iterdir() if (p / "steer.txt").exists())
+THROW = "A ball is thrown at 20 m/s at 60 degrees."
+
+
+def water(*args):
+    return subprocess.run([sys.executable, "-m", "water", *args], capture_output=True, text=True, cwd=ROOT)
+
+
+class SteerTest(unittest.TestCase):
+    def test_target(self):
+        g = steer("Choose the angle so it lands 30 m away.")
+        self.assertEqual((g.observable, g.mode, g.target, g.control), ("range", "target", 30.0, "angle"))
+        self.assertEqual(g.words["target"], "30 m")
+        self.assertEqual(g.unread, [])
+
+    def test_extreme(self):
+        g = steer("At what angle does it land farthest?")
+        self.assertEqual((g.observable, g.mode, g.control), ("range", "max", "angle"))
+        self.assertEqual(steer("Highest.").observable, "z_max")
+
+    def test_units_and_bounds(self):
+        g = steer("Reach 5 m high by changing the speed between 1 and 30 m/s.")
+        self.assertEqual((g.observable, g.target, g.control, g.bounds), ("z_max", 5.0, "speed", (1.0, 30.0)))
+        g = steer("How stiff must the spring be for a period of 1 s?")
+        self.assertEqual((g.observable, g.target, g.control), ("period", 1.0, "stiffness"))
+        self.assertEqual(steer("hit the ground at 10 m/s").observable, "speed")
+
+    def test_unread(self):
+        self.assertIn("quokka", steer("Land 30 m away like a quokka.").unread)
+        with self.assertRaises(ValueError):
+            steer("hello world")
+
+
+class FlowTest(unittest.TestCase):
+    def test_aim(self):
+        xml, tree, obs, f = flow(THROW, "Choose the angle so it lands 30 m away.")
+        self.assertTrue(f.reached)
+        self.assertAlmostEqual(f.best.observed, 30, delta=0.03)
+        self.assertEqual(validate(tree), [])
+        self.assertEqual(f.best.universe, tree_id(tree))
+        self.assertEqual(f.type1, tree_id(read(THROW)[0]))
+        ball = next(n for n in tree.walk() if n.id == "ball")
+        self.assertEqual(ball.read["velocity"], "steer: Choose the angle so it lands 30 m away.")
+        vx, _, vz = ball.attrs["velocity"]
+        self.assertAlmostEqual(math.hypot(vx, vz), 20, places=9)
+        # two roots (low and high trajectory); the one nearer the 60° start wins
+        self.assertGreater(f.best.control, 45)
+        self.assertEqual(len(f.alternatives), 1)
+        self.assertLess(f.alternatives[0].control, 45)
+
+    def test_farthest(self):
+        _, _, _, f = flow("A ball is thrown at 20 m/s at 30 degrees.", "At what angle does it land farthest?")
+        self.assertEqual(f.control, "angle")
+        self.assertAlmostEqual(f.best.control, 45, delta=0.5)
+
+    def test_period(self):
+        _, _, _, f = flow("A simple pendulum of length 2 m with a 1 kg bob is released from 10 degrees.", "A period of 2 s.")
+        self.assertEqual(f.control, "length")
+        self.assertAlmostEqual(f.best.control, 9.80665 / math.pi**2, delta=0.02)
+        _, _, _, f = flow("A 1 kg block on a frictionless table is attached to a spring with k = 25 N/m and stretched 0.2 m.",
+                          "How stiff must the spring be for a period of 1 s?")
+        self.assertAlmostEqual(f.best.control, 4 * math.pi**2, delta=0.2)
+
+    def test_drop(self):
+        _, tree, _, f = flow("A ball falls from 10 m.", "From what height must it be dropped to hit the ground at 10 m/s?")
+        self.assertEqual(f.control, "height")
+        self.assertTrue(f.reached)
+        self.assertAlmostEqual(f.best.observed, 10, delta=0.01)
+
+    def test_unreachable(self):
+        _, _, _, f = flow("A ball is thrown at 20 m/s at 30 degrees.", "Land 1000 m away by changing the angle.")
+        self.assertFalse(f.reached)
+        self.assertAlmostEqual(f.best.control, 45, delta=0.5)
+
+    def test_xml(self):
+        xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
+        u = ET.fromstring(xml)
+        self.assertEqual(u.get("id"), tree_id(tree))
+        self.assertEqual([c.tag for c in u], ["read", "tree", "mechanics", "observe", "unread", "flow"])
+        fl = u.find("flow")
+        self.assertEqual((fl.get("runtime"), fl.get("control"), fl.get("reached")), ("type2", "angle", "true"))
+        self.assertEqual(len(fl.findall("think")), len(f.thoughts))
+        self.assertEqual(fl.findall("think")[0].get("angle"), "60")
+        self.assertEqual(fl.find("steer").text, "Land 30 m away by changing the angle.")
+
+    def test_cannot_steer(self):
+        with self.assertRaises(ValueError):
+            flow("A ball falls from 2 m.", "How stiff must it be for a period of 1 s?")
+
+    def test_cli(self):
+        r = water("flow", "A ball falls from 2 m.", "How stiff must it be for a period of 1 s?")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("on no spring", r.stderr)
+
+    def test_examples_are_current(self):
+        """examples/flow-*/ is exactly what `water flow --out` writes today."""
+        self.assertTrue(FLOWS)
+        for d in FLOWS:
+            with tempfile.TemporaryDirectory() as t:
+                r = water("flow", (d / "prompt.txt").read_text().strip(), (d / "steer.txt").read_text().strip(), "--out", t)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                for f in ("tree.json", "universe.xml", "universe.verse"):
+                    self.assertEqual((Path(t) / f).read_text(), (d / f).read_text(), f"{d.name}/{f}")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -56,3 +56,28 @@ with `v* = v + a(x, v)·dt`. Forces: gravity; buoyancy `ρ_f·V_sub·|g|` with t
 ```
 
 `period` is measured from successive zero crossings of the velocity along a rod or spring; `submerged` is the final submerged volume fraction.
+
+## Flow
+
+`water flow TEXT GOAL` reads TEXT into the TYPE 1 tree, reads GOAL into `(observable, mode, target?, control?, bounds?)`, and searches the control for the best universe.
+
+| observable | observation | control | rewrite |
+|-|-|-|-|
+| `range` | `first_contact.range` | `angle` | direction of `velocity` in its vertical plane, speed kept |
+| `z_max` | `z_max` | `speed` | magnitude of `velocity`, direction kept |
+| `speed` | `first_contact.speed` | `height` | height of `position` above the ground |
+| `t` | `first_contact.t` | `length` | `length` of the body's rod |
+| `period` | `period` | `stiffness` | `k` of the body's spring |
+| | | `mass` | `mass` |
+
+Each rewrite is recorded as `read.<attr>="steer: GOAL"`. The default bounds are 0–90° for `angle`, and `x₀/10` to `10·x₀` otherwise, searched in `log x`. The flow evaluates the start and a grid of 9 points. For a target it then uses Illinois false position in every bracket where the sign changes; the root nearest the start is the result, and the others are listed in `alternatives`. For `max`/`min` it uses golden-section search around the best grid point. At most 64 universes are simulated.
+
+```xml
+<flow runtime="type2" type1 body observe mode target? control unit bounds start result observed reached? alternatives? thoughts read.*>
+  <steer>goal</steer>
+  <think i control-name="value" observed="value|none" universe="sha256:…"/>
+  <unread>words</unread>
+</flow>
+```
+
+`<flow>` is appended to the `<universe>` of the chosen tree. `type1` is the id of the unsteered tree.

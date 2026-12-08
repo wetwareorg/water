@@ -1,0 +1,1 @@
+A simple pendulum of length 2 m with a 1 kg bob is released from 10 degrees.
