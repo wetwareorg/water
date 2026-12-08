@@ -399,6 +399,28 @@ class ReadTest(unittest.TestCase):
         sp = next(n for n in t.walk() if n.kind == "joint")
         self.assertEqual((sp.attrs["a"], sp.attrs["b"]), ("ball", "block"))
 
+    def test_up_does_not_leak_to_other_bodies(self):
+        t, _ = read("A ball is thrown straight up at 5 m/s and a block moves at 3 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 5.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [3.0, 0.0, 0.0])
+
+    def test_ramp_body_is_the_one_named_with_the_ramp(self):
+        t, _ = read("A ball is dropped from 2 m. A block slides down a ramp at 1 m/s.")
+        self.assertEqual(body(t, "ball").attrs["position"][2], 2.0)
+        v = body(t, "block").attrs["velocity"]
+        self.assertGreater(v[0], 0.0)
+        self.assertLess(v[2], 0.0)
+
+    def test_submerged_is_per_body(self):
+        t, _ = read("A ball is submerged in a pool. A block floats on the water.")
+        self.assertEqual(body(t, "ball").attrs["position"][2], -1.0)
+        self.assertEqual(body(t, "block").attrs["position"][2], 0.0)
+
+    def test_each_does_not_leak_into_collision(self):
+        t, _ = read("Two carts move at 2 m/s each. A ball and a block collide head-on at 3 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [1.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [-3.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()
