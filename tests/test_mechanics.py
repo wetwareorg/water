@@ -147,6 +147,11 @@ class MechanicsTest(unittest.TestCase):
         self.assertTrue(any(e.get("b") == "wall" for e in o["events"]))
         self.assertLess(o["bodies"]["ball"]["velocity"][0], 0)
 
+    def test_period_of_drifting_spring_pair(self):
+        t, _ = read("Two 1 kg blocks connected by a spring with k = 50 N/m on a frictionless table, stretched 0.2 m, move at 3 m/s.")
+        obs, _ = simulate(t)
+        self.assertAlmostEqual(obs["bodies"]["block2"]["period"], 2 * math.pi * math.sqrt(0.5 / 50), places=2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -292,6 +292,15 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(rod.attrs["b"], "bob")
         self.assertEqual(body(t, "ball").attrs["position"][2], 3.0)
 
+    def test_speed_before_toward_belongs_to_mover(self):
+        t, _ = read("A ball rolls at 2 m/s toward a block.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0])
+
+    def test_stiff_spring_keeps_fall_time(self):
+        t, _ = read("A 1 kg block hangs from a spring with k = 10000 N/m. A ball is dropped from 5 m.")
+        self.assertGreater(t.attrs["t_end"], math.sqrt(2 * 5 / 9.81))
+
 
 if __name__ == "__main__":
     unittest.main()
