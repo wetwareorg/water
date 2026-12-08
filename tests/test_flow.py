@@ -6,7 +6,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from water.flow import flow
+from water.flow import flow, observe
 from water.read import read
 from water.steer import steer
 from water.tree import tree_id, validate
@@ -44,6 +44,8 @@ class SteerTest(unittest.TestCase):
         self.assertEqual(steer("Reach 5 m high, between 1 and 3 m.").control, "height")
         self.assertEqual(steer("Make ball2 land 3 m away.", {"ball1", "ball2"}).body, "ball2")
         self.assertEqual(steer("Reach a height of 5 m before landing.").observable, "z_max")
+        g = steer("Set the launch speed for the maximum height.")
+        self.assertEqual((g.observable, g.mode, g.control), ("z_max", "max", "speed"))
         g = steer("Land in the shortest time.")
         self.assertEqual((g.observable, g.mode), ("t", "min"))
 
@@ -121,6 +123,20 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(tree.attrs["t_end"], 1.0)
         self.assertFalse(f.reached)
         self.assertLessEqual(obs["bodies"]["ball"]["first_contact"]["t"], 1.0)
+
+    def test_start_already_meets_target(self):
+        target = flow("A ball is thrown at 20 m/s at 30 degrees.", "Land 1 m away.")[3].thoughts[0].observed
+        _, tree, _, f = flow("A ball is thrown at 20 m/s at 30 degrees.", f"Land {target} m away by changing the angle.")
+        self.assertIs(f.best, f.thoughts[0])
+        self.assertEqual(f.best.universe, f.type1)
+
+    def test_leftward_range(self):
+        tree, _ = read("A ball is thrown at 20 m/s at 30 degrees.")
+        ball = next(n for n in tree.walk() if n.id == "ball")
+        vx, vy, vz = ball.attrs["velocity"]
+        ball.set("velocity", [-vx, vy, vz])
+        o, _ = observe(tree, "ball", "range")
+        self.assertGreater(o, 30)
 
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
