@@ -346,6 +346,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                  "displaced", "pulled", "extended"})
 
 
+MAX_STEPS = 500_000  # an assumed t_end never asks for more steps than this
+
+
 # --- build ---------------------------------------------------------------------------------------------------------
 
 
@@ -611,7 +614,7 @@ def build(sc: Scene, text: str) -> Node:
         u.set("t_end", _r(sc.t_end[0]), sc.t_end[1])
     else:
         t = t_hint if t_hint is not None else 5.0
-        u.set("t_end", min(max(round(t, 1), 2.0), 60.0))
+        u.set("t_end", min(max(round(t, 1), 2.0), 60.0, _r(MAX_STEPS * u.attrs["dt"])))
     u.read["text"] = text.strip()
     return u
 
