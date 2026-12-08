@@ -578,6 +578,17 @@ def build(sc: Scene, text: str) -> Node:
             vz = vel[2]
             fall = (vz + math.sqrt(vz * vz + 2 * gmag * max(z, 0.0))) / gmag
             t_hint = 10.0 if fluid is not None else 3 * fall + 1.0
+    if sc.anchor == "wall" and sc.pendulum is None and not sc.springs and dyn:
+        dist, sread = sc.sep if sc.sep else (2.0, None)
+        x_w = max(b.attrs["position"][0] + rest_z(b, (1, 0, 0)) for b in dyn) + dist
+        wall = Node("body", "wall").set("name", "wall", "wall").set("static", True, "wall")
+        wall.fix("position", _vec(x_w, 0, 0)).fix("velocity", _vec(0, 0, 0))
+        sh = Node("shape", "wall.shape").set("type", "plane", "wall").set("normal", _vec(-1, 0, 0)).set("offset", _r(-x_w) + 0.0, sread)
+        wall.children += [sh, _material("wall", None, None, L.DEFAULT_GROUND)]
+        u.children.append(wall)
+        vx = max(b.attrs["velocity"][0] for b in dyn)
+        if vx > 0:
+            t_hint = max(t_hint or 0.0, 2 * dist / vx + 1.0)
     u.children += dyn + joints
     for n in u.walk():
         n.attrs.pop("_default", None)
