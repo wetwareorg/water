@@ -266,6 +266,21 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A ball rolls at 2 m/s toward a wall 3 m away. A box sits on the floor.")
         self.assertAlmostEqual(body(t, "wall").attrs["position"][0], 3.1)
 
+    def test_thousands_separator(self):
+        t, _ = read("A 1 kg block on a frictionless table is attached to a spring with k = 1,000 N/m and stretched 0.1 m.")
+        spring = next(c for c in t.children if c.kind == "joint")
+        self.assertEqual(spring.attrs["stiffness"], 1000.0)
+
+    def test_pendulum_launch_speed(self):
+        t, _ = read("A 1 kg bob on a 1 m pendulum released from 0 degrees is pushed at 2 m/s.")
+        self.assertEqual(body(t, "bob").attrs["velocity"], [2.0, 0.0, 0.0])
+
+    def test_frictionless_wall_keeps_floor_friction(self):
+        t, _ = read("A wooden block slides at 2 m/s on a wooden floor toward a frictionless wall 3 m away.")
+        mats = {n.id: n.attrs["friction"] for n in t.walk() if n.kind == "material"}
+        self.assertEqual(mats["wall.material"], 0.0)
+        self.assertGreater(mats["ground.material"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
