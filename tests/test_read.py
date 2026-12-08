@@ -508,6 +508,12 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball1").attrs["velocity"], [2.0, 0.0, 0.0])
         self.assertEqual(body(t, "ball2").attrs["velocity"], [-1.0, 0.0, 0.0])
 
+    def test_rolling_away_from_wall(self):
+        t, _ = read("A ball rolls away from a wall at 2 m/s.")
+        self.assertLess(body(t, "wall").attrs["position"][0], body(t, "ball").attrs["position"][0])
+        o = simulate(t)[0]
+        self.assertIsNone(o["bodies"]["ball"].get("first_contact"))
+
 
 if __name__ == "__main__":
     unittest.main()
