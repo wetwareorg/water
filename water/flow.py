@@ -55,6 +55,11 @@ def _joint(tree, kind, bid):
     return next((c for c in tree.children if c.kind == "joint" and c.attrs["type"] == kind and bid in (c.attrs["a"], c.attrs["b"])), None)
 
 
+def _tol(target):
+    """How close an observation must be to count as meeting the target: 0.1 %, or 1 µ(SI unit) for a zero target."""
+    return max(1e-3 * abs(target), 1e-6)
+
+
 def _ground(tree, bid):
     b = _body(tree, bid)
     sh = b.child("shape").attrs
@@ -328,7 +333,7 @@ def flow(scene: str, goal_text: str):
                 else:
                     break
             roots.append(best)
-        roots = [r for r in roots if abs(r.observed - goal.target) <= 1e-3 * abs(goal.target)]
+        roots = [r for r in roots if abs(r.observed - goal.target) <= _tol(goal.target)]
         if not roots:
             k = min(range(GRID), key=lambda i: grid[i].cost)
             golden(us[max(k - 1, 0)], us[min(k + 1, GRID - 1)], ev)
@@ -338,7 +343,7 @@ def flow(scene: str, goal_text: str):
 
     inside = f.bounds[0] <= x0 <= f.bounds[1]
     if goal.mode == "target" and inside and th0.observed is not None \
-            and abs(th0.observed - goal.target) <= 1e-3 * abs(goal.target):
+            and abs(th0.observed - goal.target) <= _tol(goal.target):
         roots.append(th0)
     if roots:
         roots.sort(key=lambda r: abs(fwd(r.control) - fwd(x0)) if x0 > 0 or not log else r.control)
@@ -346,7 +351,7 @@ def flow(scene: str, goal_text: str):
         f.reached = True
     else:
         f.best = min(f.thoughts if inside else f.thoughts[1:], key=lambda t: t.cost)
-        f.reached = None if goal.mode != "target" else math.isfinite(f.best.cost) and f.best.cost <= 1e-3 * abs(goal.target)
+        f.reached = None if goal.mode != "target" else math.isfinite(f.best.cost) and f.best.cost <= _tol(goal.target)
     if not math.isfinite(f.best.cost):
         raise ValueError(f"no {control} of {body.id} in {f.bounds} gives an observable {goal.observable}")
     final, obs = trees[id(f.best)]
