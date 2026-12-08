@@ -234,6 +234,28 @@ class FlowTest(unittest.TestCase):
         self.assertAlmostEqual(f.best.control, 90.0, places=1)
         self.assertLess(tree.attrs["t_end"], 10)
 
+    def test_lowest_impact_speed(self):
+        g = steer("Find the lowest impact speed by changing the launch angle.")
+        self.assertEqual((g.observable, g.mode, g.control), ("speed", "min", "angle"))
+        self.assertEqual(steer("The lowest point.").observable, "z_max")
+
+    def test_damped_spring_period(self):
+        _, _, _, f = flow("A 1 kg block on a frictionless table is attached to a spring with k = 40 N/m "
+                          "and damping 12 kg/s, stretched 0.1 m.", "A period of 3 s.")
+        self.assertTrue(f.reached)
+
+    def test_zero_gravity_floor(self):
+        _, _, _, f = flow("In zero gravity, a ball is thrown downward at 2 m/s from 10 m above the floor.",
+                          "Hit the floor at 0.5 m/s.")
+        self.assertTrue(f.reached)
+
+    def test_exact_root_listed_once(self):
+        _, _, _, f = flow(THROW, "Land 30 m away by changing the angle.")
+        x = next(th.observed for th in f.thoughts[1:-1] if th.observed)
+        _, _, _, f = flow(THROW, f"Land {x!r} m away by changing the angle.")
+        controls = [f.best.control] + [a.control for a in f.alternatives]
+        self.assertEqual(len(controls), len(set(controls)))
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)
