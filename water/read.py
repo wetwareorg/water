@@ -532,6 +532,8 @@ def build(sc: Scene, text: str) -> Node:
         joints.append(spring)
         t_hint = 4 * 2 * math.pi * math.sqrt(mu_ / k)
         scales.append(2 * math.pi * math.sqrt(mu_ / k) / 20)
+        if damping > 0:
+            scales.append(mu_ / damping / 2)
     elif flags.get("collide") and len(dyn) >= 2:
         a_b, b_b = dyn[0], dyn[1]
         sep, sread = sc.sep if sc.sep else (2.0, None)
@@ -613,16 +615,21 @@ def build(sc: Scene, text: str) -> Node:
         vx = max(b.attrs["velocity"][0] for b in dyn)
         if vx > 0:
             t_hint = max(t_hint or 0.0, 2 * dist / vx + 1.0)
-    if fluid is not None and fluid.attrs["viscosity"] > 0:
+    if fluid is not None:
         for b in dyn:
             sh = b.child("shape")
             if sh.attrs["type"] == "sphere":
                 r = sh.attrs["radius"]
+                area, cd = math.pi * r * r, 0.47
             elif sh.attrs["type"] == "box":
                 r = (3 * math.prod(sh.attrs["size"]) / (4 * math.pi)) ** (1 / 3)
+                area, cd = sh.attrs["size"][0] * sh.attrs["size"][1], 1.05
             else:
                 continue
-            scales.append(b.attrs["mass"] / (6 * math.pi * fluid.attrs["viscosity"] * r) / 2)
+            speed = math.sqrt(sum(c * c for c in b.attrs["velocity"]))
+            drag = 6 * math.pi * fluid.attrs["viscosity"] * r + 0.5 * fluid.attrs["density"] * cd * area * speed
+            if drag > 0:
+                scales.append(b.attrs["mass"] / drag / 2)
     if scales and min(scales) < u.attrs["dt"]:
         e = 10.0 ** math.floor(math.log10(min(scales)))
         u.set("dt", _r(math.floor(min(scales) / e) * e))
