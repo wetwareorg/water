@@ -542,15 +542,19 @@ def build(sc: Scene, text: str) -> Node:
         disp, dread = sp.get("stretch", (None, None))
         if disp is None and "compress" in sp:
             disp, dread = -sp["compress"][0], sp["compress"][1]
-        if disp is None:
-            disp, dread = 0.1, None
         damping, cread = sp.get("damping", (0.0, None))
         vertical = bool(flags.get("hang")) or sc.anchor == "ceiling"
+        held = dyn[:2] if len(dyn) >= 2 and not vertical else dyn[:1]
+        kick = {b.id: speed_of(b) for b in held}
+        if disp is None and any(v for v, _ in kick.values()):
+            disp, dread = 0.0, None
+        if disp is None:
+            disp, dread = 0.1, None
         if len(dyn) >= 2 and not vertical:
             a_b, b_b = dyn[0], dyn[1]
             za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
-            place(a_b, (0, 0, za), (0, 0, 0))
-            place(b_b, (rl + disp, 0, zb), (0, 0, 0), dread)
+            place(a_b, (0, 0, za), (kick[a_b.id][0] or 0.0, 0, 0), None, kick[a_b.id][1])
+            place(b_b, (rl + disp, 0, zb), (kick[b_b.id][0] or 0.0, 0, 0), dread, kick[b_b.id][1])
             ends = (a_b.id, b_b.id)
             rest = dyn[2:]
             mu_ = a_b.attrs["mass"] * b_b.attrs["mass"] / (a_b.attrs["mass"] + b_b.attrs["mass"])
@@ -559,11 +563,12 @@ def build(sc: Scene, text: str) -> Node:
             if vertical:
                 top = rl + abs(disp) + 2.0
                 anchor = _anchor(sc.anchor or "ceiling", (0, 0, top), sc.anchor)
-                place(b, (0, 0, top - rl - disp), (0, 0, 0), dread)
+                d = b.attrs.pop("_dir", (None, None))[0]
+                place(b, (0, 0, top - rl - disp), launch(kick[b.id][0] or 0.0, None, d, "down"), dread, kick[b.id][1])
             else:
                 z = rest_z(b) if ground else 0.0
                 anchor = _anchor(sc.anchor or "wall", (-rl, 0, z), sc.anchor)
-                place(b, (disp, 0, z), (0, 0, 0), dread)
+                place(b, (disp, 0, z), (kick[b.id][0] or 0.0, 0, 0), dread, kick[b.id][1])
             u.children.append(anchor)
             ends = (anchor.id, b.id)
             rest = dyn[1:]
