@@ -737,7 +737,8 @@ def build(sc: Scene, text: str) -> Node:
                 area, cd = sh.attrs["size"][0] * sh.attrs["size"][1], 1.05
             else:
                 continue
-            speed = math.sqrt(sum(c * c for c in b.attrs["velocity"]))
+            drop = max(b.attrs["position"][2] - fluid.attrs.get("surface", math.inf), 0.0)
+            speed = math.sqrt(sum(c * c for c in b.attrs["velocity"]) + 2 * gmag * drop)
             drag = 6 * math.pi * fluid.attrs["viscosity"] * r + 0.5 * fluid.attrs["density"] * cd * area * speed
             if drag > 0:
                 scales.append(b.attrs["mass"] / drag / 2)
