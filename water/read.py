@@ -684,7 +684,8 @@ def build(sc: Scene, text: str) -> Node:
                 t_hint = (vz + math.sqrt(vz * vz + 2 * gmag * max(h, 0.0))) / gmag + 5.0
         else:
             vel = launch(v or 0.0, ang, d, "down") if ang is not None or d not in (None, "down") else tuple((v or 0.0) * c for c in down)
-            place(b, (n[0] * z, 0, n[2] * z), vel, None, both(vread, aread if ang is not None else None))
+            s = 1.0 / math.sin(rad) if ground is not None and rad > 0 else 0.0
+            place(b, (n[0] * z - s * down[0], 0, n[2] * z - s * down[2]), vel, None, both(vread, aread if ang is not None else None))
         rest = cast[1:]
     else:
         rest = dyn
@@ -694,7 +695,7 @@ def build(sc: Scene, text: str) -> Node:
         ang, aread = angle_of(b)
         h, hread = height_of(b)
         d = b.attrs.pop("_dir", (None, None))[0]
-        x = 1.5 * i
+        x = 1.5 * (i + (sc.incline is not None))
         if fluid is not None and "surface" in fluid.attrs and h is None:
             z = 0.0 if "_submerged" not in b.attrs else -min(1.0, sc.depth[0] / 2) if sc.depth else -1.0
         elif h is not None:
