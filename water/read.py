@@ -560,7 +560,7 @@ def build(sc: Scene, text: str) -> Node:
             ends = (anchor.id, b.id)
             rest = dyn[1:]
             mu_ = b.attrs["mass"]
-        for b in dyn[:2]:
+        for b in dyn[:len(dyn) - len(rest)]:
             speed_of(b), angle_of(b), height_of(b)
         spring = Node("joint", "spring").set("type", "spring", sp["words"]).fix("a", ends[0]).fix("b", ends[1])
         spring.set("stiffness", _r(k), kread).set("rest_length", _r(rl), rlread).set("damping", _r(damping), cread)
