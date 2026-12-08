@@ -432,7 +432,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 give(owner, "density", t.v, t.text)
         elif t.dim == "accel":
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
-    if {x.text for x in toks} & (VERB_COLLIDE | PAIR_WORDS):
+    if {L.PLURALS.get(x.text, x.text) for x in toks} & (VERB_COLLIDE | PAIR_WORDS | L.INCLINE_NOUNS):
         for th in {id(x): x for x in noun_at.values()}.values():
             th.attrs.setdefault("role", (True, None))
     _mark(toks, {"radius", "diameter", "side", "edge", "wide", "from", "height", "high", "above", "deep", "depth",
@@ -670,7 +670,8 @@ def build(sc: Scene, text: str) -> Node:
         t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
         rest = cast[2:]
     elif sc.incline is not None and dyn:
-        b = dyn[0]
+        cast = sorted(dyn, key=lambda b: "_role" not in b.attrs)
+        b = cast[0]
         v, vread = speed_of(b)
         ang, aread = angle_of(b)
         h, hread = height_of(b)
@@ -687,7 +688,7 @@ def build(sc: Scene, text: str) -> Node:
         else:
             vel = launch(v or 0.0, ang, d, "down") if ang is not None or d not in (None, "down") else tuple((v or 0.0) * c for c in down)
             place(b, (n[0] * z, 0, n[2] * z), vel, None, both(vread, aread if ang is not None else None))
-        rest = dyn[1:]
+        rest = cast[1:]
     else:
         rest = dyn
     fall_hint = t_hint is None
