@@ -69,7 +69,7 @@ set ball.name "ball" "ball"
 assume ball.mass 3.97935069455
 fix ball.static false
 assume ball.position [0.0,0.0,0.1]
-set ball.velocity [14.1421356237,0.0,14.1421356237] "20 m/s"
+set ball.velocity [14.1421356237,0.0,14.1421356237] "20 m/s 45 degrees"
 make shape ball.shape ball
 set ball.shape.type "sphere" "ball"
 assume ball.shape.radius 0.1
@@ -78,4 +78,4 @@ assume ball.material.name "plastic"
 assume ball.material.density 950.0
 assume ball.material.restitution 0.7
 assume ball.material.friction 0.35
-write tree=sha256:67f3be5c90a724da5fe205f17b691f62bb861eb9560afc1890ae2340ae59af21 log=sha256:476f3f23940eb9bfb42f7e3f313d965eb9a2ea906cd1e2cc5617b04b44733632
+write tree=sha256:67f3be5c90a724da5fe205f17b691f62bb861eb9560afc1890ae2340ae59af21 log=sha256:ee066cc512d4abb0038c18787c5efc5ec1d945313d68e2c6d7479b63a366d9a6
