@@ -240,6 +240,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             for k in range(max(0, i - 2), i + 2):
                 if toks[k].t == "word" and toks[k].text in set(prev) | {w, nxt}:
                     toks[k].used = True
+            if L.MEDIUM_WORDS[w] == "air":
+                sc.flags["no_air"] = w
+                if sc.medium and sc.medium[0] == "air":
+                    sc.medium = None
+        elif w in L.MEDIUM_WORDS and L.MEDIUM_WORDS[w] == "air" and "no_air" in sc.flags:
+            t.used = True
         elif w in L.MEDIUM_WORDS and (w != "air" or nxt in ("resistance", "drag") or set(prev) & {"in", "through"}):
             name = L.MEDIUM_WORDS[w]
             sc.medium = (name, " ".join(prev[-1:] + [w]))

@@ -438,6 +438,12 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A block on a spring at rest length 0.5 m moves at 2 m/s.")
         self.assertEqual(body(t, "block").attrs["velocity"], [2.0, 0.0, 0.0])
 
+    def test_without_air_resistance_drops_air(self):
+        for text in ("A ball moves at 3 m/s through air without air resistance.",
+                     "A ball moves at 3 m/s without air resistance through air."):
+            t, _ = read(text)
+            self.assertFalse(any(n.id == "fluid" for n in t.walk()), text)
+
 
 if __name__ == "__main__":
     unittest.main()
