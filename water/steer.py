@@ -95,10 +95,10 @@ def steer(text: str, names=()) -> Goal:
         i = qtys[0]
         q = toks[i]
         if q.dim == "length":
-            left = [x.text for x in reversed(toks[max(0, i - 4):i]) if x.t == "word"]
-            right = [x.text for x in toks[i + 1:i + 5] if x.t == "word"]
-            hit = next((o for w in left + right for o in ("z_max", "range") if w in OBSERVE[o][1]), "range")
-            obs = hit
+            widx = [j for j, x in enumerate(toks) if x.t == "word"]
+            near = sorted((abs(j - i), j, o) for k, j in enumerate(widx) if abs(j - i) <= 4 and not _cued(words, k)
+                          for o in ("z_max", "range") if toks[j].text in OBSERVE[o][1])
+            obs = near[0][2] if near else "range"
         elif q.dim == "speed":
             obs = "speed"
         else:
