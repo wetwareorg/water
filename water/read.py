@@ -175,7 +175,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         base = L.PLURALS.get(w, w)
         nxt = toks[i + 1].text if i + 1 < len(toks) else ""
         prev = _words(toks, i, 2)
-        if base in L.BODY_NOUNS and not (base in L.MATERIAL_WORDS and _ahead_noun(toks, i, set(L.BODY_NOUNS) | L.GROUND_NOUNS | L.INCLINE_NOUNS, 1) is not None):
+        if base in L.BODY_NOUNS and not (base in L.MATERIAL_WORDS and _ahead_noun(toks, i, set(L.BODY_NOUNS) | L.GROUND_NOUNS | L.INCLINE_NOUNS | L.ANCHOR_NOUNS, 1) is not None):
             count = 1
             for j in range(i - 1, max(-1, i - 4), -1):
                 if toks[j].t == "num" and not (j + 1 < len(toks) and toks[j + 1].t == "qty" and False):
