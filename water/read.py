@@ -98,7 +98,7 @@ class Scene:
 
 
 def tokenize(text: str) -> list[list[Tok]]:
-    s = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text.lower()).replace("°", " degrees ").replace("=", " ").replace("–", "-").replace(",", " ")
+    s = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text.lower()).replace("°", " degrees ").replace("=", " ").replace("–", "-").replace("−", "-").replace(",", " ")
     sentences, cur = [], []
     for m in TOKEN_RE.finditer(s):
         if m.group("num"):

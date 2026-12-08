@@ -469,6 +469,10 @@ class ReadTest(unittest.TestCase):
             self.assertEqual(body(t, "block").attrs["position"][0], 0.0, text)
             self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0], text)
 
+    def test_unicode_minus_angle(self):
+        t, _ = read("A ball is launched at 3 m/s at \u221230 degrees from 2 m.")
+        self.assertLess(body(t, "ball").attrs["velocity"][2], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
