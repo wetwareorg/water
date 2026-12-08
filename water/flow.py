@@ -160,7 +160,7 @@ def _horizon(t: Node, bid: str, impact: bool = True):
     b = _body(t, bid)
     g = _gmag(t)
     dt, t_end = t.attrs["dt"], t.attrs["t_end"]
-    need = 0.0
+    need, fall = 0.0, None
     rod, spring = _joint(t, "rod", bid), _joint(t, "spring", bid)
     if rod and g > 0:
         need = 4.5 * 2 * math.pi * math.sqrt(rod.attrs["length"] / g)
@@ -179,6 +179,7 @@ def _horizon(t: Node, bid: str, impact: bool = True):
         if ground is not None:
             z = b.attrs["position"][2] - extent(b.child("shape"), (0, 0, 1)) - ground
             vz = b.attrs["velocity"][2]
+            fall = max(z, 0.0)
             if g > 0:
                 need = 1.5 * (vz + math.sqrt(vz * vz + 2 * g * max(z, 0.0))) / g + 1.0
             elif vz < 0:
@@ -221,6 +222,12 @@ def _horizon(t: Node, bid: str, impact: bool = True):
         scale = b.attrs["mass"] / drag / 2 if drag > 0 else math.inf
         if 0 < scale < dt:
             dt = _nice_floor(scale)
+        vol = 4 / 3 * math.pi * r ** 3 if sh["type"] == "sphere" else math.prod(sh["size"])
+        sink = b.attrs["mass"] * g - fl.attrs["density"] * vol * g
+        lin, quad = 6 * math.pi * fl.attrs["viscosity"] * r, 0.5 * fl.attrs["density"] * cd * area
+        if fall and sink > 0 and lin + quad > 0:
+            vt = (math.sqrt(lin * lin + 4 * quad * sink) - lin) / (2 * quad) if quad > 0 else sink / lin
+            need = max(need, 1.5 * (fall / vt + 2 * scale) + 1.0)
     t_end = min(max(t_end, round(need, 1)), MAX_STEPS * dt)
     if dt != t.attrs["dt"] and "dt" not in t.read:
         t.set("dt", dt)
