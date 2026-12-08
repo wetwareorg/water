@@ -294,8 +294,12 @@ def run(a, stdin) -> int:
             new = []
         if new or not lines or not lines[-1].startswith("write"):
             new.append(commit(lines + new))
-            append(a.file, new)
-        sys.stdout.write(_blueprint(replay(lines + new)))
+        try:
+            out = _blueprint(replay(lines + new))
+        except (KeyError, ValueError) as e:
+            raise BlueError(f"no blueprint: {e}") from None
+        append(a.file, new)
+        sys.stdout.write(out)
     except BlueError as e:
         print(f"{a.file}: {e}", file=sys.stderr)
         return 1
