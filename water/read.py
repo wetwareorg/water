@@ -458,6 +458,7 @@ def build(sc: Scene, text: str) -> Node:
         return b.attrs.pop("_height", (None, None))
 
     t_hint = None
+    scales = []  # fastest time scales the step must resolve
     joints = []
     if sc.pendulum is not None and dyn:
         b = dyn[0]
@@ -513,6 +514,7 @@ def build(sc: Scene, text: str) -> Node:
         spring.set("stiffness", _r(k), kread).set("rest_length", _r(rl), rlread).set("damping", _r(damping), cread)
         joints.append(spring)
         t_hint = 4 * 2 * math.pi * math.sqrt(mu_ / k)
+        scales.append(2 * math.pi * math.sqrt(mu_ / k) / 20)
     elif flags.get("collide") and len(dyn) >= 2:
         a_b, b_b = dyn[0], dyn[1]
         sep, sread = sc.sep if sc.sep else (2.0, None)
@@ -598,10 +600,10 @@ def build(sc: Scene, text: str) -> Node:
                 r = (3 * math.prod(sh.attrs["size"]) / (4 * math.pi)) ** (1 / 3)
             else:
                 continue
-            tau = b.attrs["mass"] / (6 * math.pi * fluid.attrs["viscosity"] * r)
-            if tau / 2 < u.attrs["dt"]:
-                e = 10.0 ** math.floor(math.log10(tau / 2))
-                u.set("dt", _r(math.floor(tau / 2 / e) * e))
+            scales.append(b.attrs["mass"] / (6 * math.pi * fluid.attrs["viscosity"] * r) / 2)
+    if scales and min(scales) < u.attrs["dt"]:
+        e = 10.0 ** math.floor(math.log10(min(scales)))
+        u.set("dt", _r(math.floor(min(scales) / e) * e))
     u.children += dyn + joints
     for n in u.walk():
         n.attrs.pop("_default", None)
