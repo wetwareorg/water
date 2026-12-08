@@ -228,6 +228,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                             (DIR_DOWN, "down"), (DIR_SIDE, "side"), (ELASTIC, "elastic"), (INELASTIC, "inelastic"),
                             (FRICTIONLESS, "frictionless")):
             if w in group:
+                if name == "collide" and _ahead_noun(toks, i, L.ANCHOR_NOUNS) is not None:
+                    t.used = True
+                    continue
                 if name == "inelastic" and w == "together" and "stick" not in allwords and "sticks" not in allwords:
                     continue
                 if name == "up" and w == "straight" and nxt not in ("up", "upward", "upwards"):
