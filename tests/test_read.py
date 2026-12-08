@@ -479,6 +479,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["position"][2], 1.0)
         self.assertEqual(unread, [])
 
+    def test_ramp_body_is_the_one_on_the_ramp(self):
+        t, _ = read("A ball rolls toward a wall. A block rests on a ramp.")
+        self.assertEqual(body(t, "block").attrs["position"][1], 0.0)
+        self.assertEqual(body(t, "ball").attrs["position"][1], 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

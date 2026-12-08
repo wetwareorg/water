@@ -459,9 +459,11 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 give(owner, "density", t.v, t.text)
         elif t.dim == "accel":
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
-    if {L.PLURALS.get(x.text, x.text) for x in toks} & (VERB_COLLIDE | PAIR_WORDS | L.INCLINE_NOUNS):
-        for th in {id(x): x for x in noun_at.values()}.values():
-            th.attrs.setdefault("role", (True, None))
+    said = {L.PLURALS.get(x.text, x.text) for x in toks}
+    for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("ramp", L.INCLINE_NOUNS)):
+        if said & words:
+            for th in {id(x): x for x in noun_at.values()}.values():
+                th.attrs.setdefault(key, (True, None))
     _mark(toks, {"radius", "diameter", "side", "edge", "wide", "from", "height", "high", "above", "deep", "depth",
                  "apart", "separated", "distance", "between", "long", "length", "stretched", "compressed",
                  "displaced", "pulled", "extended"})
@@ -694,7 +696,7 @@ def build(sc: Scene, text: str) -> Node:
         t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
         rest = cast[2:]
     elif sc.incline is not None and dyn:
-        cast = sorted(dyn, key=lambda b: "_role" not in b.attrs)
+        cast = sorted(dyn, key=lambda b: "_ramp" not in b.attrs)
         b = cast[0]
         v, vread = speed_of(b)
         ang, aread = angle_of(b)
@@ -783,6 +785,7 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_dir", None)
         n.attrs.pop("_spring", None)
         n.attrs.pop("_role", None)
+        n.attrs.pop("_ramp", None)
         n.attrs.pop("_submerged", None)
         if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
                 and not (n.id == "ground.material" and sc.ground_restitution):
@@ -856,7 +859,7 @@ def _body(th: Thing, name: str, flags) -> Node:
     else:
         b.set("mass", 1.0)
     b.fix("static", False)
-    for key in ("speed", "angle", "height", "dir", "spring", "role", "submerged"):
+    for key in ("speed", "angle", "height", "dir", "spring", "role", "ramp", "submerged"):
         if key in at:
             b.attrs["_" + key] = at[key]
     b.children += [sh, m]
