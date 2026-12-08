@@ -87,6 +87,7 @@ class Scene:
     sep: tuple | None = None
     depth: tuple | None = None
     accel: tuple | None = None
+    medium_density: tuple | None = None
 
 
 def tokenize(text: str) -> list[list[Tok]]:
@@ -344,7 +345,11 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             else:
                 t.used = False
         elif t.dim == "density":
-            give(owner, "density", t.v, t.text)
+            med = [k for k in range(i) if toks[k].t == "word" and toks[k].text in L.MEDIUM_WORDS]
+            if med and max(med) > max(prv, default=-1):
+                sc.medium_density = (t.v, t.text)
+            else:
+                give(owner, "density", t.v, t.text)
         elif t.dim == "accel":
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
     _mark(toks, {"radius", "diameter", "side", "edge", "wide", "from", "height", "high", "above", "deep", "depth",
@@ -397,7 +402,7 @@ def build(sc: Scene, text: str) -> Node:
         name, words = sc.medium
         rho, mu = L.MEDIA[name]
         fluid = Node("field", "fluid").fix("type", "fluid").set("medium", name, words)
-        fluid.set("density", rho).set("viscosity", mu)
+        fluid.set("density", *(sc.medium_density or (rho, None))).set("viscosity", mu)
         if sc.surface:
             fluid.set("surface", 0.0, words)
         u.children.append(fluid)
