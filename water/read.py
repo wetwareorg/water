@@ -208,9 +208,11 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         elif w in L.PLACES and (set(prev) & {"on", "in", "at", "outer", "orbiting"} or w in ("earth", "moon", "mars")):
             sc.gravity = (L.PLACES[w], " ".join(prev[-2:] + [w]))
             t.used = True
-        elif w in ("weightless", "zero-g") or (w == "gravity" and prev[-1:] == ["zero"]):
-            sc.gravity = (0.0, w if w != "gravity" else "zero gravity")
+        elif w in ("weightless", "zero-g") or (w == "gravity" and i > 0 and toks[i - 1].text in ("zero", "0", "no")):
+            sc.gravity = (0.0, w if w != "gravity" else f"{toks[i - 1].text} gravity")
             t.used = True
+            if w == "gravity":
+                toks[i - 1].used = True
         elif w in L.MEDIUM_WORDS and (w != "air" or nxt in ("resistance", "drag") or set(prev) & {"in", "through"}):
             name = L.MEDIUM_WORDS[w]
             sc.medium = (name, " ".join(prev[-1:] + [w]))
