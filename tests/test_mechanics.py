@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from water.mechanics import simulate, submerged, world
+from water.mechanics import _overlap, simulate, submerged, world
 from water.read import read
 from water.tree import Node
 
@@ -83,6 +83,31 @@ class MechanicsTest(unittest.TestCase):
         v = run("A 5 mm steel marble falls through honey from 0.5 m.")["bodies"]["marble"]["velocity"][2]
         vt = 2 / 9 * (7850 - 1420) * G * 0.0025**2 / 10
         self.assertAlmostEqual(-v, vt, delta=vt * 0.02)
+
+
+    def test_tiny_marble_in_honey_is_stable(self):
+        v = run("A 1 mm steel marble falls through honey.")["bodies"]["marble"]["velocity"][2]
+        vt = 2 / 9 * (7850 - 1420) * G * 0.0005**2 / 10
+        self.assertAlmostEqual(-v, vt, delta=vt * 0.02)
+
+    def test_diverging_simulation_raises(self):
+        with self.assertRaises(ValueError):
+            run("A 1 mm steel marble falls through honey.", dt=0.001)
+
+    def test_ball_beside_box_does_not_touch(self):
+        t, _ = read("A ball and a block collide.")
+        w = world(t)
+        ball, block = (next(b for b in w.bodies if b.id == i) for i in ("ball", "block"))
+        block.x, ball.x = [0, 0, 0], [0.25, 0, 0.06]
+        self.assertIsNone(_overlap(block, ball))
+        ball.x = [0.15, 0, 0.06]
+        n, depth = _overlap(block, ball)
+        self.assertEqual(n, [1, 0, 0])
+        self.assertAlmostEqual(depth, 0.05)
+
+    def test_wall_bounce(self):
+        o = run("A ball rolls toward a wall at 2 m/s.")
+        self.assertLess(o["bodies"]["ball"]["velocity"][0], 0)
 
 
 if __name__ == "__main__":

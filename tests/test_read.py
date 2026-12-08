@@ -73,5 +73,37 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(tree_id(read(s)[0]), tree_id(read(s)[0]))
 
 
+    def test_zero_gravity(self):
+        t, unread = read("A ball floats in zero gravity.")
+        self.assertEqual(next(c for c in t.children if c.id == "gravity").attrs["g"], [0, 0, 0])
+        self.assertEqual(unread, [])
+
+    def test_negative_angle(self):
+        t, _ = read("A ball is thrown at 10 m/s at -30 degrees from 20 m.")
+        self.assertLess(body(t, "ball").attrs["velocity"][2], 0)
+
+    def test_quantities_after_their_noun(self):
+        t, _ = read("A ball moving at 3 m/s and a block moving at 1 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"][0], 3)
+        self.assertEqual(body(t, "block").attrs["velocity"][0], 1)
+        t, _ = read("A ball dropped from 2 m and a block dropped from 5 m.")
+        self.assertEqual(body(t, "ball").attrs["position"][2], 2)
+        self.assertEqual(body(t, "block").attrs["position"][2], 5)
+
+    def test_wall(self):
+        t, _ = read("A ball rolls toward a wall at 2 m/s.")
+        self.assertEqual(part(body(t, "wall"), "shape").attrs["normal"], [-1, 0, 0])
+        self.assertEqual(validate(t), [])
+
+    def test_submerged_keeps_surface(self):
+        t, _ = read("A wooden ball is held submerged in a pool of water.")
+        self.assertEqual(next(c for c in t.children if c.id == "fluid").attrs["surface"], 0)
+        self.assertLess(body(t, "ball").attrs["position"][2], 0)
+
+    def test_drop_onto_ramp(self):
+        t, _ = read("A ball is dropped from 5 m above a 30 degree ramp.")
+        self.assertEqual(body(t, "ball").attrs["position"], [0, 0, 5])
+
+
 if __name__ == "__main__":
     unittest.main()
