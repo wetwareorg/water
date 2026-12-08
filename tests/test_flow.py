@@ -221,6 +221,19 @@ class FlowTest(unittest.TestCase):
             self.assertEqual((g.body, g.control), ("ball1", "speed"))
         self.assertEqual(steer("Hit ball2 at 1 m/s.", names).body, "ball2")
 
+    def test_cued_height_not_target(self):
+        g = steer("Adjust the height for 10 m of travel.")
+        self.assertEqual((g.observable, g.control), ("range", "height"))
+
+    def test_rejected_bound_not_target(self):
+        g = steer("Minimize the range with the angle between 5 m/s and 45 degrees.")
+        self.assertEqual((g.observable, g.mode, g.target), ("range", "min", None))
+
+    def test_peak_ignores_wall(self):
+        _, tree, _, f = flow("A ball is thrown at 20 m/s toward a wall 10 m away.", "Reach the highest point.")
+        self.assertAlmostEqual(f.best.control, 90.0, places=1)
+        self.assertLess(tree.attrs["t_end"], 10)
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)
