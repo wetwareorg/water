@@ -1,0 +1,644 @@
+"""READ natural_language -> ObjectTree(MECHANICS).
+
+A deterministic, rule-based reader. Every attribute it writes is either `read`
+(with the words it came from) or `assumed` (a default). Words it could not use
+are returned in `unread`, so nothing is silently dropped.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass, field
+
+from . import lexicon as L
+from .tree import ENGINE, Node
+
+STOP = set("""a an the of is are was were be been being it its with from at on in into onto to and by then that which what
+how does do did take takes each other after for made has have as off there this they them their will until when while
+s so its also both just where who can could would should if than very per its whose one another same identical some
+let go""".split())
+ADJ = set("""small large big tiny heavy light solid hollow identical red blue green yellow black white round square
+uniform smooth rough perfectly simple""".split())
+BREAK = set("""and with from at on to into onto by of is are was were hits hit collides strikes moving moves thrown dropped
+launched released hangs hanging attached connected rests resting sits lies""".split())
+VERB_DROP = {"dropped", "drop", "drops", "falls", "fall", "falling", "released", "release", "releases", "let"}
+VERB_THROW = {"thrown", "throw", "throws", "launched", "launch", "launches", "fired", "fire", "fires", "kicked", "kick",
+              "kicks", "shot", "shoot", "shoots", "projected", "tossed", "toss", "tosses", "hurled", "hurl", "hurls"}
+VERB_MOVE = {"rolls", "roll", "rolling", "slides", "slide", "sliding", "moving", "moves", "move", "travelling",
+             "traveling", "travels", "glides", "gliding", "pushed", "shoved", "approaching"}
+VERB_COLLIDE = {"collide", "collides", "colliding", "collision", "hits", "hit", "strikes", "strike", "head-on", "towards",
+                "toward", "approach", "approaches", "crash", "crashes", "meets"}
+VERB_HANG = {"hangs", "hang", "hanging", "suspended", "swings", "swing", "swinging"}
+VERB_FLOAT = {"floats", "float", "floating", "placed", "lowered", "bobbing"}
+SUBMERGED = {"submerged", "underwater", "immersed", "sunk"}
+DIR_UP = {"up", "upward", "upwards", "vertically", "straight"}
+DIR_DOWN = {"down", "downward", "downwards"}
+DIR_SIDE = {"horizontally", "sideways", "horizontal"}
+ELASTIC = {"elastic", "elastically", "bouncy"}
+INELASTIC = {"inelastic", "inelastically", "stick", "sticks", "together"}
+FRICTIONLESS = {"frictionless", "smooth", "slippery"}
+KNOWN = (VERB_DROP | VERB_THROW | VERB_MOVE | VERB_COLLIDE | VERB_HANG | VERB_FLOAT | SUBMERGED | DIR_UP | DIR_DOWN
+         | DIR_SIDE | ELASTIC | INELASTIC | FRICTIONLESS | ADJ
+         | {"pendulum", "spring", "rest", "gravity", "resistance", "drag", "zero", "weightless", "zero-g", "bounces",
+            "bounce", "bouncing", "lands", "land", "ground", "radius", "diameter", "side", "edge", "wide", "height",
+            "high", "above", "long", "length", "apart", "away", "separated", "distance", "between", "deep", "depth",
+            "stretched", "compressed", "displaced", "pulled", "extended", "natural", "angle", "speed", "velocity",
+            "stiffness", "constant", "damping", "density", "simulate", "over", "during", "k", "g", "mass", "weighing",
+            "weighs", "below", "beneath", "vertical", "outer", "planet", "surface", "upon", "through", "attached", "connected", "joined",
+            "tied", "released", "initially", "starts", "start", "begins", "ends", "end"})
+
+UNIT_RE = "|".join(re.escape(u) for u in sorted(L.UNITS, key=len, reverse=True))
+TOKEN_RE = re.compile(rf"(?P<num>\d+(?:\.\d+)?(?:e[-+]?\d+)?|\.\d+)\s*(?P<unit>(?:{UNIT_RE})(?![a-z0-9]))?"
+                      rf"|(?P<word>[a-z][a-z'\-]*)|(?P<punct>[.;!?])")
+
+
+@dataclass
+class Tok:
+    t: str
+    text: str
+    v: float = 0.0
+    dim: str = ""
+    used: bool = False
+
+
+@dataclass
+class Thing:
+    noun: str
+    shape: str
+    count: int = 1
+    attrs: dict = field(default_factory=dict)  # name -> (value, words)
+
+
+@dataclass
+class Scene:
+    things: list = field(default_factory=list)
+    orphans: list = field(default_factory=list)
+    gravity: tuple | None = None
+    medium: tuple | None = None  # (name, words)
+    surface: bool = False
+    ground: dict | None = None
+    incline: dict | None = None
+    anchor: str | None = None
+    pendulum: dict | None = None
+    springs: list = field(default_factory=list)
+    flags: dict = field(default_factory=dict)  # verb/adjective -> words
+    t_end: tuple | None = None
+    sep: tuple | None = None
+    depth: tuple | None = None
+    accel: tuple | None = None
+
+
+def tokenize(text: str) -> list[list[Tok]]:
+    s = text.lower().replace("°", " degrees ").replace("=", " ").replace("–", "-").replace(",", " ")
+    sentences, cur = [], []
+    for m in TOKEN_RE.finditer(s):
+        if m.group("num"):
+            v = float(m.group("num"))
+            unit = m.group("unit")
+            if unit:
+                dim, f = L.UNITS[unit]
+                cur.append(Tok("qty", m.group(0).strip(), v * f, dim))
+            else:
+                cur.append(Tok("num", m.group(0).strip(), v))
+        elif m.group("word"):
+            w = m.group("word")
+            if w in L.NUMBER_WORDS and w not in ("one",):
+                cur.append(Tok("num", w, float(L.NUMBER_WORDS[w])))
+            else:
+                cur.append(Tok("word", w))
+        else:
+            if cur:
+                sentences.append(cur)
+            cur = []
+    if cur:
+        sentences.append(cur)
+    return sentences
+
+
+def _words(toks, i, back, ahead=0):
+    lo, hi = max(0, i - back), min(len(toks), i + ahead + 1)
+    return [t.text for t in toks[lo:hi] if t.t == "word" and t is not toks[i]]
+
+
+def _ahead_noun(toks, i, nouns, span=3):
+    """Index of a noun in `nouns` reachable from i without crossing a BREAK word."""
+    for j in range(i + 1, min(len(toks), i + 1 + span + 1)):
+        t = toks[j]
+        if t.t == "word":
+            w = L.PLURALS.get(t.text, t.text)
+            if w in nouns:
+                return j
+            if t.text in BREAK:
+                return None
+    return None
+
+
+def _mark(toks, words):
+    for t in toks:
+        if t.t == "word" and t.text in words:
+            t.used = True
+
+
+def read(text: str) -> tuple[Node, list[str]]:
+    sc = Scene()
+    sentences = tokenize(text)
+    allwords = {t.text for s in sentences for t in s if t.t == "word"}
+    for toks in sentences:
+        _read_sentence(sc, toks, allwords)
+    unread = []
+    for toks in sentences:
+        for t in toks:
+            if not t.used and t.text not in STOP and t.text not in unread and (t.t != "word" or t.text not in KNOWN):
+                unread.append(t.text)
+    return build(sc, text), unread
+
+
+def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
+    noun_at = {}  # token index -> Thing created there
+    last = lambda: sc.things[-1] if sc.things else None  # noqa: E731
+
+    def give(thing, key, value, words):
+        if thing is None:
+            sc.orphans.append((key, value, words))
+        else:
+            thing.attrs.setdefault(key, (value, words))
+
+    # pass 1: nouns, places, media, flags
+    for i, t in enumerate(toks):
+        if t.t != "word":
+            continue
+        w = t.text
+        base = L.PLURALS.get(w, w)
+        nxt = toks[i + 1].text if i + 1 < len(toks) else ""
+        prev = _words(toks, i, 2)
+        if base in L.BODY_NOUNS and not (base in L.MATERIAL_WORDS and _ahead_noun(toks, i, set(L.BODY_NOUNS) | L.GROUND_NOUNS | L.INCLINE_NOUNS, 1) is not None):
+            count = 1
+            for j in range(i - 1, max(-1, i - 4), -1):
+                if toks[j].t == "num" and not (j + 1 < len(toks) and toks[j + 1].t == "qty" and False):
+                    count = max(1, int(toks[j].v))
+                    toks[j].used = True
+                    break
+                if toks[j].t == "word" and toks[j].text in BREAK:
+                    break
+            if w in L.PLURALS and count == 1:
+                count = 2
+            th = Thing(base, L.BODY_NOUNS[base], count)
+            for key, value, words in sc.orphans:
+                th.attrs.setdefault(key, (value, words))
+            sc.orphans.clear()
+            sc.things.append(th)
+            noun_at[i] = th
+            t.used = True
+        elif w in L.GROUND_NOUNS:
+            sc.ground = sc.ground or {"words": w}
+            t.used = True
+        elif w in L.ANCHOR_NOUNS:
+            sc.anchor = w
+            t.used = True
+        elif w in L.INCLINE_NOUNS:
+            sc.incline = sc.incline or {"words": w}
+            t.used = True
+        elif w in L.ROD_NOUNS or w == "pendulum":
+            sc.pendulum = sc.pendulum or {"words": w}
+            t.used = True
+        elif w == "spring" or w == "springs":
+            sc.springs.append({"words": w})
+            t.used = True
+        elif w in L.PLACES and (set(prev) & {"on", "in", "at", "outer", "orbiting"} or w in ("earth", "moon", "mars")):
+            sc.gravity = (L.PLACES[w], " ".join(prev[-2:] + [w]))
+            t.used = True
+        elif w in ("weightless", "zero-g") or (w == "gravity" and prev[-1:] == ["zero"]):
+            sc.gravity = (0.0, w if w != "gravity" else "zero gravity")
+            t.used = True
+        elif w in L.MEDIUM_WORDS and (w != "air" or nxt in ("resistance", "drag") or set(prev) & {"in", "through"}):
+            name = L.MEDIUM_WORDS[w]
+            sc.medium = (name, " ".join(prev[-1:] + [w]))
+            if w in L.BODY_OF_WATER or set(prev) & {"into", "onto", "on", "surface"} or allwords & VERB_FLOAT:
+                sc.surface = not (allwords & SUBMERGED)
+            t.used = True
+        for group, name in ((VERB_DROP, "drop"), (VERB_THROW, "throw"), (VERB_MOVE, "move"), (VERB_COLLIDE, "collide"),
+                            (VERB_HANG, "hang"), (VERB_FLOAT, "float"), (SUBMERGED, "submerged"), (DIR_UP, "up"),
+                            (DIR_DOWN, "down"), (DIR_SIDE, "side"), (ELASTIC, "elastic"), (INELASTIC, "inelastic"),
+                            (FRICTIONLESS, "frictionless")):
+            if w in group:
+                if name == "inelastic" and w == "together" and "stick" not in allwords and "sticks" not in allwords:
+                    continue
+                if name == "up" and w == "straight" and nxt not in ("up", "upward", "upwards"):
+                    continue
+                sc.flags.setdefault(name, w)
+                t.used = True
+        if w == "rest" and "at" in prev:
+            give(last(), "speed", 0.0, "at rest")
+            t.used = True
+
+    # pass 1b: material words
+    for i, t in enumerate(toks):
+        if t.t != "word" or t.text not in L.MATERIAL_WORDS:
+            continue
+        mat = L.MATERIAL_WORDS[t.text]
+        j = _ahead_noun(toks, i, set(L.BODY_NOUNS) | L.GROUND_NOUNS | L.INCLINE_NOUNS)
+        if j is not None and j != i:
+            target = L.PLURALS.get(toks[j].text, toks[j].text)
+            if target in L.GROUND_NOUNS:
+                sc.ground["material"] = (mat, f"{t.text} {toks[j].text}")
+            elif target in L.INCLINE_NOUNS:
+                sc.incline["material"] = (mat, f"{t.text} {toks[j].text}")
+            elif j in noun_at:
+                noun_at[j].attrs.setdefault("material", (mat, f"{t.text} {toks[j].text}"))
+            t.used = True
+        elif i in noun_at:
+            continue
+        elif "on" in _words(toks, i, 2) and sc.ground is None and t.text in ("ice", "concrete", "wood"):
+            sc.ground = {"words": t.text, "material": (mat, f"on {t.text}")}
+            t.used = True
+        elif sc.things:
+            sc.things[-1].attrs.setdefault("material", (mat, t.text))
+            t.used = True
+
+    # pass 2: quantities
+    for i, t in enumerate(toks):
+        if t.t != "qty":
+            continue
+        near = set(_words(toks, i, 3, 1))
+        before = set(_words(toks, i, 3))
+        j = _ahead_noun(toks, i, set(L.BODY_NOUNS))
+        nxt_thing = noun_at.get(j) if j is not None else None
+        owner = nxt_thing or last()
+        t.used = True
+        if t.dim == "mass":
+            give(owner, "mass", t.v, t.text)
+        elif t.dim == "length":
+            joint_near = set(_words(toks, i, 4, 2)) & (L.ROD_NOUNS | {"pendulum", "spring", "springs"})
+            if "radius" in near:
+                give(owner, "radius", t.v, t.text + " radius")
+            elif "diameter" in near:
+                give(owner, "radius", t.v / 2, t.text + " diameter")
+            elif near & {"side", "edge", "wide", "sides"}:
+                give(owner, "edge", t.v, t.text + " side")
+            elif before & {"from", "height", "high", "above"} or near & {"high", "above"}:
+                give(last() or nxt_thing, "height", t.v, " ".join(_words(toks, i, 2)[-1:] + [t.text]))
+            elif near & {"deep", "depth"}:
+                sc.depth = (t.v, t.text + " deep")
+            elif near & {"apart", "away", "separated", "distance", "between"}:
+                sc.sep = (t.v, t.text + " apart")
+            elif before & {"stretched", "compressed", "displaced", "pulled", "extended"}:
+                key = "compress" if "compressed" in before else "stretch"
+                target = sc.springs[-1] if sc.springs else (sc.pendulum if sc.pendulum else None)
+                if target is not None:
+                    target[key] = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
+                else:
+                    t.used = False
+            elif joint_near or near & {"long", "length"}:
+                if sc.springs and ("spring" in joint_near or "springs" in joint_near or not sc.pendulum):
+                    sc.springs[-1].setdefault("length", (t.v, t.text))
+                elif sc.pendulum is not None:
+                    sc.pendulum.setdefault("length", (t.v, t.text))
+                else:
+                    t.used = False
+            elif nxt_thing is not None:
+                key = "radius" if nxt_thing.shape == "sphere" else "edge"
+                nxt_thing.attrs.setdefault(key, (t.v / 2 if key == "radius" else t.v, f"{t.text} {nxt_thing.noun}"))
+            else:
+                t.used = False
+        elif t.dim == "speed":
+            if owner is not None and "speed" in owner.attrs and len(sc.things) >= 2:
+                owner = next((th for th in sc.things if "speed" not in th.attrs), owner)
+            give(owner, "speed", t.v, t.text)
+            if "each" in _words(toks, i, 0, 1):
+                sc.flags["each"] = "each"
+        elif t.dim == "angle":
+            if sc.incline is not None and ("incline" not in sc.incline) and (near & (L.INCLINE_NOUNS | {"inclined", "slope", "angle"}) or not sc.things or _ahead_noun(toks, i, L.INCLINE_NOUNS) is not None or True):
+                if sc.pendulum is None or _ahead_noun(toks, i, L.INCLINE_NOUNS) is not None:
+                    sc.incline["angle"] = (t.v, t.text)
+                    continue
+            if sc.pendulum is not None:
+                sc.pendulum.setdefault("angle", (t.v, t.text))
+            elif _ahead_noun(toks, i, L.INCLINE_NOUNS) is not None:
+                sc.incline = sc.incline or {"words": "incline"}
+                sc.incline["angle"] = (t.v, t.text)
+            else:
+                give(owner, "angle", t.v, t.text)
+        elif t.dim == "time":
+            sc.t_end = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
+        elif t.dim == "stiffness":
+            if not sc.springs:
+                sc.springs.append({"words": "spring"})
+            sc.springs[-1]["stiffness"] = (t.v, t.text)
+        elif t.dim == "damping":
+            if sc.springs:
+                sc.springs[-1]["damping"] = (t.v, t.text)
+            else:
+                t.used = False
+        elif t.dim == "density":
+            give(owner, "density", t.v, t.text)
+        elif t.dim == "accel":
+            sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
+    _mark(toks, {"radius", "diameter", "side", "edge", "wide", "from", "height", "high", "above", "deep", "depth",
+                 "apart", "separated", "distance", "between", "long", "length", "stretched", "compressed",
+                 "displaced", "pulled", "extended"})
+
+
+# --- build ---------------------------------------------------------------------------------------------------------
+
+
+def _r(x, nd=12):
+    return float(f"{x:.{nd}g}") if isinstance(x, float) else x
+
+
+def _vec(*xs):
+    return [_r(float(x)) + 0.0 for x in xs]
+
+
+def extent(shape: Node, n) -> float:
+    t = shape.attrs["type"]
+    if t == "sphere":
+        return shape.attrs["radius"]
+    if t == "box":
+        return sum(abs(n[k]) * shape.attrs["size"][k] / 2 for k in range(3))
+    return 0.0
+
+
+def build(sc: Scene, text: str) -> Node:
+    flags = sc.flags
+    u = Node("universe", "universe")
+    u.fix("units", "SI").fix("axes", "z-up").fix("engine", ENGINE)
+    u.set("dt", 0.001)
+
+    # gravity
+    g = Node("field", "gravity").fix("type", "gravity")
+    if sc.accel:
+        gmag, gread = sc.accel
+    elif sc.gravity:
+        gmag, gread = sc.gravity
+    else:
+        gmag, gread = L.G0, None
+    g.set("g", _vec(0, 0, -gmag), gread)
+    u.children.append(g)
+
+    fluid = None
+    if sc.medium:
+        name, words = sc.medium
+        rho, mu = L.MEDIA[name]
+        fluid = Node("field", "fluid").fix("type", "fluid").set("medium", name, words)
+        fluid.set("density", rho).set("viscosity", mu)
+        if sc.surface:
+            fluid.set("surface", 0.0, words)
+        u.children.append(fluid)
+
+    # static bodies
+    ground = None
+    incline_n = None
+    wants_ground = sc.ground is not None or (gmag > 0 and sc.incline is None and sc.pendulum is None
+                                             and not (sc.springs and flags.get("hang")) and not (fluid and "surface" not in fluid.attrs))
+    if sc.incline is not None:
+        th = sc.incline.get("angle", (30.0, None))
+        rad = math.radians(th[0])
+        incline_n = _vec(math.sin(rad), 0, math.cos(rad))
+        inc = Node("body", "incline").set("name", "incline", sc.incline["words"]).set("static", True, sc.incline["words"])
+        inc.fix("position", _vec(0, 0, 0)).fix("velocity", _vec(0, 0, 0))
+        sh = Node("shape", "incline.shape").set("type", "plane", sc.incline["words"]).set("normal", incline_n, th[1]).set("offset", 0.0)
+        inc.children += [sh, _material("incline", sc.incline.get("material"), flags.get("frictionless"), L.DEFAULT_GROUND)]
+        u.children.append(inc)
+    if wants_ground:
+        words = sc.ground["words"] if sc.ground else None
+        ground = Node("body", "ground").set("name", "ground", words).set("static", True, words)
+        depth = 0.0
+        dread = None
+        if fluid is not None and "surface" in fluid.attrs:
+            depth, dread = sc.depth if sc.depth else (5.0, None)
+        ground.fix("position", _vec(0, 0, 0)).fix("velocity", _vec(0, 0, 0))
+        sh = Node("shape", "ground.shape").set("type", "plane", words).set("normal", _vec(0, 0, 1)).set("offset", _r(-depth) + 0.0, dread)
+        gm = sc.ground.get("material") if sc.ground else None
+        fr = flags.get("frictionless")
+        if fr is None and sc.ground is None and (sc.springs or flags.get("collide")):
+            ground_mat = _material("ground", gm, None, L.DEFAULT_GROUND)
+            ground_mat.set("friction", 0.0)
+        else:
+            ground_mat = _material("ground", gm, fr, L.DEFAULT_GROUND)
+        ground.children += [sh, ground_mat]
+        u.children.append(ground)
+
+    # dynamic bodies
+    things = sc.things or []
+    if not things and (sc.pendulum or sc.springs or sc.incline or fluid):
+        things = [Thing("bob" if (sc.pendulum or sc.springs) else "ball", "sphere" if not sc.incline else "box")]
+        things[0].attrs["_default"] = True
+    for th in things:
+        for key, value, words in sc.orphans:
+            th.attrs.setdefault(key, (value, words))
+    sc.orphans.clear()
+    dyn = []
+    for th in things:
+        for k in range(th.count):
+            name = th.noun if th.count == 1 and sum(1 for x in things if x.noun == th.noun) == 1 else f"{th.noun}{len([d for d in dyn if d.attrs['name'].startswith(th.noun)]) + 1}"
+            dyn.append(_body(th, name, flags))
+    up = _vec(0, 0, 1)
+
+    def rest_z(b, n=up):
+        return extent(b.child("shape"), n)
+
+    def place(b, pos, vel, pread=None, vread=None):
+        b.set("position", _vec(*pos), pread).set("velocity", _vec(*vel), vread)
+
+    def speed_of(b):
+        return b.attrs.pop("_speed", (None, None))
+
+    def angle_of(b):
+        return b.attrs.pop("_angle", (None, None))
+
+    def height_of(b):
+        return b.attrs.pop("_height", (None, None))
+
+    t_hint = None
+    joints = []
+    if sc.pendulum is not None and dyn:
+        b = dyn[0]
+        length, lread = sc.pendulum.get("length", (1.0, None))
+        ang, aread = sc.pendulum.get("angle", (10.0, None))
+        top = length + 0.5 + (0.0 if ground is None else rest_z(b))
+        anchor = _anchor(sc.anchor or "pivot", (0, 0, top), sc.anchor)
+        u.children.append(anchor)
+        a = math.radians(ang)
+        place(b, (length * math.sin(a), 0, top - length * math.cos(a)), (0, 0, 0), aread, None)
+        speed_of(b), angle_of(b), height_of(b)
+        rod = Node("joint", "rod").set("type", "rod", sc.pendulum["words"]).fix("a", anchor.id).fix("b", b.id).set("length", _r(length), lread)
+        joints.append(rod)
+        if gmag > 0:
+            t_hint = 4 * 2 * math.pi * math.sqrt(length / gmag)
+        rest = dyn[1:]
+    elif sc.springs and dyn:
+        sp = sc.springs[0]
+        k, kread = sp.get("stiffness", (100.0, None))
+        rl, rlread = sp.get("length", (0.5, None))
+        disp, dread = sp.get("stretch", (None, None))
+        if disp is None and "compress" in sp:
+            disp, dread = -sp["compress"][0], sp["compress"][1]
+        if disp is None:
+            disp, dread = 0.1, None
+        damping, cread = sp.get("damping", (0.0, None))
+        vertical = bool(flags.get("hang")) or sc.anchor == "ceiling"
+        if len(dyn) >= 2 and not vertical:
+            a_b, b_b = dyn[0], dyn[1]
+            za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
+            place(a_b, (0, 0, za), (0, 0, 0))
+            place(b_b, (rl + disp, 0, zb), (0, 0, 0), dread)
+            ends = (a_b.id, b_b.id)
+            rest = dyn[2:]
+            mu_ = a_b.attrs["mass"] * b_b.attrs["mass"] / (a_b.attrs["mass"] + b_b.attrs["mass"])
+        else:
+            b = dyn[0]
+            if vertical:
+                top = rl + abs(disp) + 2.0
+                anchor = _anchor(sc.anchor or "ceiling", (0, 0, top), sc.anchor)
+                place(b, (0, 0, top - rl - disp), (0, 0, 0), dread)
+            else:
+                z = rest_z(b) if ground else 0.0
+                anchor = _anchor(sc.anchor or "wall", (-rl, 0, z), sc.anchor)
+                place(b, (disp, 0, z), (0, 0, 0), dread)
+            u.children.append(anchor)
+            ends = (anchor.id, b.id)
+            rest = dyn[1:]
+            mu_ = b.attrs["mass"]
+        for b in dyn[:2]:
+            speed_of(b), angle_of(b), height_of(b)
+        spring = Node("joint", "spring").set("type", "spring", sp["words"]).fix("a", ends[0]).fix("b", ends[1])
+        spring.set("stiffness", _r(k), kread).set("rest_length", _r(rl), rlread).set("damping", _r(damping), cread)
+        joints.append(spring)
+        t_hint = 4 * 2 * math.pi * math.sqrt(mu_ / k)
+    elif flags.get("collide") and len(dyn) >= 2:
+        a_b, b_b = dyn[0], dyn[1]
+        sep, sread = sc.sep if sc.sep else (2.0, None)
+        va, varead = speed_of(a_b)
+        vb, vbread = speed_of(b_b)
+        if vb is None and flags.get("each") and va is not None:
+            vb, vbread = va, varead
+        if va is None:
+            va, varead = (1.0, None)
+        vb = vb or 0.0
+        gap = sep / 2 + max(rest_z(a_b, (1, 0, 0)), rest_z(b_b, (1, 0, 0)))
+        za, zb = (rest_z(a_b), rest_z(b_b)) if ground else (0.0, 0.0)
+        place(a_b, (-gap, 0, za), (va, 0, 0), sread, varead)
+        place(b_b, (gap, 0, zb), (-vb, 0, 0), sread, vbread)
+        for b in (a_b, b_b):
+            angle_of(b), height_of(b)
+        t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
+        rest = dyn[2:]
+    elif sc.incline is not None and dyn:
+        b = dyn[0]
+        v, vread = speed_of(b)
+        angle_of(b), height_of(b)
+        n = incline_n
+        z = extent(b.child("shape"), n)
+        rad = math.atan2(n[0], n[2])
+        down = (math.cos(rad), 0, -math.sin(rad))
+        place(b, (n[0] * z, 0, n[2] * z), tuple((v or 0.0) * d for d in down), None, vread)
+        rest = dyn[1:]
+    else:
+        rest = dyn
+    for i, b in enumerate(rest):
+        v, vread = speed_of(b)
+        ang, aread = angle_of(b)
+        h, hread = height_of(b)
+        x = 1.5 * i
+        if fluid is not None and "surface" in fluid.attrs and h is None:
+            z = 0.0 if not flags.get("submerged") else -1.0
+        elif h is not None:
+            z = h
+        elif ground is not None:
+            z = rest_z(b)
+        else:
+            z = 0.0
+        vel = (0.0, 0.0, 0.0)
+        if v:
+            if ang is not None:
+                a = math.radians(ang)
+                vel = (v * math.cos(a), 0, v * math.sin(a))
+            elif flags.get("up"):
+                vel = (0, 0, v)
+            elif flags.get("down"):
+                vel = (0, 0, -v)
+            else:
+                vel = (v, 0, 0)
+        place(b, (x, 0, z), vel, hread, vread if v is not None else None)
+        if gmag > 0 and t_hint is None:
+            vz = vel[2]
+            fall = (vz + math.sqrt(vz * vz + 2 * gmag * max(z, 0.0))) / gmag
+            t_hint = 10.0 if fluid is not None else 3 * fall + 1.0
+    u.children += dyn + joints
+    for n in u.walk():
+        n.attrs.pop("_default", None)
+    if sc.t_end:
+        u.set("t_end", _r(sc.t_end[0]), sc.t_end[1])
+    else:
+        t = t_hint if t_hint is not None else 5.0
+        u.set("t_end", min(max(round(t, 1), 2.0), 60.0))
+    u.read["text"] = text.strip()
+    return u
+
+
+def _material(owner_id, mat, frictionless, default):
+    name, words = mat if mat else (default, None)
+    rho, e, mu = L.MATERIALS[name]
+    m = Node("material", f"{owner_id}.material").set("name", name, words).set("density", rho).set("restitution", e)
+    if frictionless:
+        m.set("friction", 0.0, frictionless)
+    else:
+        m.set("friction", mu)
+    return m
+
+
+def _anchor(noun, pos, read):
+    a = Node("body", noun).set("name", noun, read).set("static", True, read)
+    a.set("position", _vec(*pos)).fix("velocity", _vec(0, 0, 0))
+    a.children.append(Node("shape", f"{noun}.shape").set("type", "point", read))
+    return a
+
+
+def _body(th: Thing, name: str, flags) -> Node:
+    at = th.attrs
+    b = Node("body", name)
+    b.set("name", name, th.noun if "_default" not in at else None)
+    mat = at.get("material")
+    m = _material(name, mat, None, L.DEFAULT_MATERIAL)
+    if "density" in at:
+        m.set("density", _r(at["density"][0]), at["density"][1])
+    if flags.get("elastic"):
+        m.set("restitution", 1.0, flags["elastic"])
+    elif flags.get("inelastic"):
+        m.set("restitution", 0.0, flags["inelastic"])
+    rho = m.attrs["density"]
+    sh = Node("shape", f"{name}.shape").set("type", th.shape, th.noun if "_default" not in at else None)
+    mass = at.get("mass")
+    if th.shape == "sphere":
+        if "radius" in at:
+            r, rread = at["radius"]
+        elif mass:
+            r, rread = (3 * mass[0] / (4 * math.pi * rho)) ** (1 / 3), None
+        else:
+            r, rread = 0.1, None
+        sh.set("radius", _r(r), rread)
+        vol = 4 / 3 * math.pi * r ** 3
+    elif th.shape == "box":
+        if "edge" in at:
+            e, eread = at["edge"]
+        elif mass:
+            e, eread = (mass[0] / rho) ** (1 / 3), None
+        else:
+            e, eread = 0.2, None
+        sh.set("size", _vec(e, e, e), eread)
+        vol = e ** 3
+    else:
+        vol = 0.0
+    if mass:
+        b.set("mass", _r(mass[0]), mass[1])
+    elif vol:
+        b.set("mass", _r(rho * vol))
+    else:
+        b.set("mass", 1.0)
+    b.fix("static", False)
+    for key in ("speed", "angle", "height"):
+        if key in at:
+            b.attrs["_" + key] = at[key]
+    b.children += [sh, m]
+    return b

@@ -1,0 +1,77 @@
+import unittest
+
+from water.read import read
+from water.tree import bodies, tree_id, validate
+
+
+def body(tree, bid):
+    return next(b for b in bodies(tree) if b.id == bid)
+
+
+def part(node, kind):
+    return next(c for c in node.children if c.kind == kind)
+
+
+class ReadTest(unittest.TestCase):
+    def test_drop(self):
+        t, unread = read("A 2 kg steel ball is dropped from 10 m onto a wooden floor.")
+        self.assertEqual(unread, [])
+        self.assertEqual(validate(t), [])
+        ball = body(t, "ball")
+        self.assertEqual(ball.attrs["mass"], 2)
+        self.assertEqual(ball.attrs["position"], [0, 0, 10])
+        self.assertEqual(ball.read["mass"], "2 kg")
+        self.assertEqual(part(ball, "material").attrs["name"], "steel")
+        self.assertEqual(part(body(t, "ground"), "material").attrs["name"], "wood")
+
+    def test_units_and_word_numbers(self):
+        t, _ = read("Two 500 g balls collide head-on at 36 km/h each.")
+        a, b = body(t, "ball1"), body(t, "ball2")
+        self.assertAlmostEqual(a.attrs["mass"], 0.5)
+        self.assertAlmostEqual(a.attrs["velocity"][0] - b.attrs["velocity"][0], 20.0)
+
+    def test_planet(self):
+        t, _ = read("A ball is thrown at 20 m/s at 45 degrees on the Moon.")
+        g = next(c for c in t.children if c.id == "gravity")
+        self.assertEqual(g.attrs["g"], [0, 0, -1.62])
+        v = body(t, "ball").attrs["velocity"]
+        self.assertAlmostEqual(v[0], v[2])
+
+    def test_pendulum_is_a_rod(self):
+        t, _ = read("A simple pendulum of length 2 m with a 1 kg bob is released from 10 degrees.")
+        rod = next(c for c in t.children if c.kind == "joint")
+        self.assertEqual((rod.attrs["type"], rod.attrs["length"]), ("rod", 2))
+
+    def test_spring(self):
+        t, unread = read("A 1 kg block on a frictionless table is attached to a spring with k = 25 N/m and stretched 0.2 m.")
+        self.assertEqual(unread, [])
+        spring = next(c for c in t.children if c.kind == "joint")
+        self.assertEqual(spring.attrs["stiffness"], 25)
+        self.assertEqual(part(body(t, "ground"), "material").attrs["friction"], 0)
+
+    def test_fluid(self):
+        t, _ = read("A wooden ball of radius 10 cm is dropped into a pool of water.")
+        fl = next(c for c in t.children if c.id == "fluid")
+        self.assertEqual(fl.attrs["medium"], "water")
+        self.assertAlmostEqual(part(body(t, "ball"), "shape").attrs["radius"], 0.1)
+
+    def test_provenance(self):
+        t, _ = read("A ball falls.")
+        ball = body(t, "ball")
+        self.assertIn("mass", ball.assumed)
+        self.assertNotIn("mass", ball.read)
+        for n in t.walk():
+            self.assertFalse(set(n.read) & set(n.assumed), n.id)
+
+    def test_unread_words_are_returned(self):
+        _, unread = read("A purple ball is dropped by a quokka.")
+        self.assertIn("purple", unread)
+        self.assertIn("quokka", unread)
+
+    def test_deterministic(self):
+        s = "Two 1 kg rubber balls collide head-on at 2 m/s each."
+        self.assertEqual(tree_id(read(s)[0]), tree_id(read(s)[0]))
+
+
+if __name__ == "__main__":
+    unittest.main()

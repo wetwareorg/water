@@ -1,0 +1,19 @@
+<universe id="sha256:fec98604099c4fbb763b376d9eb5cfce72484c07b65c1fdccd49f7174dcc6422" engine="water/0" units="SI" axes="z-up">
+  <read>A simple pendulum of length 2 m with a 1 kg bob is released from 10 degrees.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="pivot" name="pivot" static="true" position="0 0 2.5" velocity="0 0 0" assumed="name position static">
+      <shape id="pivot.shape" type="point" assumed="type"/>
+    </body>
+    <body id="bob" name="bob" mass="1" static="false" position="0.347296 0 0.530384" velocity="0 0 0" read.mass="1 kg" read.name="bob" read.position="10 degrees" assumed="velocity">
+      <shape id="bob.shape" type="sphere" radius="0.0631048" read.type="bob" assumed="radius"/>
+      <material id="bob.material" name="plastic" density="950" restitution="0.7" friction="0.35" assumed="density friction name restitution"/>
+    </body>
+    <joint id="rod" type="rod" a="pivot" b="bob" length="2" read.length="2 m" read.type="pendulum"/>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="11.3" steps="11300" assumed="dt t_end"/>
+  <observe energy.start="5.2013" energy.end="5.19296">
+    <body id="bob" position="0.338242 0 0.528809" velocity="0.117543 0 0.0201695" z_max="0.530384" t_z_max="0" period="2.843"/>
+  </observe>
+  <unread></unread>
+</universe>

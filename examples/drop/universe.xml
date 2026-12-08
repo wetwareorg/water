@@ -1,0 +1,23 @@
+<universe id="sha256:1088b2c5217d2daa437615e0aea8dc76ad77256eb1661299f045c57321c0e38d" engine="water/0" units="SI" axes="z-up">
+  <read>A 2 kg steel ball is dropped from 10 m onto a wooden floor.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" read.name="floor" read.static="floor">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" read.type="floor" assumed="normal offset"/>
+      <material id="ground.material" name="wood" density="600" restitution="0.5" friction="0.4" read.name="wooden floor" assumed="density friction restitution"/>
+    </body>
+    <body id="ball" name="ball" mass="2" static="false" position="0 0 10" velocity="0 0 0" read.mass="2 kg" read.name="ball" read.position="from 10 m" assumed="velocity">
+      <shape id="ball.shape" type="sphere" radius="0.039327" read.type="ball" assumed="radius"/>
+      <material id="ball.material" name="steel" density="7850" restitution="0.8" friction="0.6" read.name="steel ball" assumed="density friction restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="5.3" steps="5300" assumed="dt t_end"/>
+  <observe energy.start="196.133" energy.end="5.78338">
+    <body id="ball" position="0 0 0.292648" velocity="0 0 0.208784" z_max="10" t_z_max="0" first_contact.t="1.426" first_contact.with="ground" first_contact.speed="13.9794" first_contact.range="0"/>
+    <contact t="1.426" a="ball" b="ground" speed="13.9794"/>
+    <contact t="3.23" a="ball" b="ground" speed="8.84496"/>
+    <contact t="4.371" a="ball" b="ground" speed="5.59044"/>
+    <contact t="5.093" a="ball" b="ground" speed="3.53979"/>
+  </observe>
+  <unread></unread>
+</universe>

@@ -1,0 +1,20 @@
+<universe id="sha256:e6cf192d418aa27b5db3cb871c59829f2ce2aca448516ed60db4572c7a3d3bb4" engine="water/0" units="SI" axes="z-up">
+  <read>A wooden ball of radius 10 cm is dropped into a pool of water.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <field id="fluid" type="fluid" medium="water" density="997" viscosity="0.00089" surface="0" read.medium="of water" read.surface="of water" assumed="density viscosity"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" assumed="name static">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="-5" assumed="normal offset type"/>
+      <material id="ground.material" name="concrete" density="2400" restitution="0.7" friction="0.7" assumed="density friction name restitution"/>
+    </body>
+    <body id="ball" name="ball" mass="2.51327" static="false" position="0 0 0" velocity="0 0 0" read.name="ball" assumed="mass position velocity">
+      <shape id="ball.shape" type="sphere" radius="0.1" read.radius="10 cm radius" read.type="ball"/>
+      <material id="ball.material" name="wood" density="600" restitution="0.5" friction="0.4" read.name="wooden ball" assumed="density friction restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="10" steps="10000" assumed="dt t_end"/>
+  <observe energy.start="0" energy.end="-0.468501">
+    <body id="ball" position="0 0 -0.0190831" velocity="0 0 -0.0382213" z_max="0" t_z_max="0" submerged="0.641386"/>
+  </observe>
+  <unread></unread>
+</universe>

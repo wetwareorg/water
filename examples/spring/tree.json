@@ -1,0 +1,222 @@
+{
+ "kind": "universe",
+ "id": "universe",
+ "attrs": {
+  "units": "SI",
+  "axes": "z-up",
+  "engine": "water/0",
+  "dt": 0.001,
+  "t_end": 5.0
+ },
+ "children": [
+  {
+   "kind": "field",
+   "id": "gravity",
+   "attrs": {
+    "type": "gravity",
+    "g": [
+     0.0,
+     0.0,
+     -9.80665
+    ]
+   },
+   "children": [],
+   "assumed": [
+    "g"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ground",
+   "attrs": {
+    "name": "ground",
+    "static": true,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ground.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "offset": 0.0
+     },
+     "children": [],
+     "read": {
+      "type": "table"
+     },
+     "assumed": [
+      "normal",
+      "offset"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ground.material",
+     "attrs": {
+      "name": "concrete",
+      "density": 2400.0,
+      "restitution": 0.7,
+      "friction": 0.0
+     },
+     "children": [],
+     "read": {
+      "friction": "frictionless"
+     },
+     "assumed": [
+      "density",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "table",
+    "static": "table"
+   }
+  },
+  {
+   "kind": "body",
+   "id": "wall",
+   "attrs": {
+    "name": "wall",
+    "static": true,
+    "position": [
+     -0.5,
+     0.0,
+     0.0508622384095
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "wall.shape",
+     "attrs": {
+      "type": "point"
+     },
+     "children": [],
+     "assumed": [
+      "type"
+     ]
+    }
+   ],
+   "assumed": [
+    "name",
+    "position",
+    "static"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "block",
+   "attrs": {
+    "name": "block",
+    "mass": 1.0,
+    "static": false,
+    "position": [
+     0.2,
+     0.0,
+     0.0508622384095
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "block.shape",
+     "attrs": {
+      "type": "box",
+      "size": [
+       0.101724476819,
+       0.101724476819,
+       0.101724476819
+      ]
+     },
+     "children": [],
+     "read": {
+      "type": "block"
+     },
+     "assumed": [
+      "size"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "block.material",
+     "attrs": {
+      "name": "plastic",
+      "density": 950.0,
+      "restitution": 0.7,
+      "friction": 0.35
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "block",
+    "mass": "1 kg",
+    "position": "stretched 0.2 m"
+   },
+   "assumed": [
+    "velocity"
+   ]
+  },
+  {
+   "kind": "joint",
+   "id": "spring",
+   "attrs": {
+    "type": "spring",
+    "a": "wall",
+    "b": "block",
+    "stiffness": 25.0,
+    "rest_length": 0.5,
+    "damping": 0.0
+   },
+   "children": [],
+   "read": {
+    "type": "spring",
+    "stiffness": "25 n/m"
+   },
+   "assumed": [
+    "damping",
+    "rest_length"
+   ]
+  }
+ ],
+ "read": {
+  "text": "A 1 kg block on a frictionless table is attached to a spring with k = 25 N/m and stretched 0.2 m."
+ },
+ "assumed": [
+  "dt",
+  "t_end"
+ ]
+}

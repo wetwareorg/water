@@ -1,0 +1,10 @@
+name = "water"
+version = "0.1.0"
+defaultTargets = ["Water", "water-check"]
+
+[[lean_lib]]
+name = "Water"
+
+[[lean_exe]]
+name = "water-check"
+root = "Main"

@@ -1,0 +1,25 @@
+<universe id="sha256:67f3be5c90a724da5fe205f17b691f62bb861eb9560afc1890ae2340ae59af21" engine="water/0" units="SI" axes="z-up">
+  <read>A ball is thrown at 20 m/s at 45 degrees on the Moon.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -1.62" read.g="on the moon"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" assumed="name static">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" assumed="normal offset type"/>
+      <material id="ground.material" name="concrete" density="2400" restitution="0.7" friction="0.7" assumed="density friction name restitution"/>
+    </body>
+    <body id="ball" name="ball" mass="3.97935" static="false" position="0 0 0.1" velocity="14.1421 0 14.1421" read.name="ball" read.velocity="20 m/s" assumed="mass position">
+      <shape id="ball.shape" type="sphere" radius="0.1" read.type="ball" assumed="radius"/>
+      <material id="ball.material" name="plastic" density="950" restitution="0.7" friction="0.35" assumed="density friction name restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="53.4" steps="53400" assumed="dt t_end"/>
+  <observe energy.start="796.515" energy.end="404.086">
+    <body id="ball" position="755.19 0 0.106306" velocity="14.1421 0 -1.65742" z_max="61.8284" t_z_max="8.73" first_contact.t="17.46" first_contact.with="ground" first_contact.speed="14.1423" first_contact.range="246.922"/>
+    <contact t="17.46" a="ball" b="ground" speed="14.1423"/>
+    <contact t="29.682" a="ball" b="ground" speed="9.89925"/>
+    <contact t="38.237" a="ball" b="ground" speed="6.92881"/>
+    <contact t="44.225" a="ball" b="ground" speed="4.84958"/>
+    <contact t="48.416" a="ball" b="ground" speed="3.3939"/>
+    <contact t="51.35" a="ball" b="ground" speed="2.37654"/>
+  </observe>
+  <unread></unread>
+</universe>
