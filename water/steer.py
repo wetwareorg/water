@@ -125,7 +125,9 @@ def steer(text: str, names=()) -> Goal:
         else:
             bounds = (lo, hi)
 
-    body = next((w for w in words if w in names), None)
+    low = text.lower()
+    body = next((n for n in sorted(names, key=len, reverse=True)
+                 if re.search(rf"(?<![a-z0-9]){re.escape(n.lower())}(?![a-z0-9])", low)), None)
     used = {x.text for x in toks if x.used}
     unread = [x.text for x in toks if not x.used and (x.t != "word" or (x.text not in KNOWN and x.text not in names))]
     unread = [u for u in unread if u not in used]
