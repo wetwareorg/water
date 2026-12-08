@@ -29,7 +29,11 @@ from .tree import Node, tree_id, validate
 THINK = ("make", "set", "assume", "fix", "drop", "unread")
 VERBS = ("read",) + THINK + ("write",)
 WRITE_RE = re.compile(r"tree=(sha256:[0-9a-f]{64}) log=(sha256:[0-9a-f]{64})")
-_dec = json.JSONDecoder()
+def _no_constant(c):
+    raise BlueError(f"{c} is not JSON")
+
+
+_dec = json.JSONDecoder(parse_constant=_no_constant)
 
 
 def _j(v) -> str:
