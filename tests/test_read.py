@@ -361,6 +361,13 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["position"][2], -1.0)
         self.assertEqual(body(t, "ball").read["position"], "from 1 m below")
 
+    def test_horizontal_launch_is_per_body(self):
+        t, _ = read("A ball is launched horizontally at 5 m/s from a ramp.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [5.0, 0.0, 0.0])
+        t, _ = read("A ball is thrown straight up at 5 m/s and a block is launched horizontally at 3 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 5.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [3.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()
