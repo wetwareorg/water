@@ -6,7 +6,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from water.flow import flow, observe
+from water.flow import flow, observe, rewrite
 from water.read import read
 from water.steer import steer
 from water.tree import tree_id, validate
@@ -137,6 +137,20 @@ class FlowTest(unittest.TestCase):
         ball.set("velocity", [-vx, vy, vz])
         o, _ = observe(tree, "ball", "range")
         self.assertGreater(o, 30)
+
+    def test_second_collider_speed(self):
+        tree, _ = read("A 1 kg ball moving at 2 m/s hits a 1 kg ball at rest.")
+        self.assertAlmostEqual(observe(tree, "ball2", "speed")[0], 2.0, places=6)
+
+    def test_zero_range_target(self):
+        _, _, _, f = flow("A ball is thrown at 20 m/s at 30 degrees.", "Land 0 m away by changing the angle.")
+        self.assertTrue(f.reached)
+
+    def test_fluid_dt_follows_mass(self):
+        tree, _ = read("A 5 mm steel marble falls through honey from 0.5 m.")
+        dt = tree.attrs["dt"]
+        light = rewrite(tree, "marble", "mass", 0.01 * next(n for n in tree.walk() if n.id == "marble").attrs["mass"], "lighter")
+        self.assertLess(light.attrs["dt"], dt)
 
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
