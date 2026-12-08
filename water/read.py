@@ -319,7 +319,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 key = "compress" if "compressed" in before else "stretch"
                 target = sc.springs[-1] if sc.springs else (sc.pendulum if sc.pendulum else None)
                 if target is not None:
-                    target[key] = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
+                    to = i > 0 and toks[i - 1].text == "to"
+                    target[key + "_to" if to else key] = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
                 else:
                     t.used = False
             elif joint_near or near & {"long", "length"}:
@@ -543,6 +544,9 @@ def build(sc: Scene, text: str) -> Node:
         disp, dread = sp.get("stretch", (None, None))
         if disp is None and "compress" in sp:
             disp, dread = -sp["compress"][0], sp["compress"][1]
+        for key in ("stretch_to", "compress_to"):
+            if disp is None and key in sp:
+                disp, dread = sp[key][0] - rl, sp[key][1]
         damping, cread = sp.get("damping", (0.0, None))
         vertical = bool(flags.get("hang")) or sc.anchor == "ceiling"
         words = set(re.findall(r"[a-z]+", text.lower()))
