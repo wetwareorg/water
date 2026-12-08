@@ -566,11 +566,10 @@ def build(sc: Scene, text: str) -> Node:
         if ang is not None:
             a = math.radians(ang)
             return (v * math.cos(a), 0, v * math.sin(a))
-        if (d or flags.get("up") and "up") == "up":
+        d = d or default
+        if d == "up":
             return (0, 0, v)
-        if (d or flags.get("down") and "down") == "down":
-            return (0, 0, -v)
-        return (v, 0, 0) if flags.get("side") or default == "side" else (0, 0, -v)
+        return (0, 0, -v) if d == "down" else (v, 0, 0)
 
     t_hint = None
     scales = []  # fastest time scales the step must resolve
