@@ -99,6 +99,7 @@ def path (p : String) : Except String (String × String) :=
   let key := (r.takeWhile (· ≠ '.')).reverse
   let nid := (r.dropWhile (· ≠ '.')).drop 1 |>.reverse
   if nid.isEmpty || key.isEmpty || key.length == p.length then .error s!"{p} is not <id>.<attr>"
+  else if key == ['i', 'd'] || key == "assumed".toList then .error s!"{String.ofList key} is not an attribute; it is part of every node"
   else .ok (String.ofList nid, String.ofList key)
 
 def step (s : State) (line : String) : Except String State := do

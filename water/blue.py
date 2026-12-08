@@ -98,6 +98,8 @@ def _target(s: State, path: str) -> tuple[Node, str]:
     nid, dot, key = path.rpartition(".")
     if not dot or not nid or not key:
         raise BlueError(f"{path!r} is not <id>.<attr>")
+    if key in ("id", "assumed"):
+        raise BlueError(f"{key} is not an attribute; it is part of every node")
     n, _ = _find(s.tree, nid)
     if n is None:
         raise BlueError(f"no node {nid}")
