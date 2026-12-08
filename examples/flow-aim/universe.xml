@@ -23,7 +23,7 @@
     <contact t="11.427" a="ball" b="ground" speed="2.15645"/>
   </observe>
   <unread></unread>
-  <flow runtime="type2" type1="sha256:44cd15198919b17da963b6aa3c0d77e5594f370343d944b5df31ce7972d0c071" body="ball" observe="first_contact.range" mode="target" target="30" control="angle" unit="degrees" bounds="0 90" start="60" result="66.3281" observed="30" reached="true" alternatives="23.6663" thoughts="22" read.target="30 m" read.control="angle">
+  <flow runtime="type2" type1="sha256:44cd15198919b17da963b6aa3c0d77e5594f370343d944b5df31ce7972d0c071" body="ball" observe="first_contact.range" mode="target" target="30" control="angle" unit="degrees" bounds="0 90" start="60" result="66.3281" observed="30" reached="true" alternatives="23.6663" thoughts="28" read.target="30 m" read.control="angle">
     <steer>Choose the angle so it lands 30 m away.</steer>
     <think i="0" angle="60" observed="35.33" universe="sha256:44cd15198919b17da963b6aa3c0d77e5594f370343d944b5df31ce7972d0c071"/>
     <think i="1" angle="0" observed="none" universe="sha256:77bcd722e9eefe9a01e16a5a72ff1fc0dcc5806f23af077520f0a7a6983c8f98"/>
@@ -35,18 +35,24 @@
     <think i="7" angle="67.5" observed="28.8467" universe="sha256:fdd08a7858bea749427781013a0189b7f04610b3d4f5cb63d424e562dcfc2250"/>
     <think i="8" angle="78.75" observed="15.6111" universe="sha256:e5e211f0e6fda36d25e238bfac0116f7239c0db4c8fdf03e04e3cd5602f90f5a"/>
     <think i="9" angle="90" observed="4.99533e-15" universe="sha256:c2ec10a1726d5a299df91e285891691039527da5b9b4626f543d39016fb86312"/>
-    <think i="10" angle="23.9692" observed="30.3004" universe="sha256:ead98376eea81d19379729f6faed4dde60aa0d9bd2bb37b7c0b6a371dcd98abf"/>
-    <think i="11" angle="23.6663" observed="30.0049" universe="sha256:9a4499565c92e965d9924dfd3d8d86b3cd26bbb1c87a9c29c2dd5d24cbb861fd"/>
-    <think i="12" angle="23.6566" observed="29.9888" universe="sha256:245f91a192b735e002421f120928d7abb71dd5bf23e1755f2343373fca1159a6"/>
-    <think i="13" angle="23.6633" observed="30.0055" universe="sha256:8a804d9fd9417e54c8feff896c22760c83f289c74336f19eff40883bc831c9fe"/>
-    <think i="14" angle="23.6611" observed="29.9877" universe="sha256:bab0d448d07c1c52396f5b881e44ff29a9f5790e0e42b7b14241892bbd5910e4"/>
-    <think i="15" angle="23.6626" observed="30.0057" universe="sha256:eb95bb4f102c6f41ca5b875b0f46d1e82b9ebf49c93ed95fd0a2376f38dfee11"/>
-    <think i="16" angle="23.6622" observed="30.0058" universe="sha256:6a19bfee196902cf7f2a74fdebe0b4160eebfdc8be74a4203fefa6a97921aa25"/>
-    <think i="17" angle="23.6616" observed="29.9876" universe="sha256:b3c443a85ceb1adc818896c55b9204e2eab38104daaceab4f892516a63e76937"/>
-    <think i="18" angle="66.0328" observed="30.2873" universe="sha256:b3c35ebed82a453a9726b3e0d84c0b939567a1e5ba711b3452e56c09781b8848"/>
-    <think i="19" angle="66.3254" observed="30.0032" universe="sha256:dc4fccbd533088ed43d55481034d5f33b49c413c85f3d451e85c58bb3dab4d6e"/>
-    <think i="20" angle="66.3319" observed="29.9954" universe="sha256:f709cbbd140a967457b6d199a2a3a787ddb72d44c875cdb558fa5bfbb0eef4a0"/>
-    <think i="21" angle="66.3281" observed="30" universe="sha256:3ca0900e38d41683614307baa35334e24fd6bb80994a9bf5a6444d51d402a31c"/>
+    <think i="10" angle="5.625" observed="7.96148" universe="sha256:55e1d680643d3b732e6d349588cfa218ed81e3686f5181a8f1c5fb60190f79ef"/>
+    <think i="11" angle="2.8125" observed="4.01516" universe="sha256:1b7e76eb9255f3c7ba3c2bc1d25a094655457ff2c96a837bf488df7ddb14d174"/>
+    <think i="12" angle="1.40625" observed="2.01939" universe="sha256:79b47752c3a10bd6b498a0738b11ef29a1bc24ff0cdef89ccf80233e92b360f7"/>
+    <think i="13" angle="0.703125" observed="1.01992" universe="sha256:4c9b311565d3949cf4276bd9c402905a31e65aba9a8cffc30468e8a0ee4f8c1f"/>
+    <think i="14" angle="0.351562" observed="0.51999" universe="sha256:b650cee7127cf3b8890c69dabca56a5bb7fa46335b2ef72331d1ce40ea77e3b4"/>
+    <think i="15" angle="0.175781" observed="0.259999" universe="sha256:70df74808624073011f67960b5a52f83fd120bd788c5ea48a1eb25feebaefab4"/>
+    <think i="16" angle="23.9692" observed="30.3004" universe="sha256:ead98376eea81d19379729f6faed4dde60aa0d9bd2bb37b7c0b6a371dcd98abf"/>
+    <think i="17" angle="23.6663" observed="30.0049" universe="sha256:9a4499565c92e965d9924dfd3d8d86b3cd26bbb1c87a9c29c2dd5d24cbb861fd"/>
+    <think i="18" angle="23.6566" observed="29.9888" universe="sha256:245f91a192b735e002421f120928d7abb71dd5bf23e1755f2343373fca1159a6"/>
+    <think i="19" angle="23.6633" observed="30.0055" universe="sha256:8a804d9fd9417e54c8feff896c22760c83f289c74336f19eff40883bc831c9fe"/>
+    <think i="20" angle="23.6611" observed="29.9877" universe="sha256:bab0d448d07c1c52396f5b881e44ff29a9f5790e0e42b7b14241892bbd5910e4"/>
+    <think i="21" angle="23.6626" observed="30.0057" universe="sha256:eb95bb4f102c6f41ca5b875b0f46d1e82b9ebf49c93ed95fd0a2376f38dfee11"/>
+    <think i="22" angle="23.6622" observed="30.0058" universe="sha256:6a19bfee196902cf7f2a74fdebe0b4160eebfdc8be74a4203fefa6a97921aa25"/>
+    <think i="23" angle="23.6616" observed="29.9876" universe="sha256:b3c443a85ceb1adc818896c55b9204e2eab38104daaceab4f892516a63e76937"/>
+    <think i="24" angle="66.0328" observed="30.2873" universe="sha256:b3c35ebed82a453a9726b3e0d84c0b939567a1e5ba711b3452e56c09781b8848"/>
+    <think i="25" angle="66.3254" observed="30.0032" universe="sha256:dc4fccbd533088ed43d55481034d5f33b49c413c85f3d451e85c58bb3dab4d6e"/>
+    <think i="26" angle="66.3319" observed="29.9954" universe="sha256:f709cbbd140a967457b6d199a2a3a787ddb72d44c875cdb558fa5bfbb0eef4a0"/>
+    <think i="27" angle="66.3281" observed="30" universe="sha256:3ca0900e38d41683614307baa35334e24fd6bb80994a9bf5a6444d51d402a31c"/>
     <unread></unread>
   </flow>
 </universe>
