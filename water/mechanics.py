@@ -342,7 +342,8 @@ def _along(b, axis):
     if isinstance(axis, Body):
         r = sub(b.x, axis.x)
         return r[2] * b.v[0] - r[0] * b.v[2]
-    return dot(b.v, axis)
+    direction, other = axis
+    return dot(sub(b.v, other.v), direction)
 
 
 def simulate(tree: Node, trace_every: int = 0):
@@ -360,7 +361,7 @@ def simulate(tree: Node, trace_every: int = 0):
             axis = other  # swing: count reversals of angular velocity about the pivot
         else:
             d = sub(end.x, other.x)
-            axis = mul(d, 1 / norm(d)) if norm(d) else [1.0, 0.0, 0.0]
+            axis = (mul(d, 1 / norm(d)) if norm(d) else [1.0, 0.0, 0.0], other)  # stretch rate along the spring
         axes[end.id] = (axis, _along(end, axis), [])
     events: list = []
     samples = []
