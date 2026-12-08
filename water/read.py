@@ -649,7 +649,8 @@ def build(sc: Scene, text: str) -> Node:
         if h is not None:
             place(b, (0, 0, h), launch(v or 0.0, ang, d, "down"), hread, both(vread, aread if ang is not None else None))
             if gmag > 0:
-                t_hint = math.sqrt(2 * max(h, 0.0) / gmag) + 5.0
+                vz = b.attrs["velocity"][2]
+                t_hint = (vz + math.sqrt(vz * vz + 2 * gmag * max(h, 0.0))) / gmag + 5.0
         else:
             vel = launch(v or 0.0, ang, d, "down") if ang is not None or d else tuple((v or 0.0) * c for c in down)
             place(b, (n[0] * z, 0, n[2] * z), vel, None, both(vread, aread if ang is not None else None))
