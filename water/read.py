@@ -707,7 +707,7 @@ def build(sc: Scene, text: str) -> Node:
         else:
             z = 0.0
         vel = launch(v, ang, d, "side") if v else (0.0, 0.0, 0.0)
-        place(b, (x, 0, z), vel, hread, both(vread, aread if v else None) if v is not None else None)
+        place(b, (x, 0 if rest is dyn else 1.5, z), vel, hread, both(vread, aread if v else None) if v is not None else None)
         if gmag > 0 and (fall_hint or h is not None):
             vz = vel[2]
             fall = (vz + math.sqrt(vz * vz + 2 * gmag * max(z, 0.0))) / gmag
