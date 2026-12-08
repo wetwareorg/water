@@ -173,9 +173,9 @@ def _horizon(t: Node, bid: str):
             vz = b.attrs["velocity"][2]
             need = 1.5 * (vz + math.sqrt(vz * vz + 2 * g * max(z, 0.0))) / g + 1.0
     t_end = min(max(t_end, round(need, 1)), MAX_STEPS * dt)
-    if dt != t.attrs["dt"]:
+    if dt != t.attrs["dt"] and "dt" not in t.read:
         t.set("dt", dt)
-    if t_end != t.attrs["t_end"]:
+    if t_end != t.attrs["t_end"] and "t_end" not in t.read:
         t.set("t_end", t_end)
 
 
