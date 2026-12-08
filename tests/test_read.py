@@ -428,6 +428,16 @@ class ReadTest(unittest.TestCase):
         self.assertGreater(b.attrs["velocity"][0], 0.0)
         self.assertGreaterEqual(body(t, "ball").attrs["position"][0], 1.5)
 
+    def test_surface_of_water_is_the_water_surface(self):
+        t, _ = read("A ball is dropped from 2 m above the surface of the water.")
+        fluid = next(n for n in t.walk() if n.id == "fluid")
+        self.assertEqual(fluid.attrs["surface"], 0.0)
+        self.assertEqual(body(t, "ball").attrs["position"][2], 2.0)
+
+    def test_at_rest_length_keeps_speed(self):
+        t, _ = read("A block on a spring at rest length 0.5 m moves at 2 m/s.")
+        self.assertEqual(body(t, "block").attrs["velocity"], [2.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()
