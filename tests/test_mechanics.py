@@ -110,5 +110,19 @@ class MechanicsTest(unittest.TestCase):
         self.assertLess(o["bodies"]["ball"]["velocity"][0], 0)
 
 
+    def test_stiff_spring_is_stable(self):
+        o = run("A 0.1 kg block on a frictionless table is attached to a spring with k = 1000000 N/m and stretched 1 mm.")
+        self.assertAlmostEqual(o["bodies"]["block"]["period"], 2 * math.pi * math.sqrt(0.1 / 1e6), delta=2e-5)
+
+    def test_run_ends_at_t_end(self):
+        o = run("A ball is dropped from 10 m.", t_end=0.0105)
+        self.assertEqual(o["steps"], 11)
+        self.assertAlmostEqual(o["bodies"]["ball"]["position"][2], 10 - G * 0.0105**2 / 2, places=12)
+
+    def test_large_angle_pendulum_period(self):
+        o = run("A 2 m pendulum is released from 120 degrees.")
+        self.assertAlmostEqual(o["bodies"]["bob"]["period"], 3.9, delta=0.15)
+
+
 if __name__ == "__main__":
     unittest.main()

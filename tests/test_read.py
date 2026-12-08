@@ -105,5 +105,29 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["position"], [0, 0, 5])
 
 
+    def test_each_shares_the_read_speed(self):
+        t, _ = read("A ball and a block collide at 2 m/s each.")
+        self.assertEqual(body(t, "ball").attrs["velocity"][0], 2)
+        self.assertEqual(body(t, "block").attrs["velocity"][0], -2)
+
+    def test_directions_per_body(self):
+        t, _ = read("A ball is thrown vertically down at 5 m/s from 20 m.")
+        self.assertEqual(body(t, "ball").attrs["velocity"][2], -5)
+        t, _ = read("A ball is thrown straight up at 5 m/s and a stone is thrown down at 3 m/s from 10 m.")
+        self.assertEqual(body(t, "ball").attrs["velocity"][2], 5)
+        self.assertEqual(body(t, "stone").attrs["velocity"][2], -3)
+
+    def test_t_end_covers_every_fall(self):
+        t, _ = read("A ball dropped from 2 m and a block dropped from 50 m.")
+        self.assertGreater(t.attrs["t_end"], (2 * 50 / 9.80665) ** 0.5)
+
+    def test_stiff_spring_and_step_budget(self):
+        from water.read import MAX_STEPS
+        t, _ = read("A 0.1 kg block on a frictionless table is attached to a spring with k = 1000000 N/m and stretched 1 mm.")
+        self.assertLess(t.attrs["dt"], 2 * 3.14159 * (0.1 / 1e6) ** 0.5 / 10)
+        t, _ = read("A 0.1 mm steel marble falls through honey.")
+        self.assertLessEqual(t.attrs["t_end"] / t.attrs["dt"], MAX_STEPS * (1 + 1e-9))
+
+
 if __name__ == "__main__":
     unittest.main()
