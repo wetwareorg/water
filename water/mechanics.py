@@ -298,8 +298,6 @@ def _overlap(a, b):
 
 
 def _contacts(w: World, t: float, events: list):
-    gmag = norm(w.g)
-    v_rest = 2 * gmag * w.dt + 1e-9
     dyn = [b for b in w.bodies if b.w]
     for b in dyn:
         for p in w.bodies:
@@ -313,7 +311,7 @@ def _contacts(w: World, t: float, events: list):
             vn = dot(b.v, n)
             if vn >= 0:
                 continue
-            if -vn <= v_rest:
+            if -vn <= 2 * max(0.0, -dot(w.g, n)) * w.dt + 1e-9:
                 b.v = sub(b.v, mul(n, vn))
             else:
                 e = math.sqrt(b.e * p.e)
