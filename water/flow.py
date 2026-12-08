@@ -233,7 +233,9 @@ def observe(tree: Node, bid: str, observable: str):
     if observable == "z_max":
         return o["z_max"], obs
     if observable == "period":
-        return o.get("period"), obs
+        mates = [j.attrs["b"] if j.attrs["a"] == bid else j.attrs["a"] for j in tree.children
+                 if j.kind == "joint" and j.attrs["type"] in ("rod", "spring") and bid in (j.attrs["a"], j.attrs["b"])]
+        return next((p for p in [o.get("period")] + [obs["bodies"].get(m, {}).get("period") for m in mates] if p is not None), None), obs
     fc = o.get("first_contact")
     if not fc:
         return None, obs
