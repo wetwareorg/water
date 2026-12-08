@@ -28,6 +28,7 @@ from .tree import Node, tree_id, validate
 
 THINK = ("make", "set", "assume", "fix", "drop", "unread")
 VERBS = ("read",) + THINK + ("write",)
+ATTR_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 WRITE_RE = re.compile(r"tree=(sha256:[0-9a-f]{64}) log=(sha256:[0-9a-f]{64})")
 def _no_constant(c):
     raise BlueError(f"{c} is not JSON")
@@ -105,6 +106,8 @@ def _target(s: State, path: str) -> tuple[Node, str]:
     nid, dot, key = path.rpartition(".")
     if not dot or not nid or not key:
         raise BlueError(f"{path!r} is not <id>.<attr>")
+    if not ATTR_RE.fullmatch(key):
+        raise BlueError(f"{key!r} is not an attribute name ([A-Za-z_][A-Za-z0-9_]*)")
     if key in ("id", "assumed"):
         raise BlueError(f"{key} is not an attribute; it is part of every node")
     n, _ = _find(s.tree, nid)
