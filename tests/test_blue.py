@@ -132,9 +132,21 @@ class BlueTest(unittest.TestCase):
             self.assertIn("an earlier line was changed", r.stderr)
             self.assertEqual(f.read_bytes(), tampered)
 
+    def test_assume_replaces_read_words(self):
+        _, _, lines = logged("A 2 kg steel ball is dropped from 10 m onto a wooden floor.")
+        ball = next(n for n in blue.replay(lines + ["assume ball.mass 5"]).tree.walk() if n.id == "ball")
+        self.assertNotIn("mass", ball.read)
+        self.assertIn("mass", ball.assumed)
+
+    def test_check_missing_file(self):
+        r = water("blue", "check", "/nonexistent/u.blue")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no such file", r.stdout)
+
     def test_bad_lines(self):
         for line, msg in (("jump ball", "unknown verb"), ("fix ball", "is not <id>.<attr>"), ('read "a" "b"', "one JSON string"),
-                          ("make shape s.shape nowhere", "the first node made is the root")):
+                          ("make shape s.shape nowhere", "the first node made is the root"),
+                          ('fix u.id "v"', "not an attribute"), ("assume u.assumed []", "not an attribute")):
             with self.assertRaises(blue.BlueError) as e:
                 blue.replay([line])
             self.assertIn(msg, str(e.exception))
