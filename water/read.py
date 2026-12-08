@@ -353,11 +353,13 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             if owner is prev_thing and k is not None and set(_words(toks, k, 2)) & {"toward", "towards", "against"}:
                 earlier = [noun_at[x] for x in prv if x < k and "speed" not in noun_at[x].attrs]
                 owner = earlier[-1] if earlier else owner
-            if "respectively" in {x.text for x in toks} and len(sc.things) >= 2:
+            if "respectively" in {x.text for x in toks} and (len(sc.things) >= 2 or any(th.count > 1 for th in sc.things)):
                 owner = next((th for th in sc.things if "speed" not in th.attrs), owner)
                 for x in toks:
                     if x.text == "respectively":
                         x.used = True
+                if owner is not None and owner.count > 1 and "speed" in owner.attrs:
+                    owner.attrs.setdefault("speeds", [owner.attrs["speed"]]).append((t.v, t.text))
             elif owner is not None and "speed" in owner.attrs and len(sc.things) >= 2:
                 owner = next((th for th in sc.things if "speed" not in th.attrs), owner)
             give(owner, "speed", t.v, t.text)
@@ -513,6 +515,8 @@ def build(sc: Scene, text: str) -> Node:
         for k in range(th.count):
             name = th.noun if th.count == 1 and sum(1 for x in things if x.noun == th.noun) == 1 else f"{th.noun}{len([d for d in dyn if d.attrs['name'].startswith(th.noun)]) + 1}"
             dyn.append(_body(th, name, flags))
+            if k < len(th.attrs.get("speeds", [])):
+                dyn[-1].attrs["_speed"] = th.attrs["speeds"][k]
     up = _vec(0, 0, 1)
 
     def rest_z(b, n=up):
