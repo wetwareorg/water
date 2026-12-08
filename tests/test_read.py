@@ -503,6 +503,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["mass"], 2.0)
         self.assertNotIn("kg", unread)
 
+    def test_two_listed_speeds_without_respectively(self):
+        t, _ = read("Two balls collide at 2 m/s and 1 m/s.")
+        self.assertEqual(body(t, "ball1").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "ball2").attrs["velocity"], [-1.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()
