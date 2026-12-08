@@ -296,6 +296,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             sc.things[-1].attrs.setdefault("material", (mat, t.text))
             t.used = True
 
+    if {"spring", "springs"} & {x.text for x in toks if x.t == "word"}:
+        for th in noun_at.values():
+            th.attrs.setdefault("spring", (True, None))
+
     # pass 2: quantities
     for i, t in enumerate(toks):
         if t.t != "qty":
@@ -583,7 +587,7 @@ def build(sc: Scene, text: str) -> Node:
         words = set(re.findall(r"[a-z]+", text.lower()))
         pair = len(dyn) >= 2 and not vertical and sc.anchor is None and bool(
             words & {"between", "connects", "connected", "connecting", "joins", "joined", "joining", "links", "linked"})
-        held = dyn[:2] if pair else ([b for b in dyn if "_height" not in b.attrs] or dyn)[:1]
+        held = dyn[:2] if pair else ([b for b in dyn if "_spring" in b.attrs] or [b for b in dyn if "_height" not in b.attrs] or dyn)[:1]
         kick = {b.id: speed_of(b) for b in held}
         if disp is None and any(v for v, _ in kick.values()):
             disp, dread = 0.0, None
@@ -729,6 +733,7 @@ def build(sc: Scene, text: str) -> Node:
     for n in u.walk():
         n.attrs.pop("_default", None)
         n.attrs.pop("_dir", None)
+        n.attrs.pop("_spring", None)
         if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution):
             n.set("restitution", 1.0, flags["elastic"])
     if sc.t_end:
@@ -800,7 +805,7 @@ def _body(th: Thing, name: str, flags) -> Node:
     else:
         b.set("mass", 1.0)
     b.fix("static", False)
-    for key in ("speed", "angle", "height", "dir"):
+    for key in ("speed", "angle", "height", "dir", "spring"):
         if key in at:
             b.attrs["_" + key] = at[key]
     b.children += [sh, m]
