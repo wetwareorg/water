@@ -196,7 +196,7 @@ def observe(tree: Node, bid: str, observable: str):
         return None, obs
     if observable in ("range", "t") and not _ground(tree, fc["with"]):
         return None, obs
-    return {"range": fc["range"], "speed": fc["speed"], "t": fc["t"]}[observable], obs
+    return {"range": abs(fc["range"]), "speed": fc["speed"], "t": fc["t"]}[observable], obs
 
 
 def _default_control(tree, bid, goal: Goal) -> str:
