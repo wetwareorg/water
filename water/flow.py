@@ -172,6 +172,19 @@ def _horizon(t: Node, bid: str):
             z = b.attrs["position"][2] - extent(b.child("shape"), (0, 0, 1)) - ground
             vz = b.attrs["velocity"][2]
             need = 1.5 * (vz + math.sqrt(vz * vz + 2 * g * max(z, 0.0))) / g + 1.0
+    sh = b.child("shape").attrs
+    for fl in (c for c in t.children if c.kind == "field" and c.attrs["type"] == "fluid"):
+        if sh["type"] == "sphere":
+            r, area, cd = sh["radius"], math.pi * sh["radius"] ** 2, 0.47
+        elif sh["type"] == "box":
+            r, area, cd = (3 * math.prod(sh["size"]) / (4 * math.pi)) ** (1 / 3), sh["size"][0] * sh["size"][1], 1.05
+        else:
+            continue
+        speed = math.sqrt(sum(c * c for c in b.attrs["velocity"]))
+        drag = 6 * math.pi * fl.attrs["viscosity"] * r + 0.5 * fl.attrs["density"] * cd * area * speed
+        scale = b.attrs["mass"] / drag / 2 if drag > 0 else math.inf
+        if 0 < scale < dt:
+            dt = _nice_floor(scale)
     t_end = min(max(t_end, round(need, 1)), MAX_STEPS * dt)
     if dt != t.attrs["dt"] and "dt" not in t.read:
         t.set("dt", dt)
