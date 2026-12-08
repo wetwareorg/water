@@ -118,6 +118,9 @@ def tokenize(text: str) -> list[list[Tok]]:
         sentences.append(cur)
     return sentences
 
+LAUNCH_WORDS = {"launched", "launches", "launch", "thrown", "throws", "throw", "tossed", "tosses", "fired", "fires",
+                "kicked", "kicks", "shot", "shoots", "projected", "elevation", "horizontal", "horizontally"}
+
 
 def _words(toks, i, back, ahead=0):
     lo, hi = max(0, i - back), min(len(toks), i + ahead + 1)
@@ -347,11 +350,16 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             if "each" in _words(toks, i, 0, 1):
                 sc.flags["each"] = "each"
         elif t.dim == "angle":
-            if sc.incline is not None and ("incline" not in sc.incline) and (near & (L.INCLINE_NOUNS | {"inclined", "slope", "angle"}) or not sc.things or _ahead_noun(toks, i, L.INCLINE_NOUNS) is not None or True):
-                if sc.pendulum is None or _ahead_noun(toks, i, L.INCLINE_NOUNS) is not None:
-                    sc.incline["angle"] = (t.v, t.text)
-                    continue
-            if sc.pendulum is not None:
+            launched = set(_words(toks, i, 6)) & LAUNCH_WORDS
+            terrain = _ahead_noun(toks, i, L.INCLINE_NOUNS, span=1) is not None or (
+                bool(near & (L.INCLINE_NOUNS | {"inclined", "slope"})) and not launched)
+            if terrain or (sc.incline is not None and "angle" not in sc.incline
+                           and not launched and sc.pendulum is None):
+                sc.incline = sc.incline or {"words": "incline"}
+                sc.incline["angle"] = (t.v, t.text)
+            elif launched:
+                give(owner, "angle", t.v, t.text)
+            elif sc.pendulum is not None:
                 sc.pendulum.setdefault("angle", (t.v, t.text))
             elif _ahead_noun(toks, i, L.INCLINE_NOUNS) is not None:
                 sc.incline = sc.incline or {"words": "incline"}
