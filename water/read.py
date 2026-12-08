@@ -275,6 +275,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 sc.flags.setdefault(name, w)
                 if name in ("up", "down", "side"):
                     give(last(), "dir", name, w)
+                if name == "submerged":
+                    give(last(), "submerged", True, w)
                 t.used = True
         if w == "rest" and "at" in prev:
             give(last(), "speed", 0.0, "at rest")
@@ -699,7 +701,7 @@ def build(sc: Scene, text: str) -> Node:
         d = b.attrs.pop("_dir", (None, None))[0]
         x = 1.5 * i
         if fluid is not None and "surface" in fluid.attrs and h is None:
-            z = 0.0 if not flags.get("submerged") else -min(1.0, sc.depth[0] / 2) if sc.depth else -1.0
+            z = 0.0 if "_submerged" not in b.attrs else -min(1.0, sc.depth[0] / 2) if sc.depth else -1.0
         elif h is not None:
             z = h
         elif ground is not None:
@@ -758,6 +760,7 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_dir", None)
         n.attrs.pop("_spring", None)
         n.attrs.pop("_role", None)
+        n.attrs.pop("_submerged", None)
         if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
                 and not (n.id == "ground.material" and sc.ground_restitution):
             n.set("restitution", 1.0, flags["elastic"])
@@ -830,7 +833,7 @@ def _body(th: Thing, name: str, flags) -> Node:
     else:
         b.set("mass", 1.0)
     b.fix("static", False)
-    for key in ("speed", "angle", "height", "dir", "spring", "role"):
+    for key in ("speed", "angle", "height", "dir", "spring", "role", "submerged"):
         if key in at:
             b.attrs["_" + key] = at[key]
     b.children += [sh, m]
