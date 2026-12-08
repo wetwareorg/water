@@ -271,7 +271,10 @@ def run(a, stdin) -> int:
     if a.verb == "check":
         bad = 0
         for f in a.files:
-            errs = check(load(f)) if os.path.exists(f) else ["no such file"]
+            try:
+                errs = check(load(f)) if os.path.exists(f) else ["no such file"]
+            except BlueError as e:
+                errs = [str(e).removeprefix(f"{f}: ")]
             for e in errs:
                 print(f"{f}: {e}")
             if not errs:
