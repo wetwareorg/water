@@ -301,6 +301,21 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A 1 kg block hangs from a spring with k = 10000 N/m. A ball is dropped from 5 m.")
         self.assertGreater(t.attrs["t_end"], math.sqrt(2 * 5 / 9.81))
 
+    def test_speed_before_while_clause(self):
+        t, _ = read("A ball moves at 2 m/s while a block moves at 1 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [1.0, 0.0, 0.0])
+
+    def test_each_speed_without_collision(self):
+        t, _ = read("A ball and a block move at 2 m/s each.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [2.0, 0.0, 0.0])
+
+    def test_quoted_static_is_not_static(self):
+        t, _ = read("A ball is dropped from 2 m.")
+        body(t, "ground").attrs["static"] = "false"
+        self.assertTrue(any(e.startswith("ground:") for e in validate(t)))
+
 
 if __name__ == "__main__":
     unittest.main()
