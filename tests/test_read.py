@@ -473,6 +473,12 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A ball is launched at 3 m/s at \u221230 degrees from 2 m.")
         self.assertLess(body(t, "ball").attrs["velocity"][2], 0.0)
 
+    def test_spelled_out_one_with_unit(self):
+        t, unread = read("A one kilogram ball is dropped from one meter.")
+        self.assertEqual(body(t, "ball").attrs["mass"], 1.0)
+        self.assertEqual(body(t, "ball").attrs["position"][2], 1.0)
+        self.assertEqual(unread, [])
+
 
 if __name__ == "__main__":
     unittest.main()
