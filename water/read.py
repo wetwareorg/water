@@ -88,6 +88,7 @@ class Scene:
     depth: tuple | None = None
     accel: tuple | None = None
     anchor_material: tuple | None = None
+    anchor_frictionless: str | None = None
     dt: tuple | None = None
     medium_density: tuple | None = None
 
@@ -243,6 +244,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                             (FRICTIONLESS, "frictionless")):
             if w in group:
                 if name == "collide" and _ahead_noun(toks, i, L.ANCHOR_NOUNS) is not None:
+                    t.used = True
+                    continue
+                if name == "frictionless" and _ahead_noun(toks, i, L.ANCHOR_NOUNS, span=1) is not None:
+                    sc.anchor_frictionless = w
                     t.used = True
                     continue
                 if name == "inelastic" and w == "together" and "stick" not in allwords and "sticks" not in allwords:
@@ -671,7 +676,7 @@ def build(sc: Scene, text: str) -> Node:
         wall = Node("body", "wall").set("name", "wall", "wall").set("static", True, "wall")
         wall.fix("position", _vec(x_w, 0, 0)).fix("velocity", _vec(0, 0, 0))
         sh = Node("shape", "wall.shape").set("type", "plane", "wall").set("normal", _vec(-1, 0, 0)).set("offset", _r(-x_w) + 0.0, sread)
-        wall.children += [sh, _material("wall", sc.anchor_material, None, L.DEFAULT_GROUND)]
+        wall.children += [sh, _material("wall", sc.anchor_material, sc.anchor_frictionless, L.DEFAULT_GROUND)]
         u.children.append(wall)
         vx = max(b.attrs["velocity"][0] for b in dyn)
         if vx > 0:
