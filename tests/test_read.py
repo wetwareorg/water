@@ -421,6 +421,13 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["velocity"], [1.0, 0.0, 0.0])
         self.assertEqual(body(t, "block").attrs["velocity"], [-3.0, 0.0, 0.0])
 
+    def test_ramp_on_floor_slides_to_the_floor(self):
+        t, _ = read("A ball rests on the floor. A block slides down a ramp at 1 m/s.")
+        b = body(t, "block")
+        self.assertGreater(b.attrs["position"][2], 1.0)
+        self.assertGreater(b.attrs["velocity"][0], 0.0)
+        self.assertGreaterEqual(body(t, "ball").attrs["position"][0], 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()
