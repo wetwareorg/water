@@ -349,6 +349,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             else:
                 t.used = False
         elif t.dim == "speed":
+            k = max(prv) if prv else None
+            if owner is prev_thing and k is not None and set(_words(toks, k, 2)) & {"toward", "towards", "against"}:
+                earlier = [noun_at[x] for x in prv if x < k and "speed" not in noun_at[x].attrs]
+                owner = earlier[-1] if earlier else owner
             if "respectively" in {x.text for x in toks} and len(sc.things) >= 2:
                 owner = next((th for th in sc.things if "speed" not in th.attrs), owner)
                 for x in toks:
