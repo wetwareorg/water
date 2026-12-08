@@ -36,12 +36,15 @@ CONTROLS = {
     "stiffness": ("stiffness", {"stiffness", "stiff", "stiffer", "constant", "k"}),
     "mass": ("mass", {"mass", "heavy", "heavier", "weight", "weigh", "massive"}),
 }
+# a control word right after one of these names the control even if it also names the observable ("changing the speed")
+CUE = {"changing", "change", "varying", "vary", "adjusting", "adjust", "tuning", "tune", "choose", "pick", "set", "launch",
+       "drop", "initial", "starting", "release"}
 KNOWN = set().union(*(w for _, w in OBSERVE.values()), *(w for _, w in CONTROLS.values()), MAX, MIN) | set(
     """a an the of is are was were be it its to and at by in on from for so that what which how must should would
     can could does do did need needs make makes made we i you choose chosen pick find set adjust adjusted change changed
     vary varied tune tuned between thrown throw launched launch dropped drop released release kicked fired shot
     ground floor exactly just possible ball block bob it's has have given keep with when as reach reaches changing
-    changes spring rod string pendulum by into lands""".split())
+    changes spring rod string pendulum by into lands""".split()) | CUE
 
 
 @dataclass
@@ -109,8 +112,9 @@ def steer(text: str, names=()) -> Goal:
 
     control = None
     skip = {"speed": "speed", "z_max": "height"}.get(obs)
-    for w in words:
-        c = next((c for c, (_, ws) in CONTROLS.items() if w in ws and c != skip), None)
+    for k, w in enumerate(words):
+        cued = k > 0 and words[k - 1] in CUE
+        c = next((c for c, (_, ws) in CONTROLS.items() if w in ws and (c != skip or cued)), None)
         if c:
             control = c
             src["control"] = w
@@ -118,7 +122,7 @@ def steer(text: str, names=()) -> Goal:
     if bounds is not None:
         lo, hi, dim = bounds
         if control is None:
-            control = next((c for c, (d, _) in CONTROLS.items() if d == dim and c != skip), None)
+            control = next((c for c, (d, _) in CONTROLS.items() if d == dim), None)
         if control is None or (dim and CONTROLS[control][0] != dim):
             src.pop("bounds")
             bounds = None
