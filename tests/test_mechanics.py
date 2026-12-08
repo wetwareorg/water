@@ -123,6 +123,25 @@ class MechanicsTest(unittest.TestCase):
         o = run("A 2 m pendulum is released from 120 degrees.")
         self.assertAlmostEqual(o["bodies"]["bob"]["period"], 3.9, delta=0.15)
 
+    def test_fast_small_balls_collide(self):
+        o = run("Two 1 cm balls collide head-on at 30 m/s each.")
+        self.assertTrue(any({e.get("a"), e.get("b")} == {"ball1", "ball2"} for e in o["events"]))
+        self.assertLess(o["bodies"]["ball1"]["velocity"][0], 0)
+
+    def test_heavily_damped_spring_is_stable(self):
+        o = run("A 1 kg block on a frictionless table is attached to a spring with k = 100 N/m and damping 5000 kg/s, stretched 0.1 m.")
+        x = o["bodies"]["block"]["position"][0]
+        self.assertTrue(0 < x < 0.1)
+
+    def test_fast_ball_through_water_is_stable(self):
+        o = run("A 1 mm steel ball is launched at 100 m/s through water.")
+        self.assertLess(abs(o["bodies"]["ball"]["velocity"][2]), 1.0)
+
+    def test_elastic_bounce_keeps_speed(self):
+        o = run("A rubber ball is dropped from 2 m and bounces elastically.")
+        hits = [e["speed"] for e in o["events"] if e.get("b") == "ground"]
+        self.assertAlmostEqual(hits[1], hits[0], delta=0.02 * hits[0])
+
 
 if __name__ == "__main__":
     unittest.main()

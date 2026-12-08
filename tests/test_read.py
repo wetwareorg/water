@@ -128,6 +128,27 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A 0.1 mm steel marble falls through honey.")
         self.assertLessEqual(t.attrs["t_end"] / t.attrs["dt"], MAX_STEPS * (1 + 1e-9))
 
+    def test_spring_named_in_a_later_sentence(self):
+        t, _ = read("A 1 kg block on a frictionless table is attached to a spring. The spring has k = 50 N/m and is stretched 0.3 m.")
+        springs = [n for n in t.walk() if n.kind == "joint"]
+        self.assertEqual(len(springs), 1)
+        self.assertEqual(springs[0].attrs["stiffness"], 50.0)
+
+    def test_density_after_fluid_is_the_fluid(self):
+        t, _ = read("A wooden ball floats in water with density 1200 kg/m3.")
+        fluid = next(n for n in t.walk() if n.kind == "field" and n.attrs["type"] == "fluid")
+        self.assertEqual(fluid.attrs["density"], 1200.0)
+        self.assertEqual(part(body(t, "ball"), "material").attrs["density"], 600.0)
+
+    def test_wall_material(self):
+        t, _ = read("A ball rolls toward a wooden wall at 2 m/s.")
+        self.assertEqual(part(body(t, "wall"), "material").attrs["name"], "wood")
+        self.assertNotEqual(part(body(t, "ball"), "material").attrs["name"], "wood")
+
+    def test_elastic_floor(self):
+        t, _ = read("A rubber ball is dropped from 2 m and bounces elastically.")
+        self.assertEqual(part(body(t, "ground"), "material").attrs["restitution"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
