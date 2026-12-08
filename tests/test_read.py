@@ -444,6 +444,11 @@ class ReadTest(unittest.TestCase):
             t, _ = read(text)
             self.assertFalse(any(n.id == "fluid" for n in t.walk()), text)
 
+    def test_material_on_liquid_surface_is_unread(self):
+        t, unread = read("A ball floats on the wooden surface of the water.")
+        self.assertFalse(any(n.id == "ground" and n.attrs.get("material") == "wood" for n in t.walk()))
+        self.assertIn("wooden", unread)
+
 
 if __name__ == "__main__":
     unittest.main()

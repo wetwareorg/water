@@ -301,6 +301,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             target = L.PLURALS.get(toks[j].text, toks[j].text)
             if target in L.ANCHOR_NOUNS:
                 sc.anchor_material = (mat, f"{t.text} {toks[j].text}")
+            elif target in L.GROUND_NOUNS and sc.ground is None:
+                continue
             elif target in L.GROUND_NOUNS:
                 sc.ground["material"] = (mat, f"{t.text} {toks[j].text}")
             elif target in L.INCLINE_NOUNS:
