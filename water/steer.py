@@ -72,11 +72,12 @@ def steer(text: str, names=()) -> Goal:
                 and toks[i + 1].t in ("num", "qty") and toks[i + 3].t in ("num", "qty"):
             lo, hi = toks[i + 1], toks[i + 3]
             dim = hi.dim or lo.dim
-            lv = lo.v
-            if not lo.dim and hi.dim:
-                unit = next(x for st in tokenize(re.sub(r"^-?[\d.e+-]+", "1", hi.text)) for x in st if x.t == "qty")
-                lv *= unit.v
-            bounds = (min(lv, hi.v), max(lv, hi.v), dim)
+            lv, hv = lo.v, hi.v
+            if bool(lo.dim) != bool(hi.dim):
+                ref = hi if hi.dim else lo
+                unit = next(x for st in tokenize(re.sub(r"^-?[\d.e+-]+", "1", ref.text)) for x in st if x.t == "qty")
+                lv, hv = (lv * unit.v, hv) if hi.dim else (lv, hv * unit.v)
+            bounds = (min(lv, hv), max(lv, hv), dim)
             src["bounds"] = " ".join(x.text for x in toks[i:i + 4])
             for x in toks[i:i + 4]:
                 x.used = True
