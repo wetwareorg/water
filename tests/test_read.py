@@ -327,6 +327,14 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(mats["wall.material"], 0.0)
         self.assertEqual(mats["ground.material"], 1.0)
 
+    def test_ramp_run_covers_upward_launch(self):
+        t, _ = read("A ball is launched straight up at 30 m/s from 2 m above a ramp.")
+        self.assertGreater(t.attrs["t_end"], 2 * 30 / 9.81)
+
+    def test_submerged_starts_inside_shallow_pool(self):
+        t, _ = read("A steel ball is submerged in a pool of water 0.5 m deep.")
+        self.assertGreater(body(t, "ball").attrs["position"][2], -0.5)
+
 
 if __name__ == "__main__":
     unittest.main()
