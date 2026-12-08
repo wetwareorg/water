@@ -55,6 +55,12 @@ def _joint(tree, kind, bid):
     return next((c for c in tree.children if c.kind == "joint" and c.attrs["type"] == kind and bid in (c.attrs["a"], c.attrs["b"])), None)
 
 
+def _ground(tree, bid):
+    b = _body(tree, bid)
+    sh = b.child("shape").attrs
+    return b.attrs.get("static") and sh["type"] == "plane" and sh["normal"][2] > 0
+
+
 def _gmag(tree):
     return sum(math.sqrt(sum(x * x for x in c.attrs["g"])) for c in tree.children if c.kind == "field" and c.attrs["type"] == "gravity")
 
@@ -176,6 +182,8 @@ def observe(tree: Node, bid: str, observable: str):
         return o.get("period"), obs
     fc = o.get("first_contact")
     if not fc:
+        return None, obs
+    if observable in ("range", "t") and not _ground(tree, fc["with"]):
         return None, obs
     return {"range": fc["range"], "speed": fc["speed"], "t": fc["t"]}[observable], obs
 
