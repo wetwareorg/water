@@ -157,6 +157,7 @@ def step(s: State, line: str) -> State:
         if len(args) != 1:
             raise BlueError(f"{verb} <id>.<attr> <json>")
         if verb == "assume":
+            n.read.pop(key, None)
             n.set(key, args[0])
         else:
             n.fix(key, args[0])
