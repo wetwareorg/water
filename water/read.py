@@ -89,6 +89,7 @@ class Scene:
     accel: tuple | None = None
     anchor_material: tuple | None = None
     anchor_frictionless: str | None = None
+    anchor_restitution: tuple | None = None
     dt: tuple | None = None
     medium_density: tuple | None = None
 
@@ -248,6 +249,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                     continue
                 if name == "frictionless" and _ahead_noun(toks, i, L.ANCHOR_NOUNS, span=1) is not None:
                     sc.anchor_frictionless = w
+                    t.used = True
+                    continue
+                if name in ("elastic", "inelastic") and _ahead_noun(toks, i, L.ANCHOR_NOUNS, span=1) is not None:
+                    sc.anchor_restitution = (1.0 if name == "elastic" else 0.0, w)
                     t.used = True
                     continue
                 if name == "inelastic" and w == "together" and "stick" not in allwords and "sticks" not in allwords:
@@ -679,7 +684,10 @@ def build(sc: Scene, text: str) -> Node:
         wall = Node("body", "wall").set("name", "wall", "wall").set("static", True, "wall")
         wall.fix("position", _vec(x_w, 0, 0)).fix("velocity", _vec(0, 0, 0))
         sh = Node("shape", "wall.shape").set("type", "plane", "wall").set("normal", _vec(-1, 0, 0)).set("offset", _r(-x_w) + 0.0, sread)
-        wall.children += [sh, _material("wall", sc.anchor_material, sc.anchor_frictionless, L.DEFAULT_GROUND)]
+        wm = _material("wall", sc.anchor_material, sc.anchor_frictionless, L.DEFAULT_GROUND)
+        if sc.anchor_restitution:
+            wm.set("restitution", *sc.anchor_restitution)
+        wall.children += [sh, wm]
         u.children.append(wall)
         vx = max(b.attrs["velocity"][0] for b in dyn)
         if vx > 0:
@@ -712,7 +720,7 @@ def build(sc: Scene, text: str) -> Node:
     for n in u.walk():
         n.attrs.pop("_default", None)
         n.attrs.pop("_dir", None)
-        if n.kind == "material" and flags.get("elastic"):
+        if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution):
             n.set("restitution", 1.0, flags["elastic"])
     if sc.t_end:
         u.set("t_end", _r(sc.t_end[0]), sc.t_end[1])
