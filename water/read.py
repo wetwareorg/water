@@ -665,7 +665,7 @@ def build(sc: Scene, text: str) -> Node:
         d = b.attrs.pop("_dir", (None, None))[0]
         x = 1.5 * i
         if fluid is not None and "surface" in fluid.attrs and h is None:
-            z = 0.0 if not flags.get("submerged") else -1.0
+            z = 0.0 if not flags.get("submerged") else -min(1.0, sc.depth[0] / 2) if sc.depth else -1.0
         elif h is not None:
             z = h
         elif ground is not None:
