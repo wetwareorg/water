@@ -106,7 +106,8 @@ def steer(text: str, names=()) -> Goal:
         if obs is None and ext in ("longest", "shortest"):
             obs = next((o for o in ("t", "period") if set(words) & OBSERVE[o][1]), None)
         if obs is None:
-            obs = next((o for w in words for o, (_, ws) in OBSERVE.items() if w in ws), None)
+            free = [w for k, w in enumerate(words) if not (k > 0 and words[k - 1] in CUE)]
+            obs = next((o for w in free for o, (_, ws) in OBSERVE.items() if w in ws), None)
             if obs and ext in ("longest", "shortest") and obs not in ("t", "period", "range"):
                 obs = None
         if mode is None:
