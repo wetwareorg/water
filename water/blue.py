@@ -195,10 +195,12 @@ def check(lines: list[str]) -> list[str]:
     errs = []
     s = State()
     for i, line in enumerate(lines, 1):
-        try:
-            s = step(s, line)
-        except (BlueError, json.JSONDecodeError) as e:
-            return errs + [f"line {i}: {e}"]
+        if s is not None:
+            try:
+                s = step(s, line)
+            except (BlueError, json.JSONDecodeError) as e:
+                errs.append(f"line {i}: {e}")
+                s = None
         if not line.startswith("write"):
             continue
         m = WRITE_RE.fullmatch(line[len("write "):])
@@ -207,6 +209,8 @@ def check(lines: list[str]) -> list[str]:
             continue
         if m[2] != log_hash(lines[: i - 1]):
             errs.append(f"line {i}: log does not match lines 1-{i - 1}; an earlier line was changed")
+        if s is None:
+            continue
         if s.tree is None:
             errs.append(f"line {i}: write with no tree")
             continue
