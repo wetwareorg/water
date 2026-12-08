@@ -281,7 +281,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 if name == "submerged":
                     give(last(), "submerged", True, w)
                 t.used = True
-        if w == "rest" and "at" in prev:
+        if w == "rest" and "at" in prev and nxt != "length":
             give(last(), "speed", 0.0, "at rest")
             t.used = True
 
