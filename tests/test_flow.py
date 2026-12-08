@@ -112,6 +112,16 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(f.body, "ball2")
         self.assertAlmostEqual(f.best.control, 4 * math.pi**2 * 0.5, delta=0.1)
 
+    def test_named_first_endpoint_period(self):
+        scene = "Two balls of 1 kg are joined by a spring with k = 10 N/m."
+        _, _, _, f = flow(scene, "A period of 1 s for ball1 by changing the stiffness.")
+        self.assertEqual(f.body, "ball1")
+        self.assertAlmostEqual(f.best.control, 4 * math.pi**2 * 0.5, delta=0.1)
+        _, _, _, f = flow(scene, "A period of 1 s for ball1 by changing the mass.")
+        mu = 10 / (4 * math.pi**2)
+        self.assertTrue(f.reached)
+        self.assertAlmostEqual(f.best.control, mu / (1 - mu), delta=0.01)
+
     def test_zero_stiffness_bound(self):
         _, _, _, f = flow("A 1 kg block on a frictionless table is attached to a spring with k = 25 N/m and stretched 0.2 m.",
                           "A period of 1 s, stiffness between 0 and 100 N/m.")
