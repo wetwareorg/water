@@ -162,6 +162,7 @@ def steer(text: str, names=()) -> Goal:
         if c:
             control = c
             src["control"] = w
+            nth = words[:k].count(w)
             break
     if bounds is not None:
         lo, hi, dim = bounds
@@ -179,7 +180,8 @@ def steer(text: str, names=()) -> Goal:
     low = text.lower()
     hits = sorted((m.start(), -len(n), n) for n in names
                   for m in re.finditer(rf"(?<![a-z0-9]){re.escape(n.lower())}(?![a-z0-9])", low))
-    cw = re.search(rf"(?<![a-z0-9]){re.escape(src['control'])}(?![a-z0-9])", low) if "control" in src else None
+    cws = list(re.finditer(rf"(?<![a-z0-9]){re.escape(src['control'])}(?![a-z0-9])", low)) if "control" in src else []
+    cw = cws[min(nth, len(cws) - 1)] if cws else None
     if cw and hits:
         hits.sort(key=lambda h: (abs(h[0] - cw.start()), h[0], h[1]))
     body = hits[0][2] if hits else None
