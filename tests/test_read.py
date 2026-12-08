@@ -1,6 +1,7 @@
 import math
 import unittest
 
+from water.mechanics import simulate
 from water.read import read
 from water.tree import bodies, tree_id, validate
 
@@ -373,6 +374,30 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0])
         self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
         self.assertEqual(body(t, "cube").attrs["velocity"], [1.0, 0.0, 0.0])
+
+    def test_spelled_mass_is_a_mass(self):
+        t, _ = read("A two kilogram ball is dropped from 3 m.")
+        self.assertEqual(body(t, "ball").attrs["mass"], 2.0)
+
+    def test_inelastic_floor_is_only_the_floor(self):
+        t, _ = read("A ball rolls on an inelastic floor and bounces off an elastic wall.")
+        mats = {n.id: n.attrs["restitution"] for n in t.walk() if n.kind == "material"}
+        self.assertEqual(mats["ground.material"], 0.0)
+        self.assertEqual(mats["wall.material"], 1.0)
+        self.assertEqual(mats["ball.material"], 0.7)
+
+    def test_tiny_ball_entering_water_runs(self):
+        t, _ = read("A 1 mm foam ball is dropped from 2 m into water.")
+        simulate(t)
+
+    def test_roles_go_to_named_bodies(self):
+        t, _ = read("A block rests on the floor. Two balls collide head-on at 2 m/s.")
+        self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0])
+        self.assertEqual(body(t, "ball1").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "ball2").attrs["velocity"], [-2.0, 0.0, 0.0])
+        t, _ = read("A cube rests on the floor. A ball and a block are connected by a spring.")
+        sp = next(n for n in t.walk() if n.kind == "joint")
+        self.assertEqual((sp.attrs["a"], sp.attrs["b"]), ("ball", "block"))
 
 
 if __name__ == "__main__":
