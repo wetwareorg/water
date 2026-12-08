@@ -72,11 +72,13 @@ def steer(text: str, names=()) -> Goal:
     src = {}
 
     bounds = None
+    held = set()
     for i, t in enumerate(toks):
         if t.t == "word" and t.text == "between" and i + 3 < len(toks) and toks[i + 2].text == "and" \
                 and toks[i + 1].t in ("num", "qty") and toks[i + 3].t in ("num", "qty"):
             lo, hi = toks[i + 1], toks[i + 3]
             if lo.dim and hi.dim and lo.dim != hi.dim:
+                held |= {id(lo), id(hi)}
                 continue
             dim = hi.dim or lo.dim
             lv, hv = lo.v, hi.v
@@ -90,7 +92,7 @@ def steer(text: str, names=()) -> Goal:
             for x in btoks:
                 x.used = True
 
-    qtys = [i for i, t in enumerate(toks) if t.t == "qty" and not t.used and t.dim in ("length", "speed", "time")]
+    qtys = [i for i, t in enumerate(toks) if t.t == "qty" and not t.used and id(t) not in held and t.dim in ("length", "speed", "time")]
     if qtys:
         i = qtys[0]
         q = toks[i]
