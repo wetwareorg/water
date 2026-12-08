@@ -256,6 +256,21 @@ class FlowTest(unittest.TestCase):
         controls = [f.best.control] + [a.control for a in f.alternatives]
         self.assertEqual(len(controls), len(set(controls)))
 
+    def test_minimum_landing_time(self):
+        g = steer("Find the minimum landing time by changing the angle.")
+        self.assertEqual((g.observable, g.mode, g.control), ("t", "min", "angle"))
+
+    def test_held_control_not_steered(self):
+        for text in ("Keep the launch speed fixed and adjust the angle to land 30 m away.",
+                     "Hold the speed constant and change the angle so it lands 30 m away."):
+            g = steer(text)
+            self.assertEqual((g.control, g.unread), ("angle", []))
+
+    def test_slow_fluid_landing(self):
+        _, _, _, f = flow("A 5 mm steel marble falls through glycerine from 0.5 m onto the floor.",
+                          "Land in 20 s by changing the height.")
+        self.assertTrue(f.reached)
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)
