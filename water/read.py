@@ -484,6 +484,9 @@ def build(sc: Scene, text: str) -> Node:
     def height_of(b):
         return b.attrs.pop("_height", (None, None))
 
+    def both(*reads):
+        return " ".join(r for r in reads if r) or None
+
     def launch(v, ang, d, default):
         if ang is not None:
             a = math.radians(ang)
@@ -586,7 +589,7 @@ def build(sc: Scene, text: str) -> Node:
         rad = math.atan2(n[0], n[2])
         down = (math.cos(rad), 0, -math.sin(rad))
         if h is not None:
-            place(b, (0, 0, h), launch(v or 0.0, ang, d, "down"), hread, vread)
+            place(b, (0, 0, h), launch(v or 0.0, ang, d, "down"), hread, both(vread, aread if ang is not None else None))
             if gmag > 0:
                 t_hint = math.sqrt(2 * max(h, 0.0) / gmag) + 5.0
         else:
@@ -610,7 +613,7 @@ def build(sc: Scene, text: str) -> Node:
         else:
             z = 0.0
         vel = launch(v, ang, d, "side") if v else (0.0, 0.0, 0.0)
-        place(b, (x, 0, z), vel, hread, vread if v is not None else None)
+        place(b, (x, 0, z), vel, hread, both(vread, aread if v else None) if v is not None else None)
         if gmag > 0 and fall_hint:
             vz = vel[2]
             fall = (vz + math.sqrt(vz * vz + 2 * gmag * max(z, 0.0))) / gmag
