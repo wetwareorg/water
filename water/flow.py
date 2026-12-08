@@ -227,7 +227,9 @@ def _horizon(t: Node, bid: str, impact: bool = True):
         lin, quad = 6 * math.pi * fl.attrs["viscosity"] * r, 0.5 * fl.attrs["density"] * cd * area
         if fall and sink > 0 and lin + quad > 0:
             vt = (math.sqrt(lin * lin + 4 * quad * sink) - lin) / (2 * quad) if quad > 0 else sink / lin
-            need = max(need, 1.5 * (fall / vt + vt * b.attrs["mass"] / sink) + 1.0)
+            ge = sink / b.attrs["mass"]
+            u = fall * ge / vt ** 2
+            need = max(need, 1.5 * vt / ge * (u + math.log(2) if u > 20 else math.acosh(math.exp(u))) + 1.0)
     t_end = min(max(t_end, round(need, 1)), MAX_STEPS * dt)
     if dt != t.attrs["dt"] and "dt" not in t.read:
         t.set("dt", dt)
