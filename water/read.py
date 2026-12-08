@@ -327,7 +327,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             else:
                 t.used = False
         elif t.dim == "speed":
-            if owner is not None and "speed" in owner.attrs and len(sc.things) >= 2:
+            if "respectively" in {x.text for x in toks} and len(sc.things) >= 2:
+                owner = next((th for th in sc.things if "speed" not in th.attrs), owner)
+                for x in toks:
+                    if x.text == "respectively":
+                        x.used = True
+            elif owner is not None and "speed" in owner.attrs and len(sc.things) >= 2:
                 owner = next((th for th in sc.things if "speed" not in th.attrs), owner)
             give(owner, "speed", t.v, t.text)
             if "each" in _words(toks, i, 0, 1):
