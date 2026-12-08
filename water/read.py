@@ -536,7 +536,8 @@ def build(sc: Scene, text: str) -> Node:
     scales = []  # fastest time scales the step must resolve
     joints = []
     if sc.pendulum is not None and dyn:
-        b = next((x for x in dyn if "_angle" not in x.attrs), dyn[0])
+        b = next((x for x in dyn if x.id.startswith("bob")), None) or next(
+            (x for x in dyn if "_angle" not in x.attrs and "_height" not in x.attrs), dyn[0])
         length, lread = sc.pendulum.get("length", (1.0, None))
         ang, aread = sc.pendulum.get("angle", (10.0, None))
         top = length + 0.5 + (0.0 if ground is None else rest_z(b))
