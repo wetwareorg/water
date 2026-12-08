@@ -108,7 +108,7 @@ def validate(tree: Node) -> list[str]:
     for i in sorted({i for i in ids if ids.count(i) > 1}):
         errs.append(f"{i}: duplicate id")
     body_ids = {b.id for b in bodies(tree)}
-    dynamic_ids = {b.id for b in bodies(tree) if not b.attrs.get("static")}
+    dynamic_ids = {b.id for b in bodies(tree) if b.attrs.get("static") is not True}
     for n in tree.walk():
         a = n.attrs
         for c in n.children:
@@ -129,12 +129,12 @@ def validate(tree: Node) -> list[str]:
             for k in ("position", "velocity"):
                 if not _vec(a.get(k)):
                     errs.append(f"{n.id}: {k} must be a 3-vector")
-            if a.get("static"):
+            if a.get("static") is True:
                 if "mass" in a:
                     errs.append(f"{n.id}: static body has a mass")
             elif not (_num(a.get("mass")) and a["mass"] > 0):
                 errs.append(f"{n.id}: mass must be > 0")
-            if shapes and shapes[0].attrs.get("type") == "plane" and not a.get("static"):
+            if shapes and shapes[0].attrs.get("type") == "plane" and a.get("static") is not True:
                 errs.append(f"{n.id}: a plane must be static")
         elif n.kind == "shape":
             t = a.get("type")

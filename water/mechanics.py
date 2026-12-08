@@ -89,7 +89,7 @@ def world(tree: Node) -> World:
             e, mu = (mat.attrs["restitution"], mat.attrs["friction"]) if mat else (1.0, 0.0)
             t = sh.attrs["type"]
             vol = 4 / 3 * math.pi * sh.attrs["radius"] ** 3 if t == "sphere" else (math.prod(sh.attrs["size"]) if t == "box" else 0.0)
-            static = bool(a.get("static"))
+            static = a.get("static") is True
             plane = None
             if t == "plane":
                 n = sh.attrs["normal"]
