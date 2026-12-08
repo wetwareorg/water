@@ -297,7 +297,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 if name == "submerged":
                     give(last(), "submerged", True, w)
                 t.used = True
-        if w == "rest" and "at" in prev and nxt != "length" or w == "rests":
+        if w == "rest" and "at" in prev and nxt == "length":
+            sc.flags.setdefault("at_rest_length", " ".join(prev[prev.index("at"):] + [w, nxt]))
+            t.used = True
+        elif w == "rest" and "at" in prev or w == "rests":
             give(last(), "speed", 0.0, "at rest" if w == "rest" else w)
             t.used = True
 
@@ -625,6 +628,8 @@ def build(sc: Scene, text: str) -> Node:
         for key in ("stretch_to", "compress_to"):
             if disp is None and key in sp:
                 disp, dread = sp[key][0] - rl, sp[key][1]
+        if disp is None and "at_rest_length" in flags:
+            disp, dread = 0.0, flags["at_rest_length"]
         damping, cread = sp.get("damping", (0.0, None))
         vertical = bool(flags.get("hang")) or sc.anchor == "ceiling"
         words = set(re.findall(r"[a-z]+", text.lower()))

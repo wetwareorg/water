@@ -462,6 +462,13 @@ class ReadTest(unittest.TestCase):
             self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0], text)
             self.assertNotEqual(body(t, "ball").attrs["velocity"][0], 0.0, text)
 
+    def test_starting_at_rest_length_is_unstretched(self):
+        for text in ("A block on a spring starts at rest length 0.5 m.",
+                     "A block on a spring is at rest at its rest length of 0.5 m."):
+            t, _ = read(text)
+            self.assertEqual(body(t, "block").attrs["position"][0], 0.0, text)
+            self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0], text)
+
 
 if __name__ == "__main__":
     unittest.main()
