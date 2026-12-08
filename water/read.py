@@ -346,7 +346,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 give(owner, "angle", t.v, t.text)
         elif t.dim == "time":
             near = [k for k in range(max(0, i - 3), min(len(toks), i + 3))
-                    if toks[k].t == "word" and toks[k].text in ("step", "timestep", "time-step", "dt")]
+                    if toks[k].t == "word" and not toks[k].used and toks[k].text in ("step", "timestep", "time-step", "dt")]
             if near:
                 sc.dt = (t.v, f"{t.text} {toks[near[0]].text}")
                 for k in near:
