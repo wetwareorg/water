@@ -40,7 +40,10 @@ CONTROLS = {
 ARTICLES = {"the", "its", "a", "an", "their"}
 CUE = {"changing", "change", "varying", "vary", "adjusting", "adjust", "tuning", "tune", "choose", "pick", "set", "launch",
        "drop", "initial", "starting", "release"}
-KNOWN = set().union(*(w for _, w in OBSERVE.values()), *(w for _, w in CONTROLS.values()), MAX, MIN) | set(
+HOLD_BEFORE = {"keep", "keeping", "hold", "holding", "fix", "fixing"}
+HOLD_AFTER = {"fixed", "constant", "unchanged"}
+KNOWN = set().union(*(w for _, w in OBSERVE.values()), *(w for _, w in CONTROLS.values()), MAX, MIN,
+                    HOLD_BEFORE, HOLD_AFTER) | set(
     """a an the of is are was were be it its to and at by in on from for so that what which how must should would
     can could does do did need needs make makes made we i you choose chosen pick find set adjust adjusted change changed
     vary varied tune tuned between thrown throw launched launch dropped drop released release kicked fired shot
@@ -58,6 +61,14 @@ class Goal:
     body: str | None = None
     words: dict = field(default_factory=dict)  # observable/target/control/bounds -> source words
     unread: list = field(default_factory=list)
+
+
+def _held(words, k):
+    """A control word the goal keeps fixed ("keep the speed fixed"), or the word saying so."""
+    ctl = lambda w: any(w in ws for _, ws in CONTROLS.values())
+    if words[k] in HOLD_AFTER and any(ctl(w) for w in words[max(0, k - 2):k]):
+        return True
+    return bool(set(words[k + 1:k + 3]) & HOLD_AFTER or set(words[max(0, k - 3):k]) & HOLD_BEFORE)
 
 
 def _cued(words, k):
@@ -138,6 +149,8 @@ def steer(text: str, names=()) -> Goal:
     skip = {"speed": "speed", "z_max": "height"}.get(obs)
     for k, w in enumerate(words):
         cued = _cued(words, k)
+        if _held(words, k):
+            continue
         c = next((c for c, (_, ws) in CONTROLS.items() if w in ws and (c != skip or cued)), None)
         if c:
             control = c
