@@ -615,6 +615,10 @@ def build(sc: Scene, text: str) -> Node:
         vx = max(b.attrs["velocity"][0] for b in dyn)
         if vx > 0:
             t_hint = max(t_hint or 0.0, 2 * dist / vx + 1.0)
+    sizes = [rest_z(b, (1, 0, 0)) for b in dyn if b.child("shape").attrs["type"] != "point"]
+    speeds = sorted(math.sqrt(sum(c * c for c in b.attrs["velocity"])) for b in dyn)
+    if len(sizes) >= 2 and sum(speeds[-2:]) > 0:
+        scales.append(min(sizes) / sum(speeds[-2:]))
     if fluid is not None:
         for b in dyn:
             sh = b.child("shape")
