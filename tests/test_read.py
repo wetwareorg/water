@@ -281,6 +281,17 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(mats["wall.material"], 0.0)
         self.assertGreater(mats["ground.material"], 0.0)
 
+    def test_floor_hit_is_not_body_collision(self):
+        t, _ = read("A ball is dropped from 2 m and hits the floor. A block rests on the floor.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 0.0])
+        self.assertLess(body(t, "block").attrs["position"][2], 1.0)
+
+    def test_pendulum_takes_named_bob(self):
+        t, _ = read("A ball is dropped from 3 m. A 1 kg bob hangs from a 1 m pendulum released from 20 degrees.")
+        rod = next(c for c in t.children if c.kind == "joint")
+        self.assertEqual(rod.attrs["b"], "bob")
+        self.assertEqual(body(t, "ball").attrs["position"][2], 3.0)
+
 
 if __name__ == "__main__":
     unittest.main()
