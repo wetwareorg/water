@@ -243,7 +243,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                             (DIR_DOWN, "down"), (DIR_SIDE, "side"), (ELASTIC, "elastic"), (INELASTIC, "inelastic"),
                             (FRICTIONLESS, "frictionless")):
             if w in group:
-                if name == "collide" and _ahead_noun(toks, i, L.ANCHOR_NOUNS) is not None:
+                if name == "collide" and _ahead_noun(toks, i, L.ANCHOR_NOUNS | L.GROUND_NOUNS | L.INCLINE_NOUNS) is not None:
                     t.used = True
                     continue
                 if name == "frictionless" and _ahead_noun(toks, i, L.ANCHOR_NOUNS, span=1) is not None:
