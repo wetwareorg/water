@@ -343,7 +343,8 @@ def _contacts(w: World, t: float, events: list):
 def simulate(tree: Node, trace_every: int = 0):
     """Run the universe to t_end; return (observations, samples)."""
     w = world(tree)
-    steps = int(round(w.t_end / w.dt))
+    dt = w.dt
+    steps = max(1, math.ceil(w.t_end / dt - 1e-9))
     dyn = [b for b in w.bodies if b.w]
     track = {b.id: {"z_max": b.x[2], "t_z_max": 0.0, "x0": list(b.x)} for b in dyn}
     axes = {}
@@ -361,8 +362,9 @@ def simulate(tree: Node, trace_every: int = 0):
     e0 = energy(w)
     t = 0.0
     for k in range(steps):
+        w.dt = min(dt, w.t_end - k * dt)
         step(w, t, events)
-        t = (k + 1) * w.dt
+        t = k * dt + w.dt
         if not all(math.isfinite(c) for b in dyn for c in b.x + b.v):
             raise ValueError(f"simulation diverged at t={t:g} s; dt={w.dt:g} s is too large")
         for b in dyn:
@@ -377,6 +379,7 @@ def simulate(tree: Node, trace_every: int = 0):
                 axes[b.id] = (axis, cur, cross)
         if trace_every and k % trace_every == 0:
             samples.append((t, [(b.id, list(b.x), list(b.v)) for b in dyn]))
+    w.dt = dt
     obs = {"steps": steps, "energy": {"start": e0, "end": energy(w)}, "events": events, "bodies": {}}
     for b in dyn:
         tr = track[b.id]
