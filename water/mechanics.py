@@ -340,6 +340,13 @@ def _contacts(w: World, t: float, events: list):
             _event(events, t, a, b, -rel)
 
 
+def _along(b, axis):
+    if isinstance(axis, Body):
+        r = sub(b.x, axis.x)
+        return r[2] * b.v[0] - r[0] * b.v[2]
+    return dot(b.v, axis)
+
+
 def simulate(tree: Node, trace_every: int = 0):
     """Run the universe to t_end; return (observations, samples)."""
     w = world(tree)
@@ -352,11 +359,11 @@ def simulate(tree: Node, trace_every: int = 0):
         end = w.by_id[j["b"]] if w.by_id[j["b"]].w else w.by_id[j["a"]]
         other = w.by_id[j["a"]] if end is w.by_id[j["b"]] else w.by_id[j["b"]]
         if j in w.rods:
-            axis = [1.0, 0.0, 0.0]
+            axis = other  # swing: count reversals of angular velocity about the pivot
         else:
             d = sub(end.x, other.x)
             axis = mul(d, 1 / norm(d)) if norm(d) else [1.0, 0.0, 0.0]
-        axes[end.id] = (axis, dot(end.v, axis), [])
+        axes[end.id] = (axis, _along(end, axis), [])
     events: list = []
     samples = []
     e0 = energy(w)
@@ -373,7 +380,7 @@ def simulate(tree: Node, trace_every: int = 0):
                 tr["z_max"], tr["t_z_max"] = b.x[2], t
             if b.id in axes:
                 axis, prev, cross = axes[b.id]
-                cur = dot(b.v, axis)
+                cur = _along(b, axis)
                 if prev > 0 >= cur:
                     cross.append(t)
                 axes[b.id] = (axis, cur, cross)

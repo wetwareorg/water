@@ -13,7 +13,7 @@
   </tree>
   <mechanics integrator="velocity-verlet" dt="0.001" t_end="11.3" steps="11300" assumed="dt t_end"/>
   <observe energy.start="5.2013" energy.end="5.19296">
-    <body id="bob" position="0.338242 0 0.528809" velocity="0.117543 0 0.0201695" z_max="0.530384" t_z_max="0" period="2.843"/>
+    <body id="bob" position="0.338242 0 0.528809" velocity="0.117543 0 0.0201695" z_max="0.530384" t_z_max="0" period="2.84267"/>
   </observe>
   <unread></unread>
 </universe>
