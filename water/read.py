@@ -531,15 +531,17 @@ def build(sc: Scene, text: str) -> Node:
     scales = []  # fastest time scales the step must resolve
     joints = []
     if sc.pendulum is not None and dyn:
-        b = next((x for x in dyn if "_speed" not in x.attrs and "_angle" not in x.attrs), dyn[0])
+        b = next((x for x in dyn if "_angle" not in x.attrs), dyn[0])
         length, lread = sc.pendulum.get("length", (1.0, None))
         ang, aread = sc.pendulum.get("angle", (10.0, None))
         top = length + 0.5 + (0.0 if ground is None else rest_z(b))
         anchor = _anchor(sc.anchor or "pivot", (0, 0, top), sc.anchor)
         u.children.append(anchor)
         a = math.radians(ang)
-        place(b, (length * math.sin(a), 0, top - length * math.cos(a)), (0, 0, 0), aread, None)
-        speed_of(b), angle_of(b), height_of(b)
+        v, vread = speed_of(b)
+        place(b, (length * math.sin(a), 0, top - length * math.cos(a)),
+              ((v or 0.0) * math.cos(a), 0, (v or 0.0) * math.sin(a)), aread, vread)
+        angle_of(b), height_of(b)
         rod = Node("joint", "rod").set("type", "rod", sc.pendulum["words"]).fix("a", anchor.id).fix("b", b.id).set("length", _r(length), lread)
         joints.append(rod)
         if gmag > 0:
