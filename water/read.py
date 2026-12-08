@@ -90,6 +90,7 @@ class Scene:
     anchor_material: tuple | None = None
     anchor_frictionless: str | None = None
     anchor_restitution: tuple | None = None
+    ground_restitution: tuple | None = None
     dt: tuple | None = None
     medium_density: tuple | None = None
 
@@ -257,6 +258,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                     continue
                 if name in ("elastic", "inelastic") and _ahead_noun(toks, i, L.ANCHOR_NOUNS, span=1) is not None:
                     sc.anchor_restitution = (1.0 if name == "elastic" else 0.0, w)
+                    t.used = True
+                    continue
+                if name in ("elastic", "inelastic") and _ahead_noun(toks, i, L.GROUND_NOUNS, span=1) is not None:
+                    sc.ground_restitution = (1.0 if name == "elastic" else 0.0, w)
                     t.used = True
                     continue
                 if name == "inelastic" and w == "together" and "stick" not in allwords and "sticks" not in allwords:
@@ -512,6 +517,8 @@ def build(sc: Scene, text: str) -> Node:
             ground_mat.set("friction", 0.0)
         else:
             ground_mat = _material("ground", gm, fr, L.DEFAULT_GROUND)
+        if sc.ground_restitution:
+            ground_mat.set("restitution", *sc.ground_restitution)
         ground.children += [sh, ground_mat]
         u.children.append(ground)
 
@@ -744,7 +751,8 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_default", None)
         n.attrs.pop("_dir", None)
         n.attrs.pop("_spring", None)
-        if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution):
+        if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
+                and not (n.id == "ground.material" and sc.ground_restitution):
             n.set("restitution", 1.0, flags["elastic"])
     if sc.t_end:
         u.set("t_end", _r(sc.t_end[0]), sc.t_end[1])
