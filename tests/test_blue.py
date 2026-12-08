@@ -146,7 +146,7 @@ class BlueTest(unittest.TestCase):
     def test_bad_lines(self):
         for line, msg in (("jump ball", "unknown verb"), ("fix ball", "is not <id>.<attr>"), ('read "a" "b"', "one JSON string"),
                           ("make shape s.shape nowhere", "the first node made is the root"),
-                          ('fix u.id "v"', "not an attribute"), ("assume u.assumed []", "not an attribute")):
+                          ('fix u.id "v"', "not an attribute"), ("assume u.assumed []", "not an attribute"), ("make universe\tu", "make <kind> <id>")):
             with self.assertRaises(blue.BlueError) as e:
                 blue.replay([line])
             self.assertIn(msg, str(e.exception))
