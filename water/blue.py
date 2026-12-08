@@ -276,6 +276,9 @@ def run(a, stdin) -> int:
         return 1 if bad else 0
     try:
         lines = load(a.file)
+        errs = check(lines)
+        if errs:
+            raise BlueError("; ".join(errs))
         if a.verb == "read":
             text = (a.text if a.text is not None else stdin.read()).strip()
             tree, unread = read(text)
@@ -289,9 +292,6 @@ def run(a, stdin) -> int:
                     raise BlueError(f"{l!r}: think takes {', '.join(THINK)}")
         else:
             new = []
-            errs = check(lines)
-            if errs:
-                raise BlueError("; ".join(errs))
         if new or not lines or not lines[-1].startswith("write"):
             new.append(commit(lines + new))
             append(a.file, new)
