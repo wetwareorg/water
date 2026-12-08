@@ -152,6 +152,20 @@ class FlowTest(unittest.TestCase):
         light = rewrite(tree, "marble", "mass", 0.01 * next(n for n in tree.walk() if n.id == "marble").attrs["mass"], "lighter")
         self.assertLess(light.attrs["dt"], dt)
 
+    def test_zero_upper_bound_unit(self):
+        self.assertAlmostEqual(steer("Land 5 m away with an angle between -1 and 0 rad.").bounds[0], -57.29577951308232)
+
+    def test_shallow_root_next_to_unobserved(self):
+        _, _, _, f = flow("A ball is thrown from the ground at 20 m/s at 10 degrees with a time step of 0.0005 s.",
+                          "Land 10 m away by changing the angle.")
+        self.assertTrue(f.reached)
+        self.assertLess(f.best.control, 10)
+
+    def test_slow_wall_impact(self):
+        _, _, _, f = flow("A ball is thrown at 2 m/s toward a wall 10 m away.", "Hit it at 0.5 m/s by changing the speed.")
+        self.assertTrue(f.reached)
+        self.assertAlmostEqual(f.best.observed, 0.5, places=3)
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)
