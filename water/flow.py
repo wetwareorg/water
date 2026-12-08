@@ -303,11 +303,24 @@ def flow(scene: str, goal_text: str):
 
     roots = []
     if goal.mode == "target":
-        h = [None if g.observed is None else g.observed - goal.target for g in grid]
-        brackets = [(i, i + 1) for i in range(GRID - 1) if h[i] is not None and h[i + 1] is not None and h[i] * h[i + 1] <= 0]
+        pts = list(zip(us, grid))
+        for (ua, ta), (ub, tb) in zip(pts[:GRID - 1], pts[1:GRID]):
+            if (ta.observed is None) != (tb.observed is None):
+                good, bad, last = (ub, ua, tb) if ta.observed is None else (ua, ub, ta)
+                for _ in range(6):
+                    th = ev((good + bad) / 2)
+                    if th.observed is None:
+                        bad = (good + bad) / 2
+                    else:
+                        good, last = (good + bad) / 2, th
+                if last is not (tb if ta.observed is None else ta):
+                    pts.append((good, last))
+        pts.sort(key=lambda p: p[0])
+        h = [None if g.observed is None else g.observed - goal.target for _, g in pts]
+        brackets = [(i, i + 1) for i in range(len(pts) - 1) if h[i] is not None and h[i + 1] is not None and h[i] * h[i + 1] <= 0]
         for i, j in brackets[:3]:
-            lo, hi, hlo, hhi = us[i], us[j], h[i], h[j]
-            best = grid[i] if abs(hlo) <= abs(hhi) else grid[j]
+            lo, hi, hlo, hhi = pts[i][0], pts[j][0], h[i], h[j]
+            best = pts[i][1] if abs(hlo) <= abs(hhi) else pts[j][1]
             side = 0
             while abs(best.observed - goal.target) > tol_o and hi - lo > tol_u and len(f.thoughts) < BUDGET:
                 m = (lo * hhi - hi * hlo) / (hhi - hlo) if hhi != hlo else (lo + hi) / 2
