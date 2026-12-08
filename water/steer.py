@@ -103,6 +103,11 @@ def steer(text: str, names=()) -> Goal:
             for x in btoks:
                 x.used = True
 
+    for i, t in enumerate(toks):
+        before = [x.text for x in toks[max(0, i - 4):i] if x.t == "word"]
+        after = [x.text for x in toks[i + 1:i + 3] if x.t == "word"]
+        if t.t == "qty" and not t.used and (set(before) & HOLD_BEFORE or set(after) & HOLD_AFTER):
+            t.used = True
     qtys = [i for i, t in enumerate(toks) if t.t == "qty" and not t.used and id(t) not in held and t.dim in ("length", "speed", "time")]
     if qtys:
         i = qtys[0]
