@@ -166,6 +166,23 @@ class FlowTest(unittest.TestCase):
         self.assertTrue(f.reached)
         self.assertAlmostEqual(f.best.observed, 0.5, places=3)
 
+    def test_upper_bound_takes_lower_unit(self):
+        self.assertAlmostEqual(steer("Land 5 m away with an angle between 0.1 rad and 0.5.").bounds[1], 28.64788975654116)
+
+    def test_unitless_bounds_unread(self):
+        g = steer("Land 30 m away between 1 and 2.")
+        self.assertIsNone(g.bounds)
+        self.assertEqual(g.unread, ["1", "2"])
+
+    def test_slow_collision(self):
+        _, _, _, f = flow("A 1 kg ball moving at 2 m/s hits a 1 kg ball at rest.", "Hit it at 0.2 m/s by changing the speed.")
+        self.assertTrue(f.reached)
+
+    def test_fast_collision(self):
+        _, _, _, f = flow("A 5 mm steel marble moving at 2 m/s hits a 5 mm steel marble at rest.",
+                          "Hit it at 15 m/s by changing the speed between 10 and 20 m/s.")
+        self.assertTrue(f.reached)
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)
