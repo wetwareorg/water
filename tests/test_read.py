@@ -484,6 +484,12 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "block").attrs["position"][1], 0.0)
         self.assertEqual(body(t, "ball").attrs["position"][1], 1.5)
 
+    def test_roll_toward_wall_without_speed_moves(self):
+        t, _ = read("A ball rolls toward a wall.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [1.0, 0.0, 0.0])
+        t, _ = read("A ball rests on the floor near a wall.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()

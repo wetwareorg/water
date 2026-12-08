@@ -741,7 +741,12 @@ def build(sc: Scene, text: str) -> Node:
             t_hint = max(t_hint or 0.0, 10.0 if fluid is not None else 3 * fall + 1.0)
     if sc.anchor == "wall" and sc.pendulum is None and not sc.springs and dyn:
         dist, sread = sc.sep if sc.sep else (2.0, None)
-        movers = [b for b in dyn if b.attrs["velocity"][0] > 0] or dyn[:1]
+        movers = [b for b in dyn if b.attrs["velocity"][0] > 0]
+        if not movers and (flags.get("move") or flags.get("collide")):
+            movers = [b for b in dyn if not any(b.attrs["velocity"]) and "velocity" not in b.read][:1]
+            for b in movers:
+                b.set("velocity", _vec(1.0, 0, 0))
+        movers = movers or dyn[:1]
         x_w = max(b.attrs["position"][0] + rest_z(b, (1, 0, 0)) for b in movers) + dist
         wall = Node("body", "wall").set("name", "wall", "wall").set("static", True, "wall")
         wall.fix("position", _vec(x_w, 0, 0)).fix("velocity", _vec(0, 0, 0))
