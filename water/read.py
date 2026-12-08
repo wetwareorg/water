@@ -301,7 +301,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 give(owner, "radius", t.v / 2, t.text + " diameter")
             elif near & {"side", "edge", "wide", "sides"}:
                 give(owner, "edge", t.v, t.text + " side")
-            elif before & {"from", "height", "high", "above"} or near & {"high", "above"}:
+            elif (before & {"from", "height", "high", "above"} or near & {"high", "above"}) and not near & {"away", "apart"}:
                 give(prev_thing or nxt_thing or last(), "height", t.v, " ".join(_words(toks, i, 2)[-1:] + [t.text]))
             elif near & {"deep", "depth"}:
                 sc.depth = (t.v, t.text + " deep")
