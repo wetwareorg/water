@@ -321,12 +321,16 @@ def flow(scene: str, goal_text: str):
         k = min(range(GRID), key=lambda i: grid[i].cost)
         golden(us[max(k - 1, 0)], us[min(k + 1, GRID - 1)], ev)
 
+    inside = f.bounds[0] <= x0 <= f.bounds[1]
+    if goal.mode == "target" and inside and th0.observed is not None \
+            and abs(th0.observed - goal.target) <= 1e-3 * abs(goal.target):
+        roots.append(th0)
     if roots:
         roots.sort(key=lambda r: abs(fwd(r.control) - fwd(x0)) if x0 > 0 or not log else r.control)
         f.best, f.alternatives = roots[0], roots[1:]
         f.reached = True
     else:
-        f.best = min(f.thoughts[1:], key=lambda t: t.cost)
+        f.best = min(f.thoughts if inside else f.thoughts[1:], key=lambda t: t.cost)
         f.reached = None if goal.mode != "target" else math.isfinite(f.best.cost) and f.best.cost <= 1e-3 * abs(goal.target)
     if not math.isfinite(f.best.cost):
         raise ValueError(f"no {control} of {body.id} in {f.bounds} gives an observable {goal.observable}")
