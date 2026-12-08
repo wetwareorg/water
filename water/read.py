@@ -426,6 +426,7 @@ def build(sc: Scene, text: str) -> Node:
         gmag, gread = sc.gravity
     else:
         gmag, gread = L.G0, None
+    gmag = abs(gmag)
     g.set("g", _vec(0, 0, -gmag), gread)
     u.children.append(g)
 
