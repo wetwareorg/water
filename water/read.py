@@ -108,7 +108,11 @@ def tokenize(text: str) -> list[list[Tok]]:
                 cur.append(Tok("num", m.group(0).strip(), v))
         elif m.group("word"):
             w = m.group("word")
-            if w in L.NUMBER_WORDS and w not in ("one",):
+            if len(w) > 2 and w in L.UNITS and cur and cur[-1].t == "num" and not cur[-1].text[0].isdigit():
+                n = cur.pop()
+                dim, f = L.UNITS[w]
+                cur.append(Tok("qty", f"{n.text} {w}", n.v * f, dim))
+            elif w in L.NUMBER_WORDS and w not in ("one",):
                 cur.append(Tok("num", w, float(L.NUMBER_WORDS[w])))
             else:
                 cur.append(Tok("word", w))
