@@ -177,6 +177,14 @@ def _horizon(t: Node, bid: str):
             z = b.attrs["position"][2] - extent(b.child("shape"), (0, 0, 1)) - ground
             vz = b.attrs["velocity"][2]
             need = 1.5 * (vz + math.sqrt(vz * vz + 2 * g * max(z, 0.0))) / g + 1.0
+    for c in bodies(t):
+        n, off = c.child("shape").attrs.get("normal"), c.child("shape").attrs.get("offset")
+        if c is b or n is None or abs(n[2]) > 0.5:
+            continue
+        gap = sum(a * x for a, x in zip(n, b.attrs["position"])) - off - extent(b.child("shape"), tuple(-x for x in n))
+        closing = -sum(a * x for a, x in zip(n, b.attrs["velocity"]))
+        if gap > 0 and closing > 0:
+            need = max(need, 2 * gap / closing + 1.0)
     sh = b.child("shape").attrs
     for fl in (c for c in t.children if c.kind == "field" and c.attrs["type"] == "fluid"):
         if sh["type"] == "sphere":
