@@ -143,10 +143,27 @@ class BlueTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("no such file", r.stdout)
 
+    def test_check_after_a_bad_line_or_file(self):
+        _, _, lines = logged("A 2 kg steel ball is dropped from 10 m onto a wooden floor.")
+        lines += ['set ball.mass 3 "3 kg"']
+        lines.append(blue.commit(lines))
+        lines[3] = "jump"
+        errs = blue.check(lines)
+        self.assertIn("unknown verb", errs[0])
+        self.assertEqual(sum("an earlier line was changed" in e for e in errs), 2)
+        with tempfile.TemporaryDirectory() as t:
+            cut, good = Path(t) / "cut.blue", Path(t) / "good.blue"
+            cut.write_text("make universe u")
+            good.write_text(EXAMPLE.read_text())
+            r = water("blue", "check", str(cut), str(good))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("does not end with a newline", r.stdout)
+            self.assertIn(f"{good}: ok", r.stdout)
+
     def test_bad_lines(self):
         for line, msg in (("jump ball", "unknown verb"), ("fix ball", "is not <id>.<attr>"), ('read "a" "b"', "one JSON string"),
                           ("make shape s.shape nowhere", "the first node made is the root"),
-                          ('fix u.id "v"', "not an attribute"), ("assume u.assumed []", "not an attribute"), ("make universe\tu", "make <kind> <id>")):
+                          ('fix u.id "v"', "not an attribute"), ("assume u.assumed []", "not an attribute"), ("make universe\tu", "make <kind> <id>"), ('read "a""b"', "a space must follow")):
             with self.assertRaises(blue.BlueError) as e:
                 blue.replay([line])
             self.assertIn(msg, str(e.exception))
