@@ -257,6 +257,8 @@ def _default_control(tree, bid, goal: Goal) -> str:
 
 def _bounds(x0, control, goal):
     if goal.bounds:
+        if control in ("speed", "length", "stiffness", "mass") and goal.bounds[0] < 0:
+            raise ValueError(f"a {control} cannot be negative: bounds {goal.bounds[0]:g} to {goal.bounds[1]:g}")
         return goal.bounds
     if control == "angle":
         return (0.0, 90.0)
