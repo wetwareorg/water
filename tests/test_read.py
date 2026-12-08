@@ -449,6 +449,12 @@ class ReadTest(unittest.TestCase):
         self.assertFalse(any(n.id == "ground" and n.attrs.get("material") == "wood" for n in t.walk()))
         self.assertIn("wooden", unread)
 
+    def test_frictionless_ramp_keeps_floor_friction(self):
+        t, _ = read("A block slides down a frictionless ramp onto a wooden floor.")
+        mats = {n.id: n.attrs["friction"] for n in t.walk() if n.kind == "material"}
+        self.assertEqual(mats["incline.material"], 0.0)
+        self.assertGreater(mats["ground.material"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

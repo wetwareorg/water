@@ -89,6 +89,8 @@ class Scene:
     accel: tuple | None = None
     anchor_material: tuple | None = None
     anchor_frictionless: str | None = None
+    incline_frictionless: str | None = None
+    ground_frictionless: str | None = None
     anchor_restitution: tuple | None = None
     ground_restitution: tuple | None = None
     dt: tuple | None = None
@@ -264,6 +266,14 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                     continue
                 if name == "frictionless" and _ahead_noun(toks, i, L.ANCHOR_NOUNS, span=1) is not None:
                     sc.anchor_frictionless = w
+                    t.used = True
+                    continue
+                if name == "frictionless" and _ahead_noun(toks, i, L.INCLINE_NOUNS, span=1) is not None:
+                    sc.incline_frictionless = w
+                    t.used = True
+                    continue
+                if name == "frictionless" and _ahead_noun(toks, i, L.GROUND_NOUNS, span=1) is not None:
+                    sc.ground_frictionless = w
                     t.used = True
                     continue
                 if name in ("elastic", "inelastic") and _ahead_noun(toks, i, L.ANCHOR_NOUNS, span=1) is not None:
@@ -516,7 +526,7 @@ def build(sc: Scene, text: str) -> Node:
         inc = Node("body", "incline").set("name", "incline", sc.incline["words"]).set("static", True, sc.incline["words"])
         inc.fix("position", _vec(0, 0, 0)).fix("velocity", _vec(0, 0, 0))
         sh = Node("shape", "incline.shape").set("type", "plane", sc.incline["words"]).set("normal", incline_n, th[1]).set("offset", 0.0)
-        inc.children += [sh, _material("incline", sc.incline.get("material"), flags.get("frictionless"), L.DEFAULT_GROUND)]
+        inc.children += [sh, _material("incline", sc.incline.get("material"), sc.incline_frictionless or flags.get("frictionless"), L.DEFAULT_GROUND)]
         u.children.append(inc)
     if wants_ground:
         words = sc.ground["words"] if sc.ground else None
@@ -528,7 +538,7 @@ def build(sc: Scene, text: str) -> Node:
         ground.fix("position", _vec(0, 0, 0)).fix("velocity", _vec(0, 0, 0))
         sh = Node("shape", "ground.shape").set("type", "plane", words).set("normal", _vec(0, 0, 1)).set("offset", _r(-depth) + 0.0, dread)
         gm = sc.ground.get("material") if sc.ground else None
-        fr = flags.get("frictionless")
+        fr = sc.ground_frictionless or flags.get("frictionless")
         if fr is None and sc.ground is None and (sc.springs or flags.get("collide")):
             ground_mat = _material("ground", gm, None, L.DEFAULT_GROUND)
             ground_mat.set("friction", 0.0)
