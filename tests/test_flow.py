@@ -39,6 +39,13 @@ class SteerTest(unittest.TestCase):
         self.assertEqual((g.observable, g.target, g.control), ("period", 1.0, "stiffness"))
         self.assertEqual(steer("hit the ground at 10 m/s").observable, "speed")
 
+    def test_review_regressions(self):
+        self.assertEqual(steer("Hit the ground at 10 m/s by changing the launch speed.").control, "speed")
+        self.assertEqual(steer("Reach 5 m high, between 1 and 3 m.").control, "height")
+        self.assertEqual(steer("Make ball2 land 3 m away.", {"ball1", "ball2"}).body, "ball2")
+        g = steer("Land in the shortest time.")
+        self.assertEqual((g.observable, g.mode), ("t", "min"))
+
     def test_unread(self):
         self.assertIn("quokka", steer("Land 30 m away like a quokka.").unread)
         with self.assertRaises(ValueError):
@@ -85,6 +92,22 @@ class FlowTest(unittest.TestCase):
         _, _, _, f = flow("A ball is thrown at 20 m/s at 30 degrees.", "Land 1000 m away by changing the angle.")
         self.assertFalse(f.reached)
         self.assertAlmostEqual(f.best.control, 45, delta=0.5)
+
+    def test_coarse_target_not_reached(self):
+        _, tree, _, f = flow("A ball falls from 10 m with dt = 0.1 s.", "Hit the ground at 10 m/s.")
+        self.assertEqual(tree.attrs["dt"], 0.1)
+        self.assertGreater(abs(f.best.observed - 10), 0.01)
+        self.assertFalse(f.reached)
+
+    def test_wall_is_not_a_landing(self):
+        _, _, _, f = flow("A ball is thrown at 20 m/s at 30 degrees toward a wall 10 m away.", "Land 5 m away.")
+        self.assertIsNone(f.thoughts[0].observed)
+        self.assertTrue(f.reached)
+
+    def test_two_body_spring(self):
+        _, _, _, f = flow("Two balls of 1 kg are joined by a spring with k = 10 N/m.", "A period of 1 s.")
+        self.assertEqual(f.body, "ball2")
+        self.assertAlmostEqual(f.best.control, 4 * math.pi**2 * 0.5, delta=0.1)
 
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
