@@ -154,10 +154,13 @@ class BlueTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             cut, good = Path(t) / "cut.blue", Path(t) / "good.blue"
             cut.write_text("make universe u")
+            latin = Path(t) / "latin.blue"
+            latin.write_bytes(b'read "caf\xe9"\n')
             good.write_text(EXAMPLE.read_text())
-            r = water("blue", "check", str(cut), str(good))
+            r = water("blue", "check", str(cut), str(latin), str(good))
             self.assertEqual(r.returncode, 1)
             self.assertIn("does not end with a newline", r.stdout)
+            self.assertIn(f"{latin}: not UTF-8", r.stdout)
             self.assertIn(f"{good}: ok", r.stdout)
 
     def test_bad_lines(self):
