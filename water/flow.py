@@ -293,6 +293,7 @@ def flow(scene: str, goal_text: str):
                 else:
                     break
             roots.append(best)
+        roots = [r for r in roots if abs(r.observed - goal.target) <= 1e-3 * abs(goal.target)]
         if not roots:
             k = min(range(GRID), key=lambda i: grid[i].cost)
             golden(us[max(k - 1, 0)], us[min(k + 1, GRID - 1)], ev)
