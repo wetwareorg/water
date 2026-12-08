@@ -293,6 +293,26 @@ class FlowTest(unittest.TestCase):
         _, _, _, f = flow(sc, "Land 57.1 m away by changing the angle.")
         self.assertLess(abs(f.best.control - 35.4), 4)
 
+    def test_body_nearest_read_control(self):
+        g = steer("Hit ball2 at an impact speed of 2 m/s by changing the launch speed of ball1.", {"ball1", "ball2"})
+        self.assertEqual((g.body, g.control), ("ball1", "speed"))
+
+    def test_held_angle_keeps_target(self):
+        g = steer("Keep the angle fixed and land 30 m away.")
+        self.assertEqual((g.observable, g.target, g.held), ("range", 30.0, ["angle"]))
+
+    def test_apex_without_floor(self):
+        tree, _ = read("A ball is thrown straight up at 20 m/s in air.")
+        bid = next(b.id for b in tree.walk() if b.kind == "body" and not b.attrs.get("static"))
+        t = rewrite(tree, bid, "speed", 100.0, "steer")
+        self.assertGreater(t.attrs["t_end"], 100 / 9.80665)
+
+    def test_read_dt_bounds_t_end(self):
+        tree, _ = read("A 5 mm steel marble falls through glycerine from 0.5 m onto the floor. Use dt = 0.001 s.")
+        t = rewrite(tree, "marble", "mass", 1e-6, "steer")
+        self.assertEqual(t.attrs["dt"], tree.attrs["dt"])
+        self.assertGreaterEqual(t.attrs["t_end"], tree.attrs["t_end"])
+
     def test_xml(self):
         xml, tree, _, f = flow(THROW, "Land 30 m away by changing the angle.")
         u = ET.fromstring(xml)
