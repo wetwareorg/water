@@ -101,6 +101,8 @@ def steer(text: str, names=()) -> Goal:
             mode = "max" if ext in MAX else "min"
             src["mode"] = ext
             obs = EXTREME_OBS.get(ext)
+        if obs is None and ext in ("longest", "shortest"):
+            obs = next((o for o in ("t", "period") if set(words) & OBSERVE[o][1]), None)
         if obs is None:
             obs = next((o for w in words for o, (_, ws) in OBSERVE.items() if w in ws), None)
             if obs and ext in ("longest", "shortest") and obs not in ("t", "period", "range"):
