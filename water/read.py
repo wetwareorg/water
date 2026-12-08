@@ -653,11 +653,6 @@ def build(sc: Scene, text: str) -> Node:
         sep, sread = sc.sep if sc.sep else (2.0, None)
         va, varead = speed_of(a_b)
         vb, vbread = speed_of(b_b)
-        if flags.get("each"):
-            if vb is None and va is not None:
-                vb, vbread = va, varead
-            elif va is None and vb is not None:
-                va, varead = vb, vbread
         if va is None:
             va, varead = (1.0, None)
         vb = vb or 0.0
