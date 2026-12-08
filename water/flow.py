@@ -61,6 +61,17 @@ def _ground(tree, bid):
     return b.attrs.get("static") and sh["type"] == "plane" and sh["normal"][2] > 0
 
 
+def _period_body(tree, dyn):
+    """The endpoint whose period `simulate` measures: `b` of a rod or spring if it moves, else `a`."""
+    ids = {b.id: b for b in dyn}
+    for j in tree.children:
+        if j.kind == "joint" and j.attrs["type"] in ("rod", "spring"):
+            end = j.attrs["b"] if j.attrs["b"] in ids else j.attrs["a"]
+            if end in ids:
+                return ids[end]
+    return None
+
+
 def _gmag(tree):
     return sum(math.sqrt(sum(x * x for x in c.attrs["g"])) for c in tree.children if c.kind == "field" and c.attrs["type"] == "gravity")
 
@@ -218,7 +229,8 @@ def flow(scene: str, goal_text: str):
         raise ValueError("nothing in the universe can move")
     names = {b.id for b in dyn} | {b.attrs["name"] for b in dyn}
     goal = steer(goal_text, names)
-    body = next((b for b in dyn if goal.body in (b.id, b.attrs["name"])), dyn[0])
+    body = next((b for b in dyn if goal.body in (b.id, b.attrs["name"])), None) \
+        or (_period_body(tree, dyn) if goal.observable == "period" else None) or dyn[0]
     control = goal.control or _default_control(tree, body.id, goal)
     why = _usable(tree, body.id, control)
     if why:
