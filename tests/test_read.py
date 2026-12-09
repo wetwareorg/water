@@ -528,6 +528,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(part(body(t, "ball"), "shape").attrs["radius"], 0.05)
         self.assertEqual(unread, [])
 
+    def test_ramp_body_is_the_one_nearest_the_ramp(self):
+        t, _ = read("A ball drops and a block slides down a ramp.")
+        self.assertEqual(body(t, "block").attrs["position"][1], 0.0)
+        self.assertEqual(body(t, "ball").attrs["position"][1], 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

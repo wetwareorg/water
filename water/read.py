@@ -465,7 +465,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
     said = {L.PLURALS.get(x.text, x.text) for x in toks}
     for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("ramp", L.INCLINE_NOUNS)):
         if said & words:
-            for th in {id(x): x for x in noun_at.values()}.values():
+            named = list({id(x): x for x in noun_at.values()}.values())
+            if key == "ramp":
+                at = min(k for k, x in enumerate(toks) if L.PLURALS.get(x.text, x.text) in words)
+                before = [k for k in noun_at if k < at]
+                named = [noun_at[max(before)]] if before else named
+            for th in named:
                 th.attrs.setdefault(key, (True, None))
     _mark(toks, {"radius", "diameter", "side", "edge", "wide", "from", "height", "high", "above", "deep", "depth",
                  "apart", "separated", "distance", "between", "long", "length", "stretched", "compressed",
