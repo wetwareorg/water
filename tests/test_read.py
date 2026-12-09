@@ -523,6 +523,11 @@ class ReadTest(unittest.TestCase):
         _, unread = read("A hollow steel ball is dropped from 1 m.")
         self.assertIn("hollow", unread)
 
+    def test_size_before_material_noun(self):
+        t, unread = read("A 10 cm stone ball is dropped from 1 m.")
+        self.assertEqual(part(body(t, "ball"), "shape").attrs["radius"], 0.05)
+        self.assertEqual(unread, [])
+
 
 if __name__ == "__main__":
     unittest.main()

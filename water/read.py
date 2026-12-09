@@ -344,6 +344,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         near = set(_words(toks, i, 3, 1))
         before = set(_words(toks, i, 3))
         j = _ahead_noun(toks, i, set(L.BODY_NOUNS))
+        if j is not None and j not in noun_at and toks[j].text in L.MATERIAL_WORDS:
+            j = _ahead_noun(toks, j, set(L.BODY_NOUNS), 1)
         nxt_thing = noun_at.get(j) if j is not None else None
         prv = [k for k in noun_at if k < i]
         prev_thing = noun_at[max(prv)] if prv else None
