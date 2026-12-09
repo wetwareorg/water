@@ -44,10 +44,11 @@ jobs:
       - name: build proofs and checker
         working-directory: lean
         run: lake build
-      - name: lean checker agrees with python
-        run: python -m unittest -v tests.test_tree
+      - name: lean checker and .blue replay agree with python
+        run: python -m unittest -v tests.test_tree tests.test_blue
         env:
           WATER_CHECK: lean/.lake/build/bin/water-check
+          WATER_BLUE: lean/.lake/build/bin/water-blue
 
   verse:
     runs-on: ubuntu-latest

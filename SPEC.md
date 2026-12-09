@@ -56,3 +56,22 @@ with `v* = v + a(x, v)·dt`. Forces: gravity; buoyancy `ρ_f·V_sub·|g|` with t
 ```
 
 `period` is measured from successive zero crossings of the velocity along a rod or spring; `submerged` is the final submerged volume fraction.
+
+## Scratchpad (`.blue`)
+
+UTF-8, one verb per line, each line ending in `\n`. JSON values are compact (`json.dumps(…, separators=(",", ":"))`).
+
+```
+read   "<text>"                      reset to an empty universe whose read.text is <text>
+make   <kind> <id> [<parent>]        first make is the root; parent defaults to the root
+set    <id>.<attr> <json> "<words>"  attrs[attr] = json, read[attr] = words
+assume <id>.<attr> <json>            attrs[attr] = json, attr ∈ assumed
+fix    <id>.<attr> <json>            attrs[attr] = json, neither read nor assumed
+drop   <id>                          remove the node and its children
+unread "<word>"                      a word the reader could not use
+write  tree=<tree id> log=sha256:<sha256 of the file bytes before this line>
+```
+
+Nodes are found by id in preorder, and `<id>.<attr>` is split at the last dot. `water/blue.py` `think` writes a tree as `make` followed by `set`/`assume`/`fix` for each attribute, in preorder. Replaying those lines gives back the same tree, provenance included.
+
+A file is valid when every `write` matches the replayed tree and the lines above it, and each committed tree passes `validate`. `Water.Blue.append_keeps_commits` proves that what the write after line `i` commits, `(H (log.take i), foldl step s₀ (log.take i))`, does not change when lines are appended, for any `H` and `step`. `Water.Blue.replay` (the `water-blue` executable) is a second replayer, and CI requires it to give the same tree as `water/blue.py` at every `write`.

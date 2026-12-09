@@ -1,0 +1,81 @@
+read "A 2 kg steel ball is dropped from 10 m onto a wooden floor."
+make universe universe
+fix universe.units "SI"
+fix universe.axes "z-up"
+fix universe.engine "water/0"
+assume universe.dt 0.001
+assume universe.t_end 5.3
+make field gravity
+fix gravity.type "gravity"
+assume gravity.g [0.0,0.0,-9.80665]
+make body ground
+set ground.name "ground" "floor"
+set ground.static true "floor"
+fix ground.position [0.0,0.0,0.0]
+fix ground.velocity [0.0,0.0,0.0]
+make shape ground.shape ground
+set ground.shape.type "plane" "floor"
+assume ground.shape.normal [0.0,0.0,1.0]
+assume ground.shape.offset 0.0
+make material ground.material ground
+set ground.material.name "wood" "wooden floor"
+assume ground.material.density 600.0
+assume ground.material.restitution 0.5
+assume ground.material.friction 0.4
+make body ball
+set ball.name "ball" "ball"
+set ball.mass 2.0 "2 kg"
+fix ball.static false
+set ball.position [0.0,0.0,10.0] "from 10 m"
+assume ball.velocity [0.0,0.0,0.0]
+make shape ball.shape ball
+set ball.shape.type "sphere" "ball"
+assume ball.shape.radius 0.0393269781182
+make material ball.material ball
+set ball.material.name "steel" "steel ball"
+assume ball.material.density 7850.0
+assume ball.material.restitution 0.8
+assume ball.material.friction 0.6
+write tree=sha256:1088b2c5217d2daa437615e0aea8dc76ad77256eb1661299f045c57321c0e38d log=sha256:3ccf8d7c879d764df9e4dc67b28714c4756528fdd50458b89eb02dfab9dd69c0
+set ball.mass 3 "3 kg"
+set ground.material.restitution 0.9 "a bouncier floor"
+write tree=sha256:3aa68c1e85c48e21b59f77858380c8d0d0697a5898bd2a82f8361e041c3463e6 log=sha256:719818981dbbe5e6ac71db4a31ce79af34b2afe9cf1fd21f714519210ae4ac6c
+read "A ball is thrown at 20 m/s at 45 degrees on the Moon."
+make universe universe
+fix universe.units "SI"
+fix universe.axes "z-up"
+fix universe.engine "water/0"
+assume universe.dt 0.001
+assume universe.t_end 53.4
+make field gravity
+fix gravity.type "gravity"
+set gravity.g [0.0,0.0,-1.62] "on the moon"
+make body ground
+assume ground.name "ground"
+assume ground.static true
+fix ground.position [0.0,0.0,0.0]
+fix ground.velocity [0.0,0.0,0.0]
+make shape ground.shape ground
+assume ground.shape.type "plane"
+assume ground.shape.normal [0.0,0.0,1.0]
+assume ground.shape.offset 0.0
+make material ground.material ground
+assume ground.material.name "concrete"
+assume ground.material.density 2400.0
+assume ground.material.restitution 0.7
+assume ground.material.friction 0.7
+make body ball
+set ball.name "ball" "ball"
+assume ball.mass 3.97935069455
+fix ball.static false
+assume ball.position [0.0,0.0,0.1]
+set ball.velocity [14.1421356237,0.0,14.1421356237] "20 m/s 45 degrees"
+make shape ball.shape ball
+set ball.shape.type "sphere" "ball"
+assume ball.shape.radius 0.1
+make material ball.material ball
+assume ball.material.name "plastic"
+assume ball.material.density 950.0
+assume ball.material.restitution 0.7
+assume ball.material.friction 0.35
+write tree=sha256:67f3be5c90a724da5fe205f17b691f62bb861eb9560afc1890ae2340ae59af21 log=sha256:ee066cc512d4abb0038c18787c5efc5ec1d945313d68e2c6d7479b63a366d9a6

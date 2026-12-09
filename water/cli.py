@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import blue
 from .blueprint import imagine
 from .mechanics import simulate
 from .tree import Node, validate
@@ -23,7 +24,10 @@ def main(argv=None) -> int:
     im.add_argument("--every", type=int, default=10, help="trace every N steps")
     ck = sub.add_parser("check", help="validate tree.json files")
     ck.add_argument("files", nargs="+", type=Path)
+    blue.register(sub)
     a = p.parse_args(argv)
+    if a.cmd == "blue":
+        return blue.run(a, sys.stdin)
     if a.cmd == "check":
         bad = 0
         for f in a.files:
