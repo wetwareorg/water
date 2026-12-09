@@ -575,6 +575,12 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(part(body(t, "ball1"), "material").attrs["restitution"], 0.0)
         self.assertGreater(part(body(t, "ball2"), "material").attrs["restitution"], 0.0)
 
+    def test_collision_height_after_separation(self):
+        t, _ = read("Two balls collide head-on at 2 m/s each, 1 m apart and 2 m above the floor.")
+        a, b = body(t, "ball1").attrs["position"], body(t, "ball2").attrs["position"]
+        self.assertAlmostEqual(a[2], 2.0)
+        self.assertAlmostEqual(b[0] - a[0], 1.0 + 2 * 0.1)
+
 
 if __name__ == "__main__":
     unittest.main()
