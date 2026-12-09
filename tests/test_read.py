@@ -655,6 +655,10 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(part(body(t, "wall"), "material").attrs["restitution"], 1.0)
         self.assertLess(part(body(t, "ground"), "material").attrs["restitution"], 1.0)
 
+    def test_straight_down_from_a_ramp_is_vertical(self):
+        t, _ = read("A ball is thrown straight down at 3 m/s from a ramp.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, -3.0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -296,7 +296,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 if name == "up" and _ahead_noun(toks, i, L.INCLINE_NOUNS, span=2) is not None:
                     give(last(), "dir", "upslope", w)
                 elif name in ("up", "down", "side"):
-                    give(last(), "dir", name, w)
+                    give(last(), "dir", name, f"{prev[-1]} {w}" if name == "down" and prev[-1:] in (["straight"], ["vertically"]) else w)
                 if name == "submerged":
                     give(last(), "submerged", True, w)
                 t.used = True
@@ -747,7 +747,8 @@ def build(sc: Scene, text: str) -> Node:
         v, vread = speed_of(b)
         ang, aread = angle_of(b)
         h, hread = height_of(b)
-        d = b.attrs.pop("_dir", (None, None))[0]
+        d, dread = b.attrs.pop("_dir", (None, None))
+        plumb = d == "down" and (dread or "").split()[0] in ("straight", "vertically")
         n = incline_n
         z = extent(b.child("shape"), n)
         rad = math.atan2(n[0], n[2])
@@ -759,7 +760,7 @@ def build(sc: Scene, text: str) -> Node:
                 t_hint = (vz + math.sqrt(vz * vz + 2 * gmag * max(h, 0.0))) / gmag + 5.0
         else:
             sign = -1.0 if d == "upslope" else 1.0
-            vel = (launch(v or 0.0, ang, d, "down") if ang is not None or d not in (None, "down", "upslope")
+            vel = (launch(v or 0.0, ang, d, "down") if ang is not None or plumb or d not in (None, "down", "upslope")
                    else tuple(sign * (v or 0.0) * c for c in down))
             s = 1.0 / math.sin(rad) if ground is not None and rad > 0 else 0.0
             place(b, (n[0] * z - s * down[0], 0, n[2] * z - s * down[2]), vel, None, both(vread, aread if ang is not None else None))
