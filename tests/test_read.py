@@ -581,6 +581,11 @@ class ReadTest(unittest.TestCase):
         self.assertAlmostEqual(a[2], 2.0)
         self.assertAlmostEqual(b[0] - a[0], 1.0 + 2 * 0.1)
 
+    def test_spring_holds_the_body_named_with_it(self):
+        t, _ = read("A ball is dropped and a block hangs from a spring.")
+        j = next(n for n in t.walk() if n.kind == "joint")
+        self.assertEqual(j.attrs["b"], "block")
+
 
 if __name__ == "__main__":
     unittest.main()

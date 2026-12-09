@@ -335,8 +335,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             sc.things[-1].attrs.setdefault("material", (mat, t.text))
             t.used = True
 
-    if {"spring", "springs"} & {x.text for x in toks if x.t == "word"}:
-        for th in noun_at.values():
+    said = {x.text for x in toks if x.t == "word"}
+    if {"spring", "springs"} & said:
+        at = min(k for k, x in enumerate(toks) if x.t == "word" and x.text in ("spring", "springs"))
+        before = [k for k in noun_at if k < at]
+        ends = noun_at.values() if said & PAIR_WORDS or not before else [noun_at[max(before)]]
+        for th in ends:
             th.attrs.setdefault("spring", (True, None))
 
     # pass 2: quantities
