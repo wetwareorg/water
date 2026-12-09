@@ -379,7 +379,11 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                     and _ahead_noun(toks, i, L.ROD_NOUNS | {"pendulum", "spring", "springs"}) is None:
                 below = i + 1 < len(toks) and toks[i + 1].text in {"below", "beneath", "under"}
                 words = " ".join(_words(toks, i, 2)[-1:] + [t.text] + ([toks[i + 1].text] if below else []))
-                give(prev_thing or nxt_thing or last(), "height", -t.v if below else t.v, words)
+                who = prev_thing or nxt_thing or last()
+                if prv and "onto" in _words(toks, max(prv), 2):
+                    sub = [k for k in prv if k < max(prv) and noun_at[k] is not prev_thing]
+                    who = noun_at[max(sub)] if sub else who
+                give(who, "height", -t.v if below else t.v, words)
                 if below:
                     toks[i + 1].used = True
                     sc.surface = True
