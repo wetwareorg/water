@@ -659,6 +659,11 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A ball is thrown straight down at 3 m/s from a ramp.")
         self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, -3.0])
 
+    def test_spring_pair_after_collision_sentence(self):
+        t, _ = read("Two balls collide head-on at 2 m/s each. A spring connects a block and a cart.")
+        sp = next(n for n in t.walk() if n.id == "spring")
+        self.assertEqual((sp.attrs["a"], sp.attrs["b"]), ("block", "cart"))
+
 
 if __name__ == "__main__":
     unittest.main()
