@@ -489,7 +489,11 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
     surfaces = L.ANCHOR_NOUNS | L.GROUND_NOUNS | L.INCLINE_NOUNS
     said_role = {L.PLURALS.get(x.text, x.text) for k, x in enumerate(toks)
                  if not (x.text in VERB_COLLIDE and _ahead_noun(toks, k, surfaces) is not None)}
-    for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("pair", PAIR_WORDS), ("ramp", L.INCLINE_NOUNS), ("wall", {"wall"}), ("elastic", ELASTIC),
+    onto = said & VERB_DROP and any(x.text == "onto" and _ahead_noun(toks, k, set(L.BODY_NOUNS)) is not None
+                                    for k, x in enumerate(toks))
+    if onto:
+        sc.flags.setdefault("collide", "onto")
+    for key, words in (("role", VERB_COLLIDE | PAIR_WORDS | ({"onto"} if onto else set())), ("pair", PAIR_WORDS), ("ramp", L.INCLINE_NOUNS), ("wall", {"wall"}), ("elastic", ELASTIC),
                        ("inelastic", INELASTIC), ("pendulum", {"pendulum"} | L.ROD_NOUNS)):
         if (said_role if key == "role" else said) & words:
             named = list({id(x): x for x in noun_at.values()}.values())

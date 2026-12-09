@@ -678,6 +678,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(next(n for n in t.walk() if n.id == "fluid").attrs["density"], 997.0)
         self.assertIn("1.2 kg/m3", unread)
 
+    def test_drop_onto_a_block_hits_it(self):
+        t, _ = read("A ball is dropped from 2 m onto a block.")
+        self.assertEqual(body(t, "block").attrs["position"][0], body(t, "ball").attrs["position"][0])
+        self.assertTrue(any({e["a"], e["b"]} == {"ball", "block"} for e in simulate(t)[0]["events"]))
+
 
 if __name__ == "__main__":
     unittest.main()
