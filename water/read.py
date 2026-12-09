@@ -39,7 +39,7 @@ ELASTIC = {"elastic", "elastically", "bouncy"}
 INELASTIC = {"inelastic", "inelastically", "stick", "sticks", "together"}
 FRICTIONLESS = {"frictionless", "smooth", "slippery"}
 KNOWN = (VERB_DROP | VERB_THROW | VERB_MOVE | VERB_COLLIDE | VERB_HANG | VERB_FLOAT | SUBMERGED | DIR_UP | DIR_DOWN
-         | DIR_SIDE | ELASTIC | INELASTIC | FRICTIONLESS | ADJ
+         | DIR_SIDE | ELASTIC | INELASTIC | FRICTIONLESS | ADJ - {"hollow"}
          | {"pendulum", "spring", "rest", "gravity", "resistance", "drag", "zero", "weightless", "zero-g", "bounces",
             "bounce", "bouncing", "lands", "land", "ground", "radius", "diameter", "side", "edge", "wide", "height",
             "high", "above", "long", "length", "apart", "away", "separated", "distance", "between", "deep", "depth",

@@ -519,6 +519,10 @@ class ReadTest(unittest.TestCase):
         a, b = body(t, "ball").attrs["position"], body(t, "block").attrs["position"]
         self.assertAlmostEqual(math.dist(a, b), 0.5, places=6)
 
+    def test_hollow_is_unread(self):
+        _, unread = read("A hollow steel ball is dropped from 1 m.")
+        self.assertIn("hollow", unread)
+
 
 if __name__ == "__main__":
     unittest.main()
