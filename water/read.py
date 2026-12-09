@@ -51,6 +51,7 @@ KNOWN = (VERB_DROP | VERB_THROW | VERB_MOVE | VERB_COLLIDE | VERB_HANG | VERB_FL
 UNIT_RE = "|".join(re.escape(u) for u in sorted(L.UNITS, key=len, reverse=True))
 TOKEN_RE = re.compile(rf"(?P<num>(?<![a-z0-9.])-?(?:\d+(?:\.\d+)?(?:e[-+]?\d+)?|\.\d+))\s*(?P<unit>(?:{UNIT_RE})(?![a-z0-9]))?"
                       rf"|(?P<word>[a-z][a-z'\-]*)|(?P<punct>[.;!?])")
+UNIT_AT = re.compile(rf"(?:{UNIT_RE})(?![a-z0-9])")
 
 
 @dataclass
@@ -101,7 +102,9 @@ class Scene:
 def tokenize(text: str) -> list[list[Tok]]:
     s = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text.lower()).replace("°", " degrees ").replace("=", " ").replace("–", "-").replace("−", "-").replace(",", " ")
     sentences, cur = [], []
-    for m in TOKEN_RE.finditer(s):
+    pos = 0
+    while m := TOKEN_RE.search(s, pos):
+        pos = m.end()
         if m.group("num"):
             v = float(m.group("num"))
             unit = m.group("unit")
@@ -115,6 +118,9 @@ def tokenize(text: str) -> list[list[Tok]]:
             if w in L.UNITS and cur and (cur[-1].t == "num" and not cur[-1].text[0].isdigit()
                                                         or cur[-1].t == "word" and cur[-1].text == "one"):
                 n = cur.pop()
+                um = UNIT_AT.match(s, m.start())
+                if um:
+                    w, pos = um.group(0), um.end()
                 dim, f = L.UNITS[w]
                 cur.append(Tok("qty", f"{n.text} {w}", (n.v if n.t == "num" else 1.0) * f, dim))
             elif w in L.NUMBER_WORDS and w not in ("one",):

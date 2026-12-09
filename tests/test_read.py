@@ -683,6 +683,10 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "block").attrs["position"][0], body(t, "ball").attrs["position"][0])
         self.assertTrue(any({e["a"], e["b"]} == {"ball", "block"} for e in simulate(t)[0]["events"]))
 
+    def test_spelled_number_with_compound_unit(self):
+        t, _ = read("A ball moves at two m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
+
     def test_drop_onto_block_then_height_goes_to_ball(self):
         t, _ = read("A ball drops onto a block from 2 m.")
         self.assertEqual(body(t, "ball").attrs["position"][2], 2.0)
