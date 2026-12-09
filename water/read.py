@@ -402,6 +402,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 nxt_thing.attrs.setdefault(key, (t.v / 2 if key == "radius" else t.v, f"{t.text} {nxt_thing.noun}"))
             else:
                 t.used = False
+        elif t.dim == "speed" and {"hits", "hit", "lands", "strikes", "reaches"} & set(_words(toks, i, 4)) \
+                and L.GROUND_NOUNS & set(_words(toks, i, 3)):
+            t.used = False
         elif t.dim == "speed":
             k = max(prv) if prv else None
             if owner is prev_thing and k is not None and set(_words(toks, k, 2)) & {"toward", "towards", "against"}:

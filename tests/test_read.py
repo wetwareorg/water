@@ -606,6 +606,11 @@ class ReadTest(unittest.TestCase):
         j = next(n for n in t.walk() if n.kind == "joint")
         self.assertEqual(j.attrs["b"], "ball")
 
+    def test_impact_speed_is_not_a_launch_speed(self):
+        t, x = read("A ball is dropped from 2 m and hits the floor at 6 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 0.0])
+        self.assertIn("6 m/s", x)
+
 
 if __name__ == "__main__":
     unittest.main()
