@@ -601,6 +601,11 @@ class ReadTest(unittest.TestCase):
         o = simulate(t)[0]
         self.assertTrue(any({e["a"], e["b"]} == {"ball", "wall"} for e in o["events"]))
 
+    def test_pendulum_holds_the_body_named_with_it(self):
+        t, _ = read("A block rests on the floor. A ball hangs from a 1 m pendulum.")
+        j = next(n for n in t.walk() if n.kind == "joint")
+        self.assertEqual(j.attrs["b"], "ball")
+
 
 if __name__ == "__main__":
     unittest.main()

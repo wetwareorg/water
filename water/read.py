@@ -471,10 +471,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
     said = {L.PLURALS.get(x.text, x.text) for x in toks}
     for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("ramp", L.INCLINE_NOUNS), ("wall", {"wall"}), ("elastic", ELASTIC),
-                       ("inelastic", INELASTIC)):
+                       ("inelastic", INELASTIC), ("pendulum", {"pendulum"} | L.ROD_NOUNS)):
         if said & words:
             named = list({id(x): x for x in noun_at.values()}.values())
-            if key in ("ramp", "wall"):
+            if key in ("ramp", "wall", "pendulum"):
                 at = min(k for k, x in enumerate(toks) if L.PLURALS.get(x.text, x.text) in words)
                 before = [k for k in noun_at if k < at]
                 named = [noun_at[max(before)]] if before else named
@@ -621,6 +621,7 @@ def build(sc: Scene, text: str) -> Node:
     joints = []
     if sc.pendulum is not None and dyn:
         b = next((x for x in dyn if x.id.startswith("bob")), None) or next(
+            (x for x in dyn if "_pendulum" in x.attrs), None) or next(
             (x for x in dyn if "_angle" not in x.attrs and "_height" not in x.attrs), dyn[0])
         length, lread = sc.pendulum.get("length", (1.0, None))
         ang, aread = sc.pendulum.get("angle", (10.0, None))
@@ -845,6 +846,7 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_elastic", None)
         n.attrs.pop("_inelastic", None)
         n.attrs.pop("_submerged", None)
+        n.attrs.pop("_pendulum", None)
         if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
                 and not (n.id == "ground.material" and sc.ground_restitution) \
                 and not (elastic and n.id.removesuffix(".material") in {b.id for b in dyn} - elastic):
@@ -918,7 +920,7 @@ def _body(th: Thing, name: str, flags) -> Node:
     else:
         b.set("mass", 1.0)
     b.fix("static", False)
-    for key in ("speed", "angle", "height", "dir", "spring", "role", "ramp", "wall", "elastic", "inelastic", "submerged"):
+    for key in ("speed", "angle", "height", "dir", "spring", "role", "ramp", "wall", "elastic", "inelastic", "submerged", "pendulum"):
         if key in at:
             b.attrs["_" + key] = at[key]
     b.children += [sh, m]
