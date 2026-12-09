@@ -701,6 +701,12 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "cube1").attrs["position"][1], body(t, "cube2").attrs["position"][1])
         self.assertNotEqual(body(t, "ball").attrs["position"][1], body(t, "cube1").attrs["position"][1])
 
+    def test_wall_and_collision_distances_are_separate(self):
+        t, _ = read("Two balls 1 m apart collide head-on at 1 m/s each. A block rolls toward a wall 3 m away at 1 m/s.")
+        gap = body(t, "ball2").attrs["position"][0] - body(t, "ball1").attrs["position"][0]
+        self.assertAlmostEqual(gap, 1.2)
+        self.assertAlmostEqual(body(t, "wall").attrs["position"][0] - body(t, "block").attrs["position"][0], 3.1)
+
 
 if __name__ == "__main__":
     unittest.main()

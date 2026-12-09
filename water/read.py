@@ -85,6 +85,7 @@ class Scene:
     flags: dict = field(default_factory=dict)  # verb/adjective -> words
     t_end: tuple | None = None
     sep: tuple | None = None
+    wall_sep: tuple | None = None
     depth: tuple | None = None
     accel: tuple | None = None
     anchor_material: tuple | None = None
@@ -385,7 +386,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             elif near & {"deep", "depth"}:
                 sc.depth = (t.v, t.text + " deep")
             elif near & {"apart", "away", "separated", "distance", "between"}:
-                sc.sep = (t.v, t.text + " apart")
+                if "wall" in _words(toks, i, 3, 2):
+                    sc.wall_sep = (t.v, t.text + " away")
+                else:
+                    sc.sep = (t.v, t.text + " apart")
             elif before & {"stretched", "compressed", "displaced", "pulled", "extended"}:
                 key = "compress" if "compressed" in before else "stretch"
                 target = sc.springs[-1] if sc.springs else (sc.pendulum if sc.pendulum else None)
@@ -806,7 +810,7 @@ def build(sc: Scene, text: str) -> Node:
             fall = (vz + math.sqrt(vz * vz + 2 * gmag * max(z, 0.0))) / gmag
             t_hint = max(t_hint or 0.0, 10.0 if fluid is not None else 3 * fall + 1.0)
     if sc.anchor == "wall" and sc.pendulum is None and not sc.springs and dyn:
-        dist, sread = sc.sep if sc.sep else (2.0, None)
+        dist, sread = sc.wall_sep or sc.sep or (2.0, None)
         away = [b for b in dyn if b.attrs.get("_wall", (None,))[0] == "away"]
         named = [b for b in dyn if "_wall" in b.attrs and b not in away] or away or dyn
         movers = [b for b in named if b.attrs["velocity"][0] > 0]
