@@ -343,7 +343,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             sc.ground = {"words": t.text, "material": (mat, f"on {t.text}")}
             t.used = True
         elif sc.things:
-            sc.things[-1].attrs.setdefault("material", (mat, t.text))
+            prv = [k for k in noun_at if k < i]
+            (noun_at[max(prv)] if prv else sc.things[-1]).attrs.setdefault("material", (mat, t.text))
             t.used = True
 
     said = {x.text for x in toks if x.t == "word"}

@@ -688,6 +688,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["velocity"][0], 2.0)
         self.assertEqual(body(t, "block").attrs["velocity"][0], 4.0)
 
+    def test_made_of_material_stays_with_its_body(self):
+        t, _ = read("A ball made of wood and a steel block collide.")
+        mat = lambda n: next(c for c in body(t, n).children if c.kind == "material").attrs["name"]
+        self.assertEqual((mat("ball"), mat("block")), ("wood", "steel"))
+
     def test_body_acceleration_is_not_gravity(self):
         t, unread = read("In zero gravity, a cart accelerates horizontally at 2 m/s2.")
         self.assertEqual(next(c for c in t.children if c.id == "gravity").attrs["g"], [0, 0, 0])
