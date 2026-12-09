@@ -590,6 +590,11 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A ball rolls toward a wall 3 m away at 1 m/s. A block moves at 5 m/s.")
         self.assertGreater(t.attrs["t_end"], 6.0)
 
+    def test_spelled_number_with_one_letter_unit(self):
+        t, _ = read("A ball is dropped from two m for one s.")
+        self.assertAlmostEqual(body(t, "ball").attrs["position"][2], 2.0)
+        self.assertAlmostEqual(t.attrs["t_end"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

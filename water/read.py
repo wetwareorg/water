@@ -111,7 +111,7 @@ def tokenize(text: str) -> list[list[Tok]]:
                 cur.append(Tok("num", m.group(0).strip(), v))
         elif m.group("word"):
             w = m.group("word")
-            if len(w) > 1 and w in L.UNITS and cur and (cur[-1].t == "num" and not cur[-1].text[0].isdigit()
+            if w in L.UNITS and cur and (cur[-1].t == "num" and not cur[-1].text[0].isdigit()
                                                         or cur[-1].t == "word" and cur[-1].text == "one"):
                 n = cur.pop()
                 dim, f = L.UNITS[w]
