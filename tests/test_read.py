@@ -634,6 +634,12 @@ class ReadTest(unittest.TestCase):
         self.assertIn("surface", next(n for n in t.walk() if n.kind == "field" and n.id == "fluid").attrs)
         self.assertLess(simulate(t)[0]["bodies"]["ball"]["position"][2], 2.0)
 
+    def test_floor_impact_is_not_a_collision_role(self):
+        t, _ = read("A ball is dropped from 2 m and hits the floor. Two carts collide head-on at 2 m/s each.")
+        self.assertEqual(body(t, "cart1").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "cart2").attrs["velocity"], [-2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()

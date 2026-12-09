@@ -473,9 +473,12 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         elif t.dim == "accel":
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
     said = {L.PLURALS.get(x.text, x.text) for x in toks}
+    surfaces = L.ANCHOR_NOUNS | L.GROUND_NOUNS | L.INCLINE_NOUNS
+    said_role = {L.PLURALS.get(x.text, x.text) for k, x in enumerate(toks)
+                 if not (x.text in VERB_COLLIDE and _ahead_noun(toks, k, surfaces) is not None)}
     for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("ramp", L.INCLINE_NOUNS), ("wall", {"wall"}), ("elastic", ELASTIC),
                        ("inelastic", INELASTIC), ("pendulum", {"pendulum"} | L.ROD_NOUNS)):
-        if said & words:
+        if (said_role if key == "role" else said) & words:
             named = list({id(x): x for x in noun_at.values()}.values())
             if key in ("ramp", "wall", "pendulum"):
                 at = min(k for k, x in enumerate(toks) if L.PLURALS.get(x.text, x.text) in words)
