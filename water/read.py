@@ -502,7 +502,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 at = min(k for k, x in enumerate(toks) if L.PLURALS.get(x.text, x.text) in words)
                 before = [k for k in noun_at if k < at]
                 named = [noun_at[max(before)]] if before else named
-            mark = "away" if key == "wall" and "away" in _words(toks, at, 4) else True
+            mark = "away" if key == "wall" and "away from" in " ".join(_words(toks, at, 4)) else True
             for th in named:
                 th.attrs.setdefault(key, (mark, None))
     _mark(toks, {"radius", "diameter", "side", "edge", "wide", "from", "height", "high", "above", "deep", "depth",

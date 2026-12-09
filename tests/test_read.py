@@ -692,6 +692,10 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A ball rolls toward a block moving at 1 m/s.")
         self.assertEqual(body(t, "block").attrs["velocity"], [-1.0, 0.0, 0.0])
 
+    def test_from_distance_away_toward_wall_hits_it(self):
+        t, _ = read("A ball rolls from 5 m away toward a wall.")
+        self.assertGreater(body(t, "wall").attrs["position"][0], body(t, "ball").attrs["position"][0])
+
 
 if __name__ == "__main__":
     unittest.main()
