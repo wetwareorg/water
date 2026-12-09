@@ -293,7 +293,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                     t.used = True
                     continue
                 sc.flags.setdefault(name, w)
-                if name in ("up", "down", "side"):
+                if name == "up" and _ahead_noun(toks, i, L.INCLINE_NOUNS, span=2) is not None:
+                    give(last(), "dir", "upslope", w)
+                elif name in ("up", "down", "side"):
                     give(last(), "dir", name, w)
                 if name == "submerged":
                     give(last(), "submerged", True, w)
@@ -732,7 +734,9 @@ def build(sc: Scene, text: str) -> Node:
                 vz = b.attrs["velocity"][2]
                 t_hint = (vz + math.sqrt(vz * vz + 2 * gmag * max(h, 0.0))) / gmag + 5.0
         else:
-            vel = launch(v or 0.0, ang, d, "down") if ang is not None or d not in (None, "down") else tuple((v or 0.0) * c for c in down)
+            sign = -1.0 if d == "upslope" else 1.0
+            vel = (launch(v or 0.0, ang, d, "down") if ang is not None or d not in (None, "down", "upslope")
+                   else tuple(sign * (v or 0.0) * c for c in down))
             s = 1.0 / math.sin(rad) if ground is not None and rad > 0 else 0.0
             place(b, (n[0] * z - s * down[0], 0, n[2] * z - s * down[2]), vel, None, both(vread, aread if ang is not None else None))
         rest = cast[1:]

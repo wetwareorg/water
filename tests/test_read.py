@@ -549,6 +549,13 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(ball["velocity"], [1.0, 0.0, 0.0])
         self.assertAlmostEqual(wall["position"][0] - ball["position"][0], 2.1, places=6)
 
+    def test_slides_up_a_ramp(self):
+        t, _ = read("A block slides up a ramp at 2 m/s.")
+        v = body(t, "block").attrs["velocity"]
+        self.assertLess(v[0], 0.0)
+        self.assertGreater(v[2], 0.0)
+        self.assertAlmostEqual(math.hypot(v[0], v[2]), 2.0, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()
