@@ -783,9 +783,13 @@ def build(sc: Scene, text: str) -> Node:
             x_w = min(b.attrs["position"][0] - rest_z(b, (-1, 0, 0)) for b in movers) - dist
         else:
             x_w = max(b.attrs["position"][0] + rest_z(b, (1, 0, 0)) for b in movers) + dist
+        nx = 1 if behind else -1
+        edge = (max if behind else min)(b.attrs["position"][0] for b in movers)
+        beyond = [b for b in dyn if b not in movers and (b.attrs["position"][0] - x_w) * nx < 0]
+        for k, b in enumerate(beyond):
+            b.attrs["position"][0] = edge + nx * 1.5 * (k + 1)
         wall = Node("body", "wall").set("name", "wall", "wall").set("static", True, "wall")
         wall.fix("position", _vec(x_w, 0, 0)).fix("velocity", _vec(0, 0, 0))
-        nx = 1 if behind else -1
         sh = Node("shape", "wall.shape").set("type", "plane", "wall").set("normal", _vec(nx, 0, 0)).set("offset", _r(nx * x_w) + 0.0, sread)
         wm = _material("wall", sc.anchor_material, sc.anchor_frictionless, L.DEFAULT_GROUND)
         if sc.anchor_restitution:

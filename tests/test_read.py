@@ -595,6 +595,12 @@ class ReadTest(unittest.TestCase):
         self.assertAlmostEqual(body(t, "ball").attrs["position"][2], 2.0)
         self.assertAlmostEqual(t.attrs["t_end"], 1.0)
 
+    def test_wall_keeps_other_bodies_on_the_mover_side(self):
+        t, _ = read("A ball rolls toward a wall 0.5 m away at 1 m/s. A box rests on the floor.")
+        self.assertLess(body(t, "box").attrs["position"][0], body(t, "ball").attrs["position"][0])
+        o = simulate(t)[0]
+        self.assertTrue(any({e["a"], e["b"]} == {"ball", "wall"} for e in o["events"]))
+
 
 if __name__ == "__main__":
     unittest.main()
