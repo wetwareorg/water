@@ -556,6 +556,12 @@ class ReadTest(unittest.TestCase):
         self.assertGreater(v[2], 0.0)
         self.assertAlmostEqual(math.hypot(v[0], v[2]), 2.0, places=6)
 
+    def test_elastic_bounce_leaves_other_bodies(self):
+        t, _ = read("A ball bounces elastically on the floor. Two rubber balls collide at 2 m/s each.")
+        self.assertEqual(part(body(t, "ball1"), "material").attrs["restitution"], 1.0)
+        self.assertEqual(part(body(t, "ground"), "material").attrs["restitution"], 1.0)
+        self.assertLess(part(body(t, "ball2"), "material").attrs["restitution"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
