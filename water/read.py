@@ -258,7 +258,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             t.used = True
         elif w in L.MEDIUM_WORDS and (w != "air" or nxt in ("resistance", "drag") or set(prev) & {"in", "through"}):
             name = L.MEDIUM_WORDS[w]
-            if not (sc.medium and sc.medium[0] not in ("air", name)):
+            pool_of = prev[-1:] == ["of"] and sc.medium and sc.medium[1].split()[-1] in L.BODY_OF_WATER
+            if pool_of or not (sc.medium and sc.medium[0] not in ("air", name)):
                 sc.medium = (name, " ".join(prev[-1:] + [w]))
                 if name == "air":
                     pass
