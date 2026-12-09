@@ -668,6 +668,11 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A block on a horizontal spring is launched straight up at 3 m/s.")
         self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 3.0])
 
+    def test_second_medium_is_unread_not_swapped(self):
+        t, unread = read("A ball is submerged in water. A block falls through air.")
+        self.assertEqual(next(n for n in t.walk() if n.id == "fluid").attrs["density"], 997.0)
+        self.assertIn("air", unread)
+
 
 if __name__ == "__main__":
     unittest.main()

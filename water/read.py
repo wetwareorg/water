@@ -251,12 +251,13 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             t.used = True
         elif w in L.MEDIUM_WORDS and (w != "air" or nxt in ("resistance", "drag") or set(prev) & {"in", "through"}):
             name = L.MEDIUM_WORDS[w]
-            sc.medium = (name, " ".join(prev[-1:] + [w]))
-            if name == "air":
-                pass
-            elif w in L.BODY_OF_WATER or set(prev) & {"into", "onto", "on", "surface", "above", "over"} or allwords & (VERB_FLOAT | SUBMERGED):
-                sc.surface = True
-            t.used = True
+            if not (sc.medium and sc.medium[0] not in ("air", name)):
+                sc.medium = (name, " ".join(prev[-1:] + [w]))
+                if name == "air":
+                    pass
+                elif w in L.BODY_OF_WATER or set(prev) & {"into", "onto", "on", "surface", "above", "over"} or allwords & (VERB_FLOAT | SUBMERGED):
+                    sc.surface = True
+                t.used = True
         for group, name in ((VERB_DROP, "drop"), (VERB_THROW, "throw"), (VERB_MOVE, "move"), (VERB_COLLIDE, "collide"),
                             (VERB_HANG, "hang"), (VERB_FLOAT, "float"), (SUBMERGED, "submerged"), (DIR_UP, "up"),
                             (DIR_DOWN, "down"), (DIR_SIDE, "side"), (ELASTIC, "elastic"), (INELASTIC, "inelastic"),
