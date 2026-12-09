@@ -688,6 +688,10 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 0.0])
         self.assertEqual(body(t, "block").attrs["position"][2], 0.1)
 
+    def test_moving_target_keeps_its_speed(self):
+        t, _ = read("A ball rolls toward a block moving at 1 m/s.")
+        self.assertEqual(body(t, "block").attrs["velocity"], [-1.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()

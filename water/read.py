@@ -411,7 +411,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             t.used = False
         elif t.dim == "speed":
             k = max(prv) if prv else None
-            if owner is prev_thing and k is not None and set(_words(toks, k, 2)) & {"toward", "towards", "against"}:
+            if owner is prev_thing and k is not None and set(_words(toks, k, 2)) & {"toward", "towards", "against"} \
+                    and not set(_words(toks, i, i - k - 1)) & {"moving", "rolling", "sliding", "travelling", "traveling"}:
                 earlier = [noun_at[x] for x in prv if x < k and "speed" not in noun_at[x].attrs]
                 owner = earlier[-1] if earlier else owner
             here = list({id(noun_at[x]): noun_at[x] for x in sorted(noun_at)}.values())
