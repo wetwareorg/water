@@ -543,6 +543,12 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A 2 mm ball dropped from 2 m hits a 2 mm block.")
         self.assertEqual(simulate(t)[0]["bodies"]["ball"]["first_contact"]["with"], "block")
 
+    def test_body_named_with_wall_heads_to_it(self):
+        t, _ = read("A ball rolls toward a wall. A block moves at 2 m/s.")
+        ball, wall = body(t, "ball").attrs, body(t, "wall").attrs
+        self.assertEqual(ball["velocity"], [1.0, 0.0, 0.0])
+        self.assertAlmostEqual(wall["position"][0] - ball["position"][0], 2.1, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -463,10 +463,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         elif t.dim == "accel":
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
     said = {L.PLURALS.get(x.text, x.text) for x in toks}
-    for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("ramp", L.INCLINE_NOUNS)):
+    for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("ramp", L.INCLINE_NOUNS), ("wall", {"wall"})):
         if said & words:
             named = list({id(x): x for x in noun_at.values()}.values())
-            if key == "ramp":
+            if key in ("ramp", "wall"):
                 at = min(k for k, x in enumerate(toks) if L.PLURALS.get(x.text, x.text) in words)
                 before = [k for k in noun_at if k < at]
                 named = [noun_at[max(before)]] if before else named
@@ -761,9 +761,10 @@ def build(sc: Scene, text: str) -> Node:
             t_hint = max(t_hint or 0.0, 10.0 if fluid is not None else 3 * fall + 1.0)
     if sc.anchor == "wall" and sc.pendulum is None and not sc.springs and dyn:
         dist, sread = sc.sep if sc.sep else (2.0, None)
-        movers = [b for b in dyn if b.attrs["velocity"][0] > 0]
+        named = [b for b in dyn if "_wall" in b.attrs] or dyn
+        movers = [b for b in named if b.attrs["velocity"][0] > 0]
         if not movers and (flags.get("move") or flags.get("collide")):
-            movers = [b for b in dyn if not any(b.attrs["velocity"]) and "velocity" not in b.read][:1]
+            movers = [b for b in named if not any(b.attrs["velocity"]) and "velocity" not in b.read][:1]
             for b in movers:
                 b.set("velocity", _vec(1.0, 0, 0))
         movers = movers or dyn[:1]
@@ -824,6 +825,7 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_spring", None)
         n.attrs.pop("_role", None)
         n.attrs.pop("_ramp", None)
+        n.attrs.pop("_wall", None)
         n.attrs.pop("_submerged", None)
         if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
                 and not (n.id == "ground.material" and sc.ground_restitution):
@@ -897,7 +899,7 @@ def _body(th: Thing, name: str, flags) -> Node:
     else:
         b.set("mass", 1.0)
     b.fix("static", False)
-    for key in ("speed", "angle", "height", "dir", "spring", "role", "ramp", "submerged"):
+    for key in ("speed", "angle", "height", "dir", "spring", "role", "ramp", "wall", "submerged"):
         if key in at:
             b.attrs["_" + key] = at[key]
     b.children += [sh, m]
