@@ -539,6 +539,10 @@ class ReadTest(unittest.TestCase):
         self.assertAlmostEqual(v[0], 10 / math.sqrt(2), places=4)
         self.assertAlmostEqual(v[2], 10 / math.sqrt(2), places=4)
 
+    def test_tiny_dropped_ball_hits_tiny_block(self):
+        t, _ = read("A 2 mm ball dropped from 2 m hits a 2 mm block.")
+        self.assertEqual(simulate(t)[0]["bodies"]["ball"]["first_contact"]["with"], "block")
+
 
 if __name__ == "__main__":
     unittest.main()

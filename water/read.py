@@ -785,7 +785,15 @@ def build(sc: Scene, text: str) -> Node:
         if vx > 0:
             t_hint = max(t_hint or 0.0, 2 * dist / vx + 1.0)
     sizes = [rest_z(b, (1, 0, 0)) for b in dyn if b.child("shape").attrs["type"] != "point"]
-    speeds = sorted(math.sqrt(sum(c * c for c in b.attrs["velocity"])) for b in dyn)
+    floor = ground.child("shape").attrs["offset"] if ground is not None else None
+
+    def impact_speed(b):
+        v2 = sum(c * c for c in b.attrs["velocity"])
+        if floor is not None:
+            v2 += 2 * gmag * max(b.attrs["position"][2] - floor - rest_z(b), 0.0)
+        return math.sqrt(v2)
+
+    speeds = sorted(impact_speed(b) for b in dyn)
     if len(sizes) >= 2 and sum(speeds[-2:]) > 0:
         scales.append(min(sizes) / sum(speeds[-2:]))
     if fluid is not None:
