@@ -429,7 +429,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 for th in {id(x): x for x in shared}.values():
                     give(th, "speed", t.v, t.text)
         elif t.dim == "angle":
-            launched = set(_words(toks, i, 6)) & LAUNCH_WORDS
+            launched = set(_words(toks, i, 6)) & LAUNCH_WORDS or "angle" in near and set(_words(toks, i, i)) & LAUNCH_WORDS
             terrain = _ahead_noun(toks, i, L.INCLINE_NOUNS, span=1) is not None or (
                 bool(near & (L.INCLINE_NOUNS | {"inclined", "slope"})) and not launched)
             if terrain or (sc.incline is not None and "angle" not in sc.incline

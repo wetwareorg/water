@@ -645,6 +645,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball2").attrs["velocity"], [2.0, 0.0, 0.0])
         self.assertEqual(body(t, "block").attrs["velocity"], [1.0, 0.0, 0.0])
 
+    def test_launch_angle_on_a_ramp(self):
+        t, _ = read("A ball is thrown at 10 m/s at an angle of 45 degrees on a ramp.")
+        v = body(t, "ball").attrs["velocity"]
+        self.assertGreater(v[2], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
