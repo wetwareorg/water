@@ -586,6 +586,10 @@ class ReadTest(unittest.TestCase):
         j = next(n for n in t.walk() if n.kind == "joint")
         self.assertEqual(j.attrs["b"], "block")
 
+    def test_wall_run_is_timed_by_its_mover(self):
+        t, _ = read("A ball rolls toward a wall 3 m away at 1 m/s. A block moves at 5 m/s.")
+        self.assertGreater(t.attrs["t_end"], 6.0)
+
 
 if __name__ == "__main__":
     unittest.main()

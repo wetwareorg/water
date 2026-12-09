@@ -792,7 +792,7 @@ def build(sc: Scene, text: str) -> Node:
             wm.set("restitution", *sc.anchor_restitution)
         wall.children += [sh, wm]
         u.children.append(wall)
-        vx = max(b.attrs["velocity"][0] for b in dyn)
+        vx = max(abs(b.attrs["velocity"][0]) for b in movers)
         if vx > 0:
             t_hint = max(t_hint or 0.0, 2 * dist / vx + 1.0)
     sizes = [rest_z(b, (1, 0, 0)) for b in dyn if b.child("shape").attrs["type"] != "point"]
