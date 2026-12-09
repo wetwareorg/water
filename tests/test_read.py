@@ -696,6 +696,11 @@ class ReadTest(unittest.TestCase):
         t, _ = read("A ball rolls from 5 m away toward a wall.")
         self.assertGreater(body(t, "wall").attrs["position"][0], body(t, "ball").attrs["position"][0])
 
+    def test_plural_colliders_keep_their_pair(self):
+        t, _ = read("A ball rises and two cubes collide head-on.")
+        self.assertEqual(body(t, "cube1").attrs["position"][1], body(t, "cube2").attrs["position"][1])
+        self.assertNotEqual(body(t, "ball").attrs["position"][1], body(t, "cube1").attrs["position"][1])
+
 
 if __name__ == "__main__":
     unittest.main()

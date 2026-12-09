@@ -502,6 +502,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 at = min(k for k, x in enumerate(toks) if L.PLURALS.get(x.text, x.text) in words)
                 before = [k for k in noun_at if k < at]
                 named = [noun_at[max(before)]] if before else named
+            hits = [k for k, x in enumerate(toks) if x.text in VERB_COLLIDE and _ahead_noun(toks, k, surfaces) is None]
+            if key == "role" and hits:
+                before = [k for k in noun_at if k < hits[0]]
+                named = [noun_at[max(before)]] if before and noun_at[max(before)].count > 1 else named
             mark = "away" if key == "wall" and "away from" in " ".join(_words(toks, at, 4)) else True
             for th in named:
                 th.attrs.setdefault(key, (mark, None))
