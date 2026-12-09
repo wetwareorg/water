@@ -383,7 +383,7 @@ def simulate(tree: Node, trace_every: int = 0):
                 if prev > 0 >= cur:
                     cross.append(t)
                 axes[b.id] = (axis, cur, cross)
-        if trace_every and k % trace_every == 0:
+        if trace_every and (k + 1) % trace_every == 0:
             samples.append((t, [(b.id, list(b.x), list(b.v)) for b in dyn]))
     w.dt = dt
     obs = {"steps": steps, "energy": {"start": e0, "end": energy(w)}, "events": events, "bodies": {}}

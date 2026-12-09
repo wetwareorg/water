@@ -152,6 +152,11 @@ class MechanicsTest(unittest.TestCase):
         obs, _ = simulate(t)
         self.assertAlmostEqual(obs["bodies"]["block2"]["period"], 2 * math.pi * math.sqrt(0.5 / 50), places=2)
 
+    def test_trace_samples_every_nth_step(self):
+        t, _ = read("A ball is dropped from 1 m for 4 ms with a time step of 1 ms.")
+        _, samples = simulate(t, trace_every=2)
+        self.assertEqual([round(s[0], 6) for s in samples], [0.002, 0.004])
+
 
 if __name__ == "__main__":
     unittest.main()
