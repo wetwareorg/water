@@ -425,7 +425,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             give(owner, "speed", t.v, t.text)
             if "each" in _words(toks, i, 0, 1):
                 sc.flags["each"] = "each"
-                for th in {id(x): x for x in noun_at.values()}.values():
+                shared = [noun_at[k] for k in sorted(noun_at) if k < i] or list(noun_at.values())
+                for th in {id(x): x for x in shared}.values():
                     give(th, "speed", t.v, t.text)
         elif t.dim == "angle":
             launched = set(_words(toks, i, 6)) & LAUNCH_WORDS

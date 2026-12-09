@@ -640,6 +640,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "cart2").attrs["velocity"], [-2.0, 0.0, 0.0])
         self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 0.0])
 
+    def test_each_speed_stops_at_later_clause(self):
+        t, _ = read("Two balls move at 2 m/s each while a block moves at 1 m/s.")
+        self.assertEqual(body(t, "ball2").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [1.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()
