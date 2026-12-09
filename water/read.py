@@ -404,7 +404,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 earlier = [noun_at[x] for x in prv if x < k and "speed" not in noun_at[x].attrs]
                 owner = earlier[-1] if earlier else owner
             here = list({id(noun_at[x]): noun_at[x] for x in sorted(noun_at)}.values())
-            listed = i >= 2 and toks[i - 1].text == "and" and toks[i - 2].t == "qty" and toks[i - 2].dim == "speed"
+            listed = any(0 <= a and b < len(toks) and toks[a + 1].text == "and" and toks[b].t == "qty"
+                         and toks[b].dim == "speed" for a, b in ((i - 2, i), (i, i + 2)))
             if ("respectively" in {x.text for x in toks} or listed) and (len(here) >= 2 or any(th.count > 1 for th in here)):
                 owner = next((th for th in here if "speed" not in th.attrs), owner)
                 for x in toks:

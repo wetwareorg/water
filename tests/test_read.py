@@ -562,6 +562,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(part(body(t, "ground"), "material").attrs["restitution"], 1.0)
         self.assertLess(part(body(t, "ball2"), "material").attrs["restitution"], 1.0)
 
+    def test_listed_speeds_follow_named_order(self):
+        t, _ = read("A ball and a block collide at 2 m/s and 1 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["velocity"], [-1.0, 0.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()
