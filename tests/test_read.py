@@ -611,6 +611,15 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 0.0])
         self.assertIn("6 m/s", x)
 
+    def test_collision_keeps_stated_launch_directions(self):
+        t, _ = read("A ball is thrown straight up at 5 m/s and hits a block.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 5.0])
+        self.assertLessEqual(t.attrs["t_end"], 5.0)
+        t, _ = read("A ball thrown at 45 degrees at 5 m/s hits a block thrown at 30 degrees at 3 m/s.")
+        v = body(t, "block").attrs["velocity"]
+        self.assertAlmostEqual(v[0], -3 * math.cos(math.radians(30)))
+        self.assertAlmostEqual(v[2], 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()
