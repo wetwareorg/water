@@ -157,6 +157,10 @@ class MechanicsTest(unittest.TestCase):
         _, samples = simulate(t, trace_every=2)
         self.assertEqual([round(s[0], 6) for s in samples], [0.002, 0.004])
 
+    def test_friction_stop_never_moves_backward(self):
+        t, _ = read("A block slides at 0.01 m/s on a wooden floor with a time step of 10 ms.")
+        self.assertGreaterEqual(simulate(t)[0]["bodies"]["block"]["position"][0], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

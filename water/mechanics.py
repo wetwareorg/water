@@ -232,6 +232,11 @@ def step(w: World, t: float, events: list):
         vt1 = sub(v1[i], mul(n, dot(v1[i], n)))
         if dot(vt1, vt) < 0:
             v1[i] = sub(v1[i], vt1)
+            vt0 = sub(vs[i], mul(n, dot(vs[i], n)))
+            at0 = norm(sub(a0[i], mul(n, dot(a0[i], n))))
+            dx = sub(x1[i], xs[i])
+            ts = min(dt, norm(vt0) / at0) if at0 else dt
+            x1[i] = add(sub(x1[i], sub(dx, mul(n, dot(dx, n)))), mul(vt0, ts / 2))
     for i, b in enumerate(w.bodies):
         if b.w:
             b.x, b.v = x1[i], v1[i]
