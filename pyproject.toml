@@ -1,0 +1,16 @@
+[project]
+name = "water"
+version = "0.1.0"
+description = "The cybernetic physics engine of Wetware: natural language -> ObjectTree(MECHANICS) -> <universe>BLUEPRINT</universe>"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+water = "water.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["water"]

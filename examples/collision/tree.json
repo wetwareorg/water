@@ -1,0 +1,222 @@
+{
+ "kind": "universe",
+ "id": "universe",
+ "attrs": {
+  "units": "SI",
+  "axes": "z-up",
+  "engine": "water/0",
+  "dt": 0.001,
+  "t_end": 2.0
+ },
+ "children": [
+  {
+   "kind": "field",
+   "id": "gravity",
+   "attrs": {
+    "type": "gravity",
+    "g": [
+     0.0,
+     0.0,
+     -9.80665
+    ]
+   },
+   "children": [],
+   "assumed": [
+    "g"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ground",
+   "attrs": {
+    "name": "ground",
+    "static": true,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ground.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "offset": 0.0
+     },
+     "children": [],
+     "assumed": [
+      "normal",
+      "offset",
+      "type"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ground.material",
+     "attrs": {
+      "name": "concrete",
+      "density": 2400.0,
+      "restitution": 0.7,
+      "friction": 0.0
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "assumed": [
+    "name",
+    "static"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ball1",
+   "attrs": {
+    "name": "ball1",
+    "mass": 1.0,
+    "static": false,
+    "position": [
+     -1.06009517006,
+     0.0,
+     0.060095170062
+    ],
+    "velocity": [
+     2.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ball1.shape",
+     "attrs": {
+      "type": "sphere",
+      "radius": 0.060095170062
+     },
+     "children": [],
+     "read": {
+      "type": "ball"
+     },
+     "assumed": [
+      "radius"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ball1.material",
+     "attrs": {
+      "name": "rubber",
+      "density": 1100.0,
+      "restitution": 0.85,
+      "friction": 0.9
+     },
+     "children": [],
+     "read": {
+      "name": "rubber balls"
+     },
+     "assumed": [
+      "density",
+      "friction",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "ball",
+    "mass": "1 kg",
+    "velocity": "2 m/s"
+   },
+   "assumed": [
+    "position"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ball2",
+   "attrs": {
+    "name": "ball2",
+    "mass": 1.0,
+    "static": false,
+    "position": [
+     1.06009517006,
+     0.0,
+     0.060095170062
+    ],
+    "velocity": [
+     -2.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ball2.shape",
+     "attrs": {
+      "type": "sphere",
+      "radius": 0.060095170062
+     },
+     "children": [],
+     "read": {
+      "type": "ball"
+     },
+     "assumed": [
+      "radius"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ball2.material",
+     "attrs": {
+      "name": "rubber",
+      "density": 1100.0,
+      "restitution": 0.85,
+      "friction": 0.9
+     },
+     "children": [],
+     "read": {
+      "name": "rubber balls"
+     },
+     "assumed": [
+      "density",
+      "friction",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "ball",
+    "mass": "1 kg",
+    "velocity": "2 m/s"
+   },
+   "assumed": [
+    "position"
+   ]
+  }
+ ],
+ "read": {
+  "text": "Two 1 kg rubber balls collide head-on at 2 m/s each."
+ },
+ "assumed": [
+  "dt",
+  "t_end"
+ ]
+}

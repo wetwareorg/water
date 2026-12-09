@@ -1,0 +1,157 @@
+{
+ "kind": "universe",
+ "id": "universe",
+ "attrs": {
+  "units": "SI",
+  "axes": "z-up",
+  "engine": "water/0",
+  "dt": 0.001,
+  "t_end": 53.4
+ },
+ "children": [
+  {
+   "kind": "field",
+   "id": "gravity",
+   "attrs": {
+    "type": "gravity",
+    "g": [
+     0.0,
+     0.0,
+     -1.62
+    ]
+   },
+   "children": [],
+   "read": {
+    "g": "on the moon"
+   }
+  },
+  {
+   "kind": "body",
+   "id": "ground",
+   "attrs": {
+    "name": "ground",
+    "static": true,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ground.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "offset": 0.0
+     },
+     "children": [],
+     "assumed": [
+      "normal",
+      "offset",
+      "type"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ground.material",
+     "attrs": {
+      "name": "concrete",
+      "density": 2400.0,
+      "restitution": 0.7,
+      "friction": 0.7
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "assumed": [
+    "name",
+    "static"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ball",
+   "attrs": {
+    "name": "ball",
+    "mass": 3.97935069455,
+    "static": false,
+    "position": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "velocity": [
+     14.1421356237,
+     0.0,
+     14.1421356237
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ball.shape",
+     "attrs": {
+      "type": "sphere",
+      "radius": 0.1
+     },
+     "children": [],
+     "read": {
+      "type": "ball"
+     },
+     "assumed": [
+      "radius"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ball.material",
+     "attrs": {
+      "name": "plastic",
+      "density": 950.0,
+      "restitution": 0.7,
+      "friction": 0.35
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "ball",
+    "velocity": "20 m/s 45 degrees"
+   },
+   "assumed": [
+    "mass",
+    "position"
+   ]
+  }
+ ],
+ "read": {
+  "text": "A ball is thrown at 20 m/s at 45 degrees on the Moon."
+ },
+ "assumed": [
+  "dt",
+  "t_end"
+ ]
+}

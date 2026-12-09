@@ -1,0 +1,165 @@
+{
+ "kind": "universe",
+ "id": "universe",
+ "attrs": {
+  "units": "SI",
+  "axes": "z-up",
+  "engine": "water/0",
+  "dt": 0.001,
+  "t_end": 5.0
+ },
+ "children": [
+  {
+   "kind": "field",
+   "id": "gravity",
+   "attrs": {
+    "type": "gravity",
+    "g": [
+     0.0,
+     0.0,
+     -9.80665
+    ]
+   },
+   "children": [],
+   "assumed": [
+    "g"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "incline",
+   "attrs": {
+    "name": "incline",
+    "static": true,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "incline.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       0.5,
+       0.0,
+       0.866025403784
+      ],
+      "offset": 0.0
+     },
+     "children": [],
+     "read": {
+      "type": "ramp",
+      "normal": "30 degree"
+     },
+     "assumed": [
+      "offset"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "incline.material",
+     "attrs": {
+      "name": "concrete",
+      "density": 2400.0,
+      "restitution": 0.7,
+      "friction": 0.7
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "ramp",
+    "static": "ramp"
+   }
+  },
+  {
+   "kind": "body",
+   "id": "block",
+   "attrs": {
+    "name": "block",
+    "mass": 2.0,
+    "static": false,
+    "position": [
+     0.0510142727371,
+     0.0,
+     0.0883593122918
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "block.shape",
+     "attrs": {
+      "type": "box",
+      "size": [
+       0.149380158219,
+       0.149380158219,
+       0.149380158219
+      ]
+     },
+     "children": [],
+     "read": {
+      "type": "block"
+     },
+     "assumed": [
+      "size"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "block.material",
+     "attrs": {
+      "name": "wood",
+      "density": 600.0,
+      "restitution": 0.5,
+      "friction": 0.4
+     },
+     "children": [],
+     "read": {
+      "name": "wooden block"
+     },
+     "assumed": [
+      "density",
+      "friction",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "block",
+    "mass": "2 kg"
+   },
+   "assumed": [
+    "position",
+    "velocity"
+   ]
+  }
+ ],
+ "read": {
+  "text": "A 2 kg wooden block slides down a 30 degree ramp."
+ },
+ "assumed": [
+  "dt",
+  "t_end"
+ ]
+}

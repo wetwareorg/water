@@ -1,0 +1,19 @@
+<universe id="sha256:5533b25ad567c82f62746f94d4844cc0d22416c3d40bb91d2cfdc112294cdfcb" engine="water/0" units="SI" axes="z-up">
+  <read>A 2 kg wooden block slides down a 30 degree ramp.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="incline" name="incline" static="true" position="0 0 0" velocity="0 0 0" read.name="ramp" read.static="ramp">
+      <shape id="incline.shape" type="plane" normal="0.5 0 0.866025" offset="0" read.normal="30 degree" read.type="ramp" assumed="offset"/>
+      <material id="incline.material" name="concrete" density="2400" restitution="0.7" friction="0.7" assumed="density friction name restitution"/>
+    </body>
+    <body id="block" name="block" mass="2" static="false" position="0.0510143 0 0.0883593" velocity="0 0 0" read.mass="2 kg" read.name="block" assumed="position velocity">
+      <shape id="block.shape" type="box" size="0.14938 0.14938 0.14938" read.type="block" assumed="size"/>
+      <material id="block.material" name="wood" density="600" restitution="0.5" friction="0.4" read.name="wooden block" assumed="density friction restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="5" steps="5000" assumed="dt t_end"/>
+  <observe energy.start="1.73302" energy.end="-44.2575">
+    <body id="block" position="4.48239 0 -2.4701" velocity="1.77255 0 -1.02338" z_max="0.0883593" t_z_max="0"/>
+  </observe>
+  <unread></unread>
+</universe>

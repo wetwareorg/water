@@ -1,0 +1,23 @@
+<universe id="sha256:44e63e17a13c3c38172d4b2a2b95e5a7f54079896b68400e0cd73fc9dda5644d" engine="water/0" units="SI" axes="z-up">
+  <read>A 1 kg block on a frictionless table is attached to a spring with k = 25 N/m and stretched 0.2 m.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" read.name="table" read.static="table">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" read.type="table" assumed="normal offset"/>
+      <material id="ground.material" name="concrete" density="2400" restitution="0.7" friction="0" read.friction="frictionless" assumed="density name restitution"/>
+    </body>
+    <body id="wall" name="wall" static="true" position="-0.5 0 0.0508622" velocity="0 0 0" assumed="name position static">
+      <shape id="wall.shape" type="point" assumed="type"/>
+    </body>
+    <body id="block" name="block" mass="1" static="false" position="0.2 0 0.0508622" velocity="0 0 0" read.mass="1 kg" read.name="block" read.position="stretched 0.2 m" assumed="velocity">
+      <shape id="block.shape" type="box" size="0.101724 0.101724 0.101724" read.type="block" assumed="size"/>
+      <material id="block.material" name="plastic" density="950" restitution="0.7" friction="0.35" assumed="density friction name restitution"/>
+    </body>
+    <joint id="spring" type="spring" a="wall" b="block" stiffness="25" rest_length="0.5" damping="0" read.stiffness="25 n/m" read.type="spring" assumed="damping rest_length"/>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="5" steps="5000" assumed="dt t_end"/>
+  <observe energy.start="0.998788" energy.end="0.998788">
+    <body id="block" position="0.198241 0 0.0508622" velocity="0.132326 0 0" z_max="0.0508622" t_z_max="0" period="1.2565"/>
+  </observe>
+  <unread></unread>
+</universe>

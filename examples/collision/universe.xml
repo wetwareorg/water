@@ -1,0 +1,25 @@
+<universe id="sha256:2ba1ba8cb0a175c56ec6b7acd2cc5769a65c9d1d1f631af44cc1b82fad989275" engine="water/0" units="SI" axes="z-up">
+  <read>Two 1 kg rubber balls collide head-on at 2 m/s each.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" assumed="name static">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" assumed="normal offset type"/>
+      <material id="ground.material" name="concrete" density="2400" restitution="0.7" friction="0" assumed="density friction name restitution"/>
+    </body>
+    <body id="ball1" name="ball1" mass="1" static="false" position="-1.0601 0 0.0600952" velocity="2 0 0" read.mass="1 kg" read.name="ball" read.velocity="2 m/s" assumed="position">
+      <shape id="ball1.shape" type="sphere" radius="0.0600952" read.type="ball" assumed="radius"/>
+      <material id="ball1.material" name="rubber" density="1100" restitution="0.85" friction="0.9" read.name="rubber balls" assumed="density friction restitution"/>
+    </body>
+    <body id="ball2" name="ball2" mass="1" static="false" position="1.0601 0 0.0600952" velocity="-2 0 0" read.mass="1 kg" read.name="ball" read.velocity="2 m/s" assumed="position">
+      <shape id="ball2.shape" type="sphere" radius="0.0600952" read.type="ball" assumed="radius"/>
+      <material id="ball2.material" name="rubber" density="1100" restitution="0.85" friction="0.9" read.name="rubber balls" assumed="density friction restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="2" steps="2000" assumed="dt t_end"/>
+  <observe energy.start="5.17866" energy.end="4.06866">
+    <body id="ball1" position="-2.6101 0 0.0600952" velocity="-1.7 0 0" z_max="0.0600952" t_z_max="0" first_contact.t="0.5" first_contact.with="ball2" first_contact.speed="4" first_contact.range="1"/>
+    <body id="ball2" position="2.6101 0 0.0600952" velocity="1.7 0 0" z_max="0.0600952" t_z_max="0" first_contact.t="0.5" first_contact.with="ball1" first_contact.speed="4"/>
+    <contact t="0.5" a="ball1" b="ball2" speed="4"/>
+  </observe>
+  <unread></unread>
+</universe>
