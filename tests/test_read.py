@@ -533,6 +533,12 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "block").attrs["position"][1], 0.0)
         self.assertEqual(body(t, "ball").attrs["position"][1], 1.5)
 
+    def test_collision_keeps_launch_angle(self):
+        t, _ = read("A ball is thrown at 10 m/s at 45 degrees toward a block.")
+        v = body(t, "ball").attrs["velocity"]
+        self.assertAlmostEqual(v[0], 10 / math.sqrt(2), places=4)
+        self.assertAlmostEqual(v[2], 10 / math.sqrt(2), places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

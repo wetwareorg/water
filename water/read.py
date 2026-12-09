@@ -703,13 +703,15 @@ def build(sc: Scene, text: str) -> Node:
             if va is None:
                 va, varead = (1.0, None)
             vb = vb or 0.0
+            ang, aread = angle_of(a_b)
             ha, hb = height_of(a_b), height_of(b_b)
             ha, hb = (ha if ha[0] is not None else hb), (hb if hb[0] is not None else ha)
             za, zb = ((h[0] if h[0] is not None else (rest_z(b) if ground else 0.0))
                       for h, b in ((ha, a_b), (hb, b_b)))
-            place(a_b, (-(sep / 2 + rest_z(a_b, (1, 0, 0))), 0, za), (va, 0, 0), both(sread, ha[1]), varead)
+            place(a_b, (-(sep / 2 + rest_z(a_b, (1, 0, 0))), 0, za), launch(va, ang, "side", "side"), both(sread, ha[1]),
+                  both(varead, aread if ang is not None else None))
             place(b_b, (sep / 2 + rest_z(b_b, (1, 0, 0)), 0, zb), (-vb, 0, 0), both(sread, hb[1]), vbread)
-            t_hint = 2 * sep / max(va + vb, 1e-9) + 1.0
+            t_hint = 2 * sep / max(a_b.attrs["velocity"][0] + vb, 1e-9) + 1.0
         for b in (a_b, b_b):
             angle_of(b)
         rest = cast[2:]
