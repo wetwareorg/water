@@ -673,6 +673,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(next(n for n in t.walk() if n.id == "fluid").attrs["density"], 997.0)
         self.assertIn("air", unread)
 
+    def test_density_of_unread_medium_is_unread(self):
+        t, unread = read("A wooden ball floats in water. The air density is 1.2 kg/m3.")
+        self.assertEqual(next(n for n in t.walk() if n.id == "fluid").attrs["density"], 997.0)
+        self.assertIn("1.2 kg/m3", unread)
+
 
 if __name__ == "__main__":
     unittest.main()

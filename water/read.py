@@ -472,7 +472,10 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         elif t.dim == "density":
             med = [k for k in range(i) if toks[k].t == "word" and toks[k].text in L.MEDIUM_WORDS]
             if med and max(med) > max(prv, default=-1):
-                sc.medium_density = (t.v, t.text)
+                if sc.medium and L.MEDIUM_WORDS[toks[max(med)].text] != sc.medium[0]:
+                    t.used = False
+                else:
+                    sc.medium_density = (t.v, t.text)
             else:
                 give(owner, "density", t.v, t.text)
         elif t.dim == "accel":
