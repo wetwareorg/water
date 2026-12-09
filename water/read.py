@@ -726,7 +726,7 @@ def build(sc: Scene, text: str) -> Node:
         sep, sread = sc.sep if sc.sep else (2.0, None)
         va, varead = speed_of(a_b)
         vb, vbread = speed_of(b_b)
-        if flags.get("drop") and va is None and vb is None and ("_height" in a_b.attrs) != ("_height" in b_b.attrs):
+        if flags.get("drop") and not va and not vb and ("_height" in a_b.attrs) != ("_height" in b_b.attrs):
             if "_height" in b_b.attrs:
                 a_b, b_b = b_b, a_b
             h, hread = height_of(a_b)

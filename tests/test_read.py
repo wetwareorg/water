@@ -683,6 +683,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "block").attrs["position"][0], body(t, "ball").attrs["position"][0])
         self.assertTrue(any({e["a"], e["b"]} == {"ball", "block"} for e in simulate(t)[0]["events"]))
 
+    def test_drop_onto_block_at_rest_is_vertical(self):
+        t, _ = read("A ball is dropped from 2 m onto a block at rest.")
+        self.assertEqual(body(t, "ball").attrs["velocity"], [0.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["position"][2], 0.1)
+
 
 if __name__ == "__main__":
     unittest.main()
