@@ -629,6 +629,11 @@ class ReadTest(unittest.TestCase):
         o = simulate(t)[0]
         self.assertTrue(any({e["a"], e["b"]} == {"ball", "wall"} for e in o["events"]))
 
+    def test_release_above_water_falls_into_it(self):
+        t, _ = read("A ball is released from 2 m above water.")
+        self.assertIn("surface", next(n for n in t.walk() if n.kind == "field" and n.id == "fluid").attrs)
+        self.assertLess(simulate(t)[0]["bodies"]["ball"]["position"][2], 2.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -254,7 +254,7 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             sc.medium = (name, " ".join(prev[-1:] + [w]))
             if name == "air":
                 pass
-            elif w in L.BODY_OF_WATER or set(prev) & {"into", "onto", "on", "surface"} or allwords & (VERB_FLOAT | SUBMERGED):
+            elif w in L.BODY_OF_WATER or set(prev) & {"into", "onto", "on", "surface", "above", "over"} or allwords & (VERB_FLOAT | SUBMERGED):
                 sc.surface = True
             t.used = True
         for group, name in ((VERB_DROP, "drop"), (VERB_THROW, "throw"), (VERB_MOVE, "move"), (VERB_COLLIDE, "collide"),
