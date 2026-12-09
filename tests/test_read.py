@@ -650,6 +650,11 @@ class ReadTest(unittest.TestCase):
         v = body(t, "ball").attrs["velocity"]
         self.assertGreater(v[2], 0)
 
+    def test_elastic_wall_bounce_keeps_floor(self):
+        t, _ = read("A ball is dropped from 2 m onto the floor. A cube bounces elastically off a wall.")
+        self.assertEqual(part(body(t, "wall"), "material").attrs["restitution"], 1.0)
+        self.assertLess(part(body(t, "ground"), "material").attrs["restitution"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

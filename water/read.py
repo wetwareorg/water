@@ -474,6 +474,11 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         elif t.dim == "accel":
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
     said = {L.PLURALS.get(x.text, x.text) for x in toks}
+    if said & ELASTIC:
+        if not said & {"wall"} or said & L.GROUND_NOUNS:
+            sc.flags["elastic_ground"] = True
+        if said & {"wall"} or not said & L.GROUND_NOUNS:
+            sc.flags["elastic_wall"] = True
     surfaces = L.ANCHOR_NOUNS | L.GROUND_NOUNS | L.INCLINE_NOUNS
     said_role = {L.PLURALS.get(x.text, x.text) for k, x in enumerate(toks)
                  if not (x.text in VERB_COLLIDE and _ahead_noun(toks, k, surfaces) is not None)}
@@ -863,7 +868,8 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_submerged", None)
         n.attrs.pop("_pendulum", None)
         if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
-                and not (n.id == "ground.material" and sc.ground_restitution) \
+                and not (n.id == "ground.material" and (sc.ground_restitution or "elastic_ground" not in flags)) \
+                and not (n.id == "wall.material" and "elastic_wall" not in flags) \
                 and not (elastic and n.id.removesuffix(".material") in {b.id for b in dyn} - elastic):
             n.set("restitution", 1.0, flags["elastic"])
         owner = n.id.removesuffix(".material")
