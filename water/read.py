@@ -494,7 +494,11 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             else:
                 give(owner, "density", t.v, t.text)
         elif t.dim == "accel":
-            sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
+            if near & {"accelerates", "accelerating", "accelerated", "acceleration"} \
+                    and not near & {"gravity", "gravitational", "g", "free-fall"}:
+                t.used = False
+            else:
+                sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
     said = {L.PLURALS.get(x.text, x.text) for x in toks}
     if said & ELASTIC:
         if not said & {"wall"} or said & L.GROUND_NOUNS:
