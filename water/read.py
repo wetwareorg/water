@@ -292,6 +292,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 if name == "up" and w == "vertically" and nxt in DIR_DOWN:
                     t.used = True
                     continue
+                if name == "side" and _ahead_noun(toks, i, {"spring", "springs"}, span=1) is not None:
+                    t.used = True
+                    continue
                 sc.flags.setdefault(name, w)
                 if name == "up" and _ahead_noun(toks, i, L.INCLINE_NOUNS, span=2) is not None:
                     give(last(), "dir", "upslope", w)
@@ -694,7 +697,8 @@ def build(sc: Scene, text: str) -> Node:
             else:
                 z = rest_z(b) if ground else 0.0
                 anchor = _anchor(sc.anchor or "wall", (-rl, 0, z), sc.anchor)
-                place(b, (disp, 0, z), (kick[b.id][0] or 0.0, 0, 0), dread, kick[b.id][1])
+                d = b.attrs.pop("_dir", (None, None))[0]
+                place(b, (disp, 0, z), launch(kick[b.id][0] or 0.0, None, d, "side"), dread, kick[b.id][1])
             u.children.append(anchor)
             ends = (anchor.id, b.id)
             rest = [x for x in dyn if x is not b]

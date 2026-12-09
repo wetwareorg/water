@@ -664,6 +664,10 @@ class ReadTest(unittest.TestCase):
         sp = next(n for n in t.walk() if n.id == "spring")
         self.assertEqual((sp.attrs["a"], sp.attrs["b"]), ("block", "cart"))
 
+    def test_horizontal_spring_launch_keeps_direction(self):
+        t, _ = read("A block on a horizontal spring is launched straight up at 3 m/s.")
+        self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 3.0])
+
 
 if __name__ == "__main__":
     unittest.main()
