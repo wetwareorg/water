@@ -161,6 +161,13 @@ class MechanicsTest(unittest.TestCase):
         t, _ = read("A block slides at 0.01 m/s on a wooden floor with a time step of 10 ms.")
         self.assertGreaterEqual(simulate(t)[0]["bodies"]["block"]["position"][0], 0.0)
 
+    def test_two_walls_bounces_back_and_forth(self):
+        o = run("A rubber ball bounces between two concrete walls 2 m apart at 4 m/s.")
+        hits = [(e["b"], e["speed"]) for e in o["events"] if e["b"] in ("wall1", "wall2")]
+        self.assertGreaterEqual(len(hits), 4)
+        self.assertEqual([h[0] for h in hits[:4]], ["wall2", "wall1", "wall2", "wall1"])
+        self.assertAlmostEqual(hits[1][1] / hits[0][1], math.sqrt(0.85 * 0.7), delta=1e-3)
+
 
 if __name__ == "__main__":
     unittest.main()

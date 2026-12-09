@@ -12,7 +12,7 @@ BODY_NOUNS = {
 PLURALS = {"balls": "ball", "spheres": "sphere", "marbles": "marble", "bobs": "bob", "stones": "stone", "rocks": "rock",
            "cannonballs": "cannonball", "bullets": "bullet", "apples": "apple", "pebbles": "pebble", "beads": "bead",
            "blocks": "block", "boxes": "box", "cubes": "cube", "crates": "crate", "bricks": "brick", "pucks": "puck",
-           "carts": "cart", "particles": "particle", "points": "point"}
+           "carts": "cart", "particles": "particle", "points": "point", "walls": "wall"}
 
 GROUND_NOUNS = {"floor", "ground", "table", "surface", "track", "rink", "seabed", "bottom", "road", "pavement"}
 ANCHOR_NOUNS = {"ceiling", "pivot", "hook", "wall", "support", "beam"}
@@ -26,11 +26,15 @@ MATERIALS = {
     "rubber": (1100.0, 0.85, 0.9), "wood": (600.0, 0.5, 0.4), "cork": (240.0, 0.5, 0.5),
     "plastic": (950.0, 0.7, 0.35), "foam": (50.0, 0.3, 0.8), "ice": (917.0, 0.3, 0.03),
     "stone": (2600.0, 0.5, 0.6), "concrete": (2400.0, 0.7, 0.7), "clay": (1800.0, 0.05, 0.8),
+    "brass": (8500.0, 0.7, 0.45), "copper": (8960.0, 0.6, 0.5), "tungsten": (19250.0, 0.7, 0.45),
+    "titanium": (4500.0, 0.75, 0.45), "sand": (1600.0, 0.1, 0.65),
 }
 MATERIAL_WORDS = {"steel": "steel", "iron": "iron", "lead": "lead", "leaden": "lead", "aluminium": "aluminium",
                   "aluminum": "aluminium", "gold": "gold", "golden": "gold", "glass": "glass", "rubber": "rubber",
                   "wood": "wood", "wooden": "wood", "cork": "cork", "plastic": "plastic", "foam": "foam", "ice": "ice",
-                  "icy": "ice", "stone": "stone", "concrete": "concrete", "clay": "clay"}
+                  "icy": "ice", "stone": "stone", "concrete": "concrete", "clay": "clay",
+                  "brass": "brass", "copper": "copper", "tungsten": "tungsten", "titanium": "titanium",
+                  "sand": "sand", "sandy": "sand"}
 DEFAULT_MATERIAL = "plastic"
 DEFAULT_GROUND = "concrete"
 

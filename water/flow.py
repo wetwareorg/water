@@ -66,6 +66,37 @@ def _ground(tree, bid):
     return b.attrs.get("static") and sh["type"] == "plane" and sh["normal"][2] > 0
 
 
+def _sliding_plane(tree: Node, bid: str):
+    """If body `bid` starts resting on a static upward-facing plane, return (plane, unit_normal, mu)."""
+    b = _body(tree, bid)
+    sh = b.child("shape")
+    if sh is None:
+        return None
+    x0, v0 = b.attrs["position"], b.attrs["velocity"]
+    bmat = b.child("material")
+    bmu = bmat.attrs["friction"] if bmat else 0.0
+    for p in bodies(tree):
+        if not p.attrs.get("static"):
+            continue
+        psh_node = p.child("shape")
+        if psh_node is None:
+            continue
+        psh = psh_node.attrs
+        if psh["type"] != "plane" or psh["normal"][2] <= 0:
+            continue
+        n0 = psh["normal"]
+        k = math.sqrt(sum(c * c for c in n0))
+        n = [c / k for c in n0]
+        off = psh["offset"] / k
+        d = sum(a * x for a, x in zip(n, x0)) - off - extent(sh, n)
+        vn = sum(a * v for a, v in zip(n, v0))
+        if abs(d) <= 1e-6 and vn <= 1e-6:
+            pmat = p.child("material")
+            pmu = pmat.attrs["friction"] if pmat else 0.0
+            return p, n, math.sqrt(bmu * pmu)
+    return None
+
+
 def _period_body(tree, dyn):
     """The endpoint whose period `simulate` measures: `b` of a rod or spring if it moves, else `a`."""
     ids = {b.id: b for b in dyn}
@@ -211,7 +242,20 @@ def _horizon(t: Node, bid: str, impact: bool = True):
         rel = math.sqrt(sum((p - q) ** 2 for p, q in zip(vb, c.attrs["velocity"])))
         if rel > 0 and 0 < size / rel < dt:
             dt = _nice_floor(size / rel)
-    sh = b.child("shape").attrs
+    sp = _sliding_plane(t, bid)
+    sh_node = b.child("shape")
+    assert sh_node is not None
+    sh = sh_node.attrs
+    if sp and g > 0:
+        _, pn, mu = sp
+        v0 = b.attrs["velocity"]
+        vn = sum(a * v for a, v in zip(pn, v0))
+        vt = math.sqrt(max(0.0, sum(c * c for c in v0) - vn * vn))
+        if vt > 0 and mu > 0 and sh["type"] != "sphere":
+            sin_t = math.sqrt(max(0.0, 1.0 - pn[2] * pn[2]))
+            a_f = mu * g * pn[2] - g * sin_t
+            if a_f > 1e-6:
+                need = max(need, 1.2 * vt / a_f + 0.5)
     for fl in (c for c in t.children if c.kind == "field" and c.attrs["type"] == "fluid"):
         if sh["type"] == "sphere":
             r, area, cd = sh["radius"], math.pi * sh["radius"] ** 2, 0.47
@@ -232,6 +276,8 @@ def _horizon(t: Node, bid: str, impact: bool = True):
             ge = sink / b.attrs["mass"]
             u = fall * ge / vt ** 2
             need = max(need, 1.5 * vt / ge * (u + math.log(2) if u > 20 else math.acosh(math.exp(u))) + 1.0)
+        if sp and lin > 0 and speed > 0:
+            need = max(need, min(60.0, 8.0 * b.attrs["mass"] / lin + 1.0))
     if "dt" in t.read:
         dt = t.attrs["dt"]
     t_end = min(max(t_end, round(need, 1)), MAX_STEPS * dt)
@@ -257,6 +303,9 @@ def observe(tree: Node, bid: str, observable: str):
         return next((p for p in [o.get("period")] + [obs["bodies"].get(m, {}).get("period") for m in mates] if p is not None), None), obs
     fc = o.get("first_contact")
     if not fc:
+        if observable == "range" and _sliding_plane(tree, bid) is not None \
+                and math.sqrt(sum(c * c for c in o["velocity"])) <= 1e-3:
+            return math.dist(o["position"], _body(tree, bid).attrs["position"]), obs
         return None, obs
     if observable in ("range", "t") and not _ground(tree, fc["with"]):
         return None, obs

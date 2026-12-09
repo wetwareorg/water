@@ -13,7 +13,7 @@ from .read import tokenize
 # observable -> (unit dimension of a target, words that name it)
 OBSERVE = {
     "range": ("length", {"land", "lands", "landing", "range", "away", "far", "farther", "farthest", "further", "furthest",
-                         "distance", "travel", "travels", "carry", "carries", "downrange"}),
+                         "distance", "travel", "travels", "carry", "carries", "downrange", "slide", "slides", "sliding"}),
     "z_max": ("length", {"high", "higher", "highest", "height", "rise", "rises", "apex", "peak", "altitude", "top"}),
     "speed": ("speed", {"impact", "speed", "fast", "faster", "fastest", "slowest", "hit", "hits", "strike", "strikes"}),
     "t": ("time", {"flight", "airborne", "time", "quickest", "soonest", "after"}),
@@ -48,7 +48,7 @@ KNOWN = set().union(*(w for _, w in OBSERVE.values()), *(w for _, w in CONTROLS.
     can could does do did need needs make makes made we i you choose chosen pick find set adjust adjusted change changed
     vary varied tune tuned between thrown throw launched launch dropped drop released release kicked fired shot
     ground floor exactly just possible ball block bob it's has have given keep with when as reach reaches changing
-    changes spring rod string pendulum by into lands""".split()) | CUE
+    changes spring rod string pendulum by into lands stop stops stopping""".split()) | CUE
 
 
 @dataclass

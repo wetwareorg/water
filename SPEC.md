@@ -63,7 +63,7 @@ with `v* = v + a(x, v)·dt`. Forces: gravity; buoyancy `ρ_f·V_sub·|g|` with t
 
 | observable | observation | control | rewrite |
 |-|-|-|-|
-| `range` | `first_contact.range` as a distance, with the ground | `angle` | direction of `velocity` in its vertical plane, speed kept |
+| `range` | `first_contact.range` as a distance, with the ground (or stopping displacement along a plane if resting and `|v| ≤ 1e-3`) | `angle` | direction of `velocity` in its vertical plane, speed kept |
 | `z_max` | `z_max` | `speed` | magnitude of `velocity`, direction kept |
 | `speed` | `first_contact.speed` | `height` | height of `position` above the ground |
 | `t` | `first_contact.t`, with the ground | `length` | `length` of the body's rod |
