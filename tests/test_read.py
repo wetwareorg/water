@@ -620,6 +620,15 @@ class ReadTest(unittest.TestCase):
         self.assertAlmostEqual(v[0], -3 * math.cos(math.radians(30)))
         self.assertAlmostEqual(v[2], 1.5)
 
+    def test_wall_toward_and_away_bodies(self):
+        t, _ = read("A ball rolls toward a wall 2 m away at 1 m/s. A block rolls away from the wall at 1 m/s.")
+        ball, block, wall = (body(t, k).attrs for k in ("ball", "block", "wall"))
+        self.assertGreater(wall["position"][0], ball["position"][0])
+        self.assertLess(block["position"][0], ball["position"][0])
+        self.assertLess(block["velocity"][0], 0)
+        o = simulate(t)[0]
+        self.assertTrue(any({e["a"], e["b"]} == {"ball", "wall"} for e in o["events"]))
+
 
 if __name__ == "__main__":
     unittest.main()

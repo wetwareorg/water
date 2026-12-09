@@ -481,8 +481,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
                 at = min(k for k, x in enumerate(toks) if L.PLURALS.get(x.text, x.text) in words)
                 before = [k for k in noun_at if k < at]
                 named = [noun_at[max(before)]] if before else named
+            mark = "away" if key == "wall" and "away" in _words(toks, at, 4) else True
             for th in named:
-                th.attrs.setdefault(key, (True, None))
+                th.attrs.setdefault(key, (mark, None))
     _mark(toks, {"radius", "diameter", "side", "edge", "wide", "from", "height", "high", "above", "deep", "depth",
                  "apart", "separated", "distance", "between", "long", "length", "stretched", "compressed",
                  "displaced", "pulled", "extended"})
@@ -779,23 +780,26 @@ def build(sc: Scene, text: str) -> Node:
             t_hint = max(t_hint or 0.0, 10.0 if fluid is not None else 3 * fall + 1.0)
     if sc.anchor == "wall" and sc.pendulum is None and not sc.springs and dyn:
         dist, sread = sc.sep if sc.sep else (2.0, None)
-        named = [b for b in dyn if "_wall" in b.attrs] or dyn
+        away = [b for b in dyn if b.attrs.get("_wall", (None,))[0] == "away"]
+        named = [b for b in dyn if "_wall" in b.attrs and b not in away] or away or dyn
         movers = [b for b in named if b.attrs["velocity"][0] > 0]
         if not movers and (flags.get("move") or flags.get("collide")):
             movers = [b for b in named if not any(b.attrs["velocity"]) and "velocity" not in b.read][:1]
             for b in movers:
                 b.set("velocity", _vec(1.0, 0, 0))
         movers = movers or dyn[:1]
-        behind = re.search(r"\baway from (?:the |a |an )?(?:\w+ )?wall\b", text.lower()) is not None
+        behind = named is away if away else re.search(r"\baway from (?:the |a |an )?(?:\w+ )?wall\b", text.lower()) is not None
         if behind:
             x_w = min(b.attrs["position"][0] - rest_z(b, (-1, 0, 0)) for b in movers) - dist
         else:
             x_w = max(b.attrs["position"][0] + rest_z(b, (1, 0, 0)) for b in movers) + dist
         nx = 1 if behind else -1
         edge = (max if behind else min)(b.attrs["position"][0] for b in movers)
-        beyond = [b for b in dyn if b not in movers and (b.attrs["position"][0] - x_w) * nx < 0]
+        beyond = [b for b in dyn if b not in movers and ((b.attrs["position"][0] - x_w) * nx < 0 or b in away)]
         for k, b in enumerate(beyond):
             b.attrs["position"][0] = edge + nx * 1.5 * (k + 1)
+            if b in away:
+                b.attrs["velocity"][0] = nx * abs(b.attrs["velocity"][0])
         wall = Node("body", "wall").set("name", "wall", "wall").set("static", True, "wall")
         wall.fix("position", _vec(x_w, 0, 0)).fix("velocity", _vec(0, 0, 0))
         sh = Node("shape", "wall.shape").set("type", "plane", "wall").set("normal", _vec(nx, 0, 0)).set("offset", _r(nx * x_w) + 0.0, sread)
