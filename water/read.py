@@ -466,7 +466,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         elif t.dim == "accel":
             sc.accel = (t.v, " ".join(_words(toks, i, 1) + [t.text]))
     said = {L.PLURALS.get(x.text, x.text) for x in toks}
-    for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("ramp", L.INCLINE_NOUNS), ("wall", {"wall"}), ("elastic", ELASTIC)):
+    for key, words in (("role", VERB_COLLIDE | PAIR_WORDS), ("ramp", L.INCLINE_NOUNS), ("wall", {"wall"}), ("elastic", ELASTIC),
+                       ("inelastic", INELASTIC)):
         if said & words:
             named = list({id(x): x for x in noun_at.values()}.values())
             if key in ("ramp", "wall"):
@@ -825,6 +826,7 @@ def build(sc: Scene, text: str) -> Node:
         u.set("dt", _r(math.floor(min(scales) / e) * e))
     u.children += dyn + joints
     elastic = {b.id for b in dyn if "_elastic" in b.attrs}
+    inelastic = {b.id for b in dyn if "_inelastic" in b.attrs} - elastic
     for n in u.walk():
         n.attrs.pop("_default", None)
         n.attrs.pop("_dir", None)
@@ -833,11 +835,16 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_ramp", None)
         n.attrs.pop("_wall", None)
         n.attrs.pop("_elastic", None)
+        n.attrs.pop("_inelastic", None)
         n.attrs.pop("_submerged", None)
         if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
                 and not (n.id == "ground.material" and sc.ground_restitution) \
                 and not (elastic and n.id.removesuffix(".material") in {b.id for b in dyn} - elastic):
             n.set("restitution", 1.0, flags["elastic"])
+        owner = n.id.removesuffix(".material")
+        if n.kind == "material" and flags.get("inelastic") and owner in {b.id for b in dyn} \
+                and (owner in inelastic or not inelastic and not flags.get("elastic")):
+            n.set("restitution", 0.0, flags["inelastic"])
     if sc.t_end:
         u.set("t_end", _r(sc.t_end[0]), sc.t_end[1])
     else:
@@ -873,8 +880,6 @@ def _body(th: Thing, name: str, flags) -> Node:
     m = _material(name, mat, None, L.DEFAULT_MATERIAL)
     if "density" in at:
         m.set("density", _r(at["density"][0]), at["density"][1])
-    if flags.get("inelastic") and not flags.get("elastic"):
-        m.set("restitution", 0.0, flags["inelastic"])
     rho = m.attrs["density"]
     sh = Node("shape", f"{name}.shape").set("type", th.shape, th.noun if "_default" not in at else None)
     mass = at.get("mass")
@@ -905,7 +910,7 @@ def _body(th: Thing, name: str, flags) -> Node:
     else:
         b.set("mass", 1.0)
     b.fix("static", False)
-    for key in ("speed", "angle", "height", "dir", "spring", "role", "ramp", "wall", "elastic", "submerged"):
+    for key in ("speed", "angle", "height", "dir", "spring", "role", "ramp", "wall", "elastic", "inelastic", "submerged"):
         if key in at:
             b.attrs["_" + key] = at[key]
     b.children += [sh, m]

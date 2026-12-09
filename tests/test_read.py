@@ -567,6 +567,14 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "ball").attrs["velocity"], [2.0, 0.0, 0.0])
         self.assertEqual(body(t, "block").attrs["velocity"], [-1.0, 0.0, 0.0])
 
+    def test_inelastic_bounce_applies_to_its_body(self):
+        t, _ = read("A ball bounces inelastically on the floor. A cube bounces elastically on the floor.")
+        self.assertEqual(part(body(t, "ball"), "material").attrs["restitution"], 0.0)
+        self.assertEqual(part(body(t, "cube"), "material").attrs["restitution"], 1.0)
+        t, _ = read("A ball bounces inelastically on the floor. Two rubber balls collide at 2 m/s each.")
+        self.assertEqual(part(body(t, "ball1"), "material").attrs["restitution"], 0.0)
+        self.assertGreater(part(body(t, "ball2"), "material").attrs["restitution"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
