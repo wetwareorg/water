@@ -683,6 +683,11 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(body(t, "block").attrs["position"][0], body(t, "ball").attrs["position"][0])
         self.assertTrue(any({e["a"], e["b"]} == {"ball", "block"} for e in simulate(t)[0]["events"]))
 
+    def test_then_separates_speeds(self):
+        t, _ = read("A ball moves at 2 m/s, then a block moves at 4 m/s.")
+        self.assertEqual(body(t, "ball").attrs["velocity"][0], 2.0)
+        self.assertEqual(body(t, "block").attrs["velocity"][0], 4.0)
+
     def test_body_acceleration_is_not_gravity(self):
         t, unread = read("In zero gravity, a cart accelerates horizontally at 2 m/s2.")
         self.assertEqual(next(c for c in t.children if c.id == "gravity").attrs["g"], [0, 0, 0])

@@ -21,7 +21,7 @@ let go""".split())
 ADJ = set("""small large big tiny heavy light solid hollow identical red blue green yellow black white round square
 uniform smooth rough perfectly simple""".split())
 BREAK = set("""and with from at on to into onto by of is are was were hits hit collides strikes moving moves thrown dropped
-launched released hangs hanging attached connected rests resting sits lies toward towards against while whereas but""".split())
+launched released hangs hanging attached connected rests resting sits lies toward towards against while whereas but then""".split())
 VERB_DROP = {"dropped", "drop", "drops", "falls", "fall", "falling", "released", "release", "releases", "let"}
 VERB_THROW = {"thrown", "throw", "throws", "launched", "launch", "launches", "fired", "fire", "fires", "kicked", "kick",
               "kicks", "shot", "shoot", "shoots", "projected", "tossed", "toss", "tosses", "hurled", "hurl", "hurls"}
