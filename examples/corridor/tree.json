@@ -1,0 +1,287 @@
+{
+ "kind": "universe",
+ "id": "universe",
+ "attrs": {
+  "units": "SI",
+  "axes": "z-up",
+  "engine": "water/0",
+  "dt": 0.001,
+  "t_end": 3.0
+ },
+ "children": [
+  {
+   "kind": "field",
+   "id": "gravity",
+   "attrs": {
+    "type": "gravity",
+    "g": [
+     0.0,
+     0.0,
+     -9.80665
+    ]
+   },
+   "children": [],
+   "assumed": [
+    "g"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ground",
+   "attrs": {
+    "name": "ground",
+    "static": true,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ground.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "offset": 0.0
+     },
+     "children": [],
+     "assumed": [
+      "normal",
+      "offset",
+      "type"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ground.material",
+     "attrs": {
+      "name": "concrete",
+      "density": 2400.0,
+      "restitution": 0.7,
+      "friction": 0.7
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "assumed": [
+    "name",
+    "static"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "wall1",
+   "attrs": {
+    "name": "wall1",
+    "static": true,
+    "position": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "wall1.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "offset": -1.0
+     },
+     "children": [],
+     "read": {
+      "type": "walls",
+      "offset": "2 m apart"
+     },
+     "assumed": [
+      "normal"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "wall1.material",
+     "attrs": {
+      "name": "concrete",
+      "density": 2400.0,
+      "restitution": 0.7,
+      "friction": 0.7
+     },
+     "children": [],
+     "read": {
+      "name": "concrete walls"
+     },
+     "assumed": [
+      "density",
+      "friction",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "walls",
+    "static": "walls"
+   }
+  },
+  {
+   "kind": "body",
+   "id": "wall2",
+   "attrs": {
+    "name": "wall2",
+    "static": true,
+    "position": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "wall2.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "offset": -1.0
+     },
+     "children": [],
+     "read": {
+      "type": "walls",
+      "offset": "2 m apart"
+     },
+     "assumed": [
+      "normal"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "wall2.material",
+     "attrs": {
+      "name": "concrete",
+      "density": 2400.0,
+      "restitution": 0.7,
+      "friction": 0.7
+     },
+     "children": [],
+     "read": {
+      "name": "concrete walls"
+     },
+     "assumed": [
+      "density",
+      "friction",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "walls",
+    "static": "walls"
+   }
+  },
+  {
+   "kind": "body",
+   "id": "ball",
+   "attrs": {
+    "name": "ball",
+    "mass": 4.60766922527,
+    "static": false,
+    "position": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "velocity": [
+     4.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ball.shape",
+     "attrs": {
+      "type": "sphere",
+      "radius": 0.1
+     },
+     "children": [],
+     "read": {
+      "type": "ball"
+     },
+     "assumed": [
+      "radius"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ball.material",
+     "attrs": {
+      "name": "rubber",
+      "density": 1100.0,
+      "restitution": 0.85,
+      "friction": 0.9
+     },
+     "children": [],
+     "read": {
+      "name": "rubber ball"
+     },
+     "assumed": [
+      "density",
+      "friction",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "ball",
+    "velocity": "4 m/s"
+   },
+   "assumed": [
+    "mass",
+    "position"
+   ]
+  }
+ ],
+ "read": {
+  "text": "A rubber ball bounces between two concrete walls 2 m apart at 4 m/s."
+ },
+ "assumed": [
+  "dt",
+  "t_end"
+ ]
+}

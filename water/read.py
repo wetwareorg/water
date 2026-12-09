@@ -97,6 +97,7 @@ class Scene:
     ground_restitution: tuple | None = None
     dt: tuple | None = None
     medium_density: tuple | None = None
+    two_walls: bool = False
 
 
 def tokenize(text: str) -> list[list[Tok]]:
@@ -225,8 +226,16 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
         elif w in L.GROUND_NOUNS:
             sc.ground = sc.ground or {"words": w}
             t.used = True
-        elif w in L.ANCHOR_NOUNS:
-            sc.anchor = w
+        elif w in L.ANCHOR_NOUNS or w == "walls":
+            sc.anchor = "wall" if w == "walls" else w
+            if w == "walls":
+                sc.two_walls = True
+                for j in range(i - 1, max(-1, i - 4), -1):
+                    if toks[j].t == "num" and toks[j].v == 2:
+                        toks[j].used = True
+                        break
+                    if toks[j].t == "word" and toks[j].text in BREAK:
+                        break
             t.used = True
         elif w in L.INCLINE_NOUNS:
             sc.incline = sc.incline or {"words": w}
@@ -398,8 +407,8 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
             elif near & {"deep", "depth"}:
                 sc.depth = (t.v, t.text + " deep")
             elif near & {"apart", "away", "separated", "distance", "between"}:
-                if "wall" in _words(toks, i, 3, 2):
-                    sc.wall_sep = (t.v, t.text + " away")
+                if {"wall", "walls"} & set(_words(toks, i, 3, 2)):
+                    sc.wall_sep = (t.v, t.text + (" apart" if "apart" in near else " away"))
                 else:
                     sc.sep = (t.v, t.text + " apart")
             elif before & {"stretched", "compressed", "displaced", "pulled", "extended"}:
@@ -510,8 +519,9 @@ def _read_sentence(sc: Scene, toks: list[Tok], allwords: set):
     surfaces = L.ANCHOR_NOUNS | L.GROUND_NOUNS | L.INCLINE_NOUNS
     said_role = {L.PLURALS.get(x.text, x.text) for k, x in enumerate(toks)
                  if not (x.text in VERB_COLLIDE and _ahead_noun(toks, k, surfaces) is not None)}
-    onto = said & VERB_DROP and any(x.text == "onto" and _ahead_noun(toks, k, set(L.BODY_NOUNS)) is not None
-                                    for k, x in enumerate(toks))
+    onto = said & VERB_DROP and any(
+        x.text == "onto" and (j := _ahead_noun(toks, k, set(L.BODY_NOUNS))) is not None and j in noun_at
+        for k, x in enumerate(toks))
     if onto:
         sc.flags.setdefault("collide", "onto")
     for key, words in (("role", VERB_COLLIDE | PAIR_WORDS | ({"onto"} if onto else set())), ("pair", PAIR_WORDS), ("ramp", L.INCLINE_NOUNS), ("wall", {"wall"}), ("elastic", ELASTIC),
@@ -825,7 +835,33 @@ def build(sc: Scene, text: str) -> Node:
             vz = vel[2]
             fall = (vz + math.sqrt(vz * vz + 2 * gmag * max(z, 0.0))) / gmag
             t_hint = max(t_hint or 0.0, 10.0 if fluid is not None else 3 * fall + 1.0)
-    if sc.anchor == "wall" and sc.pendulum is None and not sc.springs and dyn:
+    if sc.anchor == "wall" and sc.two_walls and sc.pendulum is None and not sc.springs and dyn:
+        sep, sread = sc.wall_sep or sc.sep or (2.0, None)
+        half = sep / 2
+        named = [b for b in dyn if "_wall" in b.attrs] or dyn
+        if not any(b.attrs["velocity"][0] for b in named) and (flags.get("move") or flags.get("collide")):
+            for b in named[:1]:
+                if not any(b.attrs["velocity"]) and "velocity" not in b.read:
+                    b.set("velocity", _vec(1.0, 0, 0))
+        for k, b in enumerate(dyn):
+            rx = rest_z(b, (1, 0, 0))
+            if abs(b.attrs["position"][0]) + rx >= half:
+                b.attrs["position"][0] = 0.0
+                if k > 0:
+                    b.attrs["position"][1] = 1.5 * k
+        for wid, nx, x_w in (("wall1", 1, -half), ("wall2", -1, half)):
+            wall = Node("body", wid).set("name", wid, "walls").set("static", True, "walls")
+            wall.fix("position", _vec(x_w, 0, 0)).fix("velocity", _vec(0, 0, 0))
+            sh = Node("shape", f"{wid}.shape").set("type", "plane", "walls").set("normal", _vec(nx, 0, 0)).set("offset", _r(nx * x_w) + 0.0, sread)
+            wm = _material(wid, sc.anchor_material, sc.anchor_frictionless, L.DEFAULT_GROUND)
+            if sc.anchor_restitution:
+                wm.set("restitution", *sc.anchor_restitution)
+            wall.children += [sh, wm]
+            u.children.append(wall)
+        vx = max(abs(b.attrs["velocity"][0]) for b in named)
+        if vx > 0:
+            t_hint = max(t_hint or 0.0, 4 * sep / vx + 1.0)
+    elif sc.anchor == "wall" and sc.pendulum is None and not sc.springs and dyn:
         dist, sread = sc.wall_sep or sc.sep or (2.0, None)
         away = [b for b in dyn if b.attrs.get("_wall", (None,))[0] == "away"]
         named = [b for b in dyn if "_wall" in b.attrs and b not in away] or away or dyn
@@ -906,9 +942,10 @@ def build(sc: Scene, text: str) -> Node:
         n.attrs.pop("_inelastic", None)
         n.attrs.pop("_submerged", None)
         n.attrs.pop("_pendulum", None)
-        if n.kind == "material" and flags.get("elastic") and not (n.id == "wall.material" and sc.anchor_restitution) \
+        is_wall_mat = n.id in ("wall.material", "wall1.material", "wall2.material")
+        if n.kind == "material" and flags.get("elastic") and not (is_wall_mat and sc.anchor_restitution) \
                 and not (n.id == "ground.material" and (sc.ground_restitution or "elastic_ground" not in flags)) \
-                and not (n.id == "wall.material" and "elastic_wall" not in flags) \
+                and not (is_wall_mat and "elastic_wall" not in flags) \
                 and not (elastic and n.id.removesuffix(".material") in {b.id for b in dyn} - elastic):
             n.set("restitution", 1.0, flags["elastic"])
         owner = n.id.removesuffix(".material")

@@ -1,0 +1,38 @@
+<universe id="sha256:eee856adc0d3bd727f0ed5122f7a6465b3d6e39fc0f3a5eb661802d46e87f861" engine="water/0" units="SI" axes="z-up">
+  <read>A 65 kg block slides at 3 m/s on a steel floor.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" read.name="floor" read.static="floor">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" read.type="floor" assumed="normal offset"/>
+      <material id="ground.material" name="steel" density="7850" restitution="0.8" friction="0.6" read.name="steel floor" assumed="density friction restitution"/>
+    </body>
+    <body id="block" name="block" mass="65" static="false" position="0 0 0.204503" velocity="4.23979 0 0" read.mass="65 kg" read.name="block" read.velocity="steer: Slide 2 m by changing the speed." assumed="position">
+      <shape id="block.shape" type="box" size="0.409006 0.409006 0.409006" read.type="block" assumed="size"/>
+      <material id="block.material" name="plastic" density="950" restitution="0.7" friction="0.35" assumed="density friction name restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="2" steps="2000" assumed="dt t_end"/>
+  <observe energy.start="714.572" energy.end="130.357">
+    <body id="block" position="1.99999 0 0.204503" velocity="0 0 0" z_max="0.204503" t_z_max="0"/>
+  </observe>
+  <unread></unread>
+  <flow runtime="type2" type1="sha256:b1f9127f55184b109d86fb38dca242757b2450d0a91b3f492dff64162a6e5013" body="block" observe="first_contact.range" mode="target" target="2" control="speed" unit="m/s" bounds="0.3 30" start="3" result="4.23979" observed="1.99999" reached="true" thoughts="15" read.target="2 m" read.control="speed">
+    <steer>Slide 2 m by changing the speed.</steer>
+    <think i="0" speed="3" observed="1.00134" universe="sha256:b1f9127f55184b109d86fb38dca242757b2450d0a91b3f492dff64162a6e5013"/>
+    <think i="1" speed="0.3" observed="0.0100134" universe="sha256:c8dd16830e0aa6e68bd665133a72ce3059ec2d804f78dc046baa3bc29f36b401"/>
+    <think i="2" speed="0.533484" observed="0.0316652" universe="sha256:f8305a2bb5a838e17e79cb1fb81f81cf305f867d0aaa12a78a7820c907ecc047"/>
+    <think i="3" speed="0.948683" observed="0.100134" universe="sha256:cf1e21a303798fae238fc36943ce0ddf80f15e2d83fb4f4a4bcf49381fc7191d"/>
+    <think i="4" speed="1.68702" observed="0.316652" universe="sha256:0ae0a4a4095107829cffc54548694d411386b69dcf77cafd583681ce482f27ae"/>
+    <think i="5" speed="3" observed="1.00134" universe="sha256:42be6989d05e040a3eb49a59afcfe9972dcea8c39654855ca7d70e823037e1f9"/>
+    <think i="6" speed="5.33484" observed="3.16652" universe="sha256:b39336cc638d5f3208ce2a74a68829431a39debf94f2a79f6e20375ba0b9603d"/>
+    <think i="7" speed="9.48683" observed="10.0134" universe="sha256:959fdf5419cebb2454a14e1ac91cf85b7fa06e8489d9371ba45e97a24ff03ab8"/>
+    <think i="8" speed="16.8702" observed="31.6652" universe="sha256:5b9085a4754a7d886cce5927a5f558db7bfb671f9436c9c501c6e16cdb4640f7"/>
+    <think i="9" speed="30" observed="100.134" universe="sha256:18c2d1a91db8d2e70793119d3bf17737e2a6bb2662071050c51961c12a0261cc"/>
+    <think i="10" speed="3.91228" observed="1.70294" universe="sha256:9e86a5373584eedec2c4d7e04b5556dd0e11658d15828fbfaed17d730e1701c7"/>
+    <think i="11" speed="4.16647" observed="1.93142" universe="sha256:0b6761d73cddbcf05cfcc80e2d50760ad857cce825e884c509fac8e24ebdd612"/>
+    <think i="12" speed="4.27625" observed="2.03454" universe="sha256:1f41c2b28d9e07efb6f9d58f3e3db114f9f5f21b2a4c59dae8d7d44d862d83dd"/>
+    <think i="13" speed="4.23916" observed="1.9994" universe="sha256:99037eceeeb0c6f4de451acb57854f07f3b1f579ed4471ce290bf8150b01df81"/>
+    <think i="14" speed="4.23979" observed="1.99999" universe="sha256:eee856adc0d3bd727f0ed5122f7a6465b3d6e39fc0f3a5eb661802d46e87f861"/>
+    <unread></unread>
+  </flow>
+</universe>

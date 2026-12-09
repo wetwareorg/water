@@ -736,6 +736,36 @@ class ReadTest(unittest.TestCase):
         self.assertAlmostEqual(gap, 1.2)
         self.assertAlmostEqual(body(t, "wall").attrs["position"][0] - body(t, "block").attrs["position"][0], 3.1)
 
+    def test_drop_onto_stone_floor_does_not_collide_other_body(self):
+        t, unread = read("A 50 g glass block is dropped from 12 m onto a stone floor. A 60 kg ball is launched at 4.5 m/s at 30 degrees.")
+        self.assertEqual(unread, [])
+        self.assertEqual(validate(t), [])
+        self.assertEqual(body(t, "block").attrs["velocity"], [0.0, 0.0, 0.0])
+        self.assertEqual(body(t, "block").attrs["position"][2], 12.0)
+        self.assertLess(body(t, "ball").attrs["position"][2], 1.0)
+        self.assertGreater(body(t, "ball").attrs["velocity"][0], 0.0)
+
+    def test_two_walls_apart(self):
+        t, unread = read("A rubber ball bounces between two elastic walls 2 m apart at 4 m/s.")
+        self.assertEqual(unread, [])
+        self.assertEqual(validate(t), [])
+        w1, w2 = body(t, "wall1"), body(t, "wall2")
+        self.assertEqual(part(w1, "shape").attrs["normal"], [1.0, 0.0, 0.0])
+        self.assertEqual(part(w2, "shape").attrs["normal"], [-1.0, 0.0, 0.0])
+        self.assertEqual(part(w1, "shape").attrs["offset"], -1.0)
+        self.assertEqual(part(w2, "shape").attrs["offset"], -1.0)
+        self.assertEqual(part(w1, "material").attrs["restitution"], 1.0)
+        self.assertEqual(part(w2, "material").attrs["restitution"], 1.0)
+
+    def test_engineering_materials(self):
+        for word, name, rho in (("brass", "brass", 8500.0), ("copper", "copper", 8960.0),
+                                ("tungsten", "tungsten", 19250.0), ("titanium", "titanium", 4500.0),
+                                ("sandy", "sand", 1600.0)):
+            t, unread = read(f"A {word} ball is dropped from 2 m.")
+            self.assertEqual(unread, [], word)
+            m = part(body(t, "ball"), "material").attrs
+            self.assertEqual((m["name"], m["density"]), (name, rho))
+
 
 if __name__ == "__main__":
     unittest.main()

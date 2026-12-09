@@ -1,0 +1,31 @@
+<universe id="sha256:f754810a9043cf7c771c8a2f6d12486870f8de94140aaeec8285abcd1a52bb87" engine="water/0" units="SI" axes="z-up">
+  <read>A rubber ball bounces between two concrete walls 2 m apart at 4 m/s.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" assumed="name static">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" assumed="normal offset type"/>
+      <material id="ground.material" name="concrete" density="2400" restitution="0.7" friction="0.7" assumed="density friction name restitution"/>
+    </body>
+    <body id="wall1" name="wall1" static="true" position="-1 0 0" velocity="0 0 0" read.name="walls" read.static="walls">
+      <shape id="wall1.shape" type="plane" normal="1 0 0" offset="-1" read.offset="2 m apart" read.type="walls" assumed="normal"/>
+      <material id="wall1.material" name="concrete" density="2400" restitution="0.7" friction="0.7" read.name="concrete walls" assumed="density friction restitution"/>
+    </body>
+    <body id="wall2" name="wall2" static="true" position="1 0 0" velocity="0 0 0" read.name="walls" read.static="walls">
+      <shape id="wall2.shape" type="plane" normal="-1 0 0" offset="-1" read.offset="2 m apart" read.type="walls" assumed="normal"/>
+      <material id="wall2.material" name="concrete" density="2400" restitution="0.7" friction="0.7" read.name="concrete walls" assumed="density friction restitution"/>
+    </body>
+    <body id="ball" name="ball" mass="4.60767" static="false" position="0 0 0.1" velocity="4 0 0" read.name="ball" read.velocity="4 m/s" assumed="mass position">
+      <shape id="ball.shape" type="sphere" radius="0.1" read.type="ball" assumed="radius"/>
+      <material id="ball.material" name="rubber" density="1100" restitution="0.85" friction="0.9" read.name="rubber ball" assumed="density friction restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="3" steps="3000" assumed="dt t_end"/>
+  <observe energy.start="41.3799" energy.end="9.13855">
+    <body id="ball" position="-0.258507 0 0.1" velocity="1.4161 0 0" z_max="0.1" t_z_max="0" first_contact.t="0.225" first_contact.with="wall2" first_contact.speed="4" first_contact.range="0.9"/>
+    <contact t="0.225" a="ball" b="wall2" speed="4"/>
+    <contact t="0.809" a="ball" b="wall1" speed="3.08545"/>
+    <contact t="1.566" a="ball" b="wall2" speed="2.38"/>
+    <contact t="2.547" a="ball" b="wall1" speed="1.83584"/>
+  </observe>
+  <unread></unread>
+</universe>

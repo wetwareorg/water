@@ -333,6 +333,22 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("on no spring", r.stderr)
 
+    def test_slide_stopping_distance(self):
+        _, _, _, f = flow("A 65 kg block slides at 3 m/s on a steel floor.", "Slide 2 m by changing the speed.")
+        self.assertTrue(f.reached)
+        expected_v = math.sqrt(2 * math.sqrt(0.35 * 0.6) * 9.80665 * 2.0)
+        self.assertAlmostEqual(f.best.control, expected_v, delta=0.02)
+        self.assertAlmostEqual(f.best.observed, 2.0, delta=0.01)
+
+    def test_viscous_floor_coasting(self):
+        _, _, _, f = flow("A 2 cm tungsten sphere rolls at 4 m/s on a concrete floor through oil.", "Travel 1.5 m by changing the speed.")
+        self.assertTrue(f.reached)
+        self.assertAlmostEqual(f.best.observed, 1.5, delta=0.01)
+
+    def test_unstopped_slide_is_unobserved(self):
+        t, _ = read("A 1 kg block slides at 5 m/s on a steel floor for 0.1 s.")
+        self.assertIsNone(observe(t, "block", "range")[0])
+
     def test_examples_are_current(self):
         """examples/flow-*/ is exactly what `water flow --out` writes today."""
         self.assertTrue(FLOWS)

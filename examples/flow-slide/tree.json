@@ -1,0 +1,165 @@
+{
+ "kind": "universe",
+ "id": "universe",
+ "attrs": {
+  "units": "SI",
+  "axes": "z-up",
+  "engine": "water/0",
+  "dt": 0.001,
+  "t_end": 2.0
+ },
+ "children": [
+  {
+   "kind": "field",
+   "id": "gravity",
+   "attrs": {
+    "type": "gravity",
+    "g": [
+     0.0,
+     0.0,
+     -9.80665
+    ]
+   },
+   "children": [],
+   "assumed": [
+    "g"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ground",
+   "attrs": {
+    "name": "ground",
+    "static": true,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ground.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "offset": 0.0
+     },
+     "children": [],
+     "read": {
+      "type": "floor"
+     },
+     "assumed": [
+      "normal",
+      "offset"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ground.material",
+     "attrs": {
+      "name": "steel",
+      "density": 7850.0,
+      "restitution": 0.8,
+      "friction": 0.6
+     },
+     "children": [],
+     "read": {
+      "name": "steel floor"
+     },
+     "assumed": [
+      "density",
+      "friction",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "floor",
+    "static": "floor"
+   }
+  },
+  {
+   "kind": "body",
+   "id": "block",
+   "attrs": {
+    "name": "block",
+    "mass": 65.0,
+    "static": false,
+    "position": [
+     0.0,
+     0.0,
+     0.204503112113
+    ],
+    "velocity": [
+     4.2397924943839795,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "block.shape",
+     "attrs": {
+      "type": "box",
+      "size": [
+       0.409006224226,
+       0.409006224226,
+       0.409006224226
+      ]
+     },
+     "children": [],
+     "read": {
+      "type": "block"
+     },
+     "assumed": [
+      "size"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "block.material",
+     "attrs": {
+      "name": "plastic",
+      "density": 950.0,
+      "restitution": 0.7,
+      "friction": 0.35
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "block",
+    "mass": "65 kg",
+    "velocity": "steer: Slide 2 m by changing the speed."
+   },
+   "assumed": [
+    "position"
+   ]
+  }
+ ],
+ "read": {
+  "text": "A 65 kg block slides at 3 m/s on a steel floor."
+ },
+ "assumed": [
+  "dt",
+  "t_end"
+ ]
+}
