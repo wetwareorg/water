@@ -1,0 +1,60 @@
+<universe id="sha256:ac85ddbf808e76b43dbff812a395d47a8792ee8e1edc9f45a5ec1e242fcd117f" engine="water/0" units="SI" axes="z-up">
+  <read>A 2 kg steel ball is dropped from 10 m onto a wooden floor.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" read.name="floor" read.static="floor">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" read.type="floor" assumed="normal offset"/>
+      <material id="ground.material" name="wood" density="600" restitution="0.5" friction="0.4" read.name="wooden floor" assumed="density friction restitution"/>
+    </body>
+    <body id="ball" name="ball" mass="2" static="false" position="0 0 5.13693" velocity="0 0 0" read.mass="2 kg" read.name="ball" read.position="steer: From what height must it be dropped to hit the ground at 10 m/s?" assumed="velocity">
+      <shape id="ball.shape" type="sphere" radius="0.039327" read.type="ball" assumed="radius"/>
+      <material id="ball.material" name="steel" density="7850" restitution="0.8" friction="0.6" read.name="steel ball" assumed="density friction restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="5.3" steps="5300" assumed="dt t_end"/>
+  <observe energy.start="100.752" energy.end="0.771332">
+    <body id="ball" position="0 0 0.039327" velocity="0 0 0" z_max="5.13693" t_z_max="0" first_contact.t="1.02" first_contact.with="ground" first_contact.speed="9.99788" first_contact.range="0"/>
+    <contact t="1.02" a="ball" b="ground" speed="9.99788"/>
+    <contact t="2.31" a="ball" b="ground" speed="6.32246"/>
+    <contact t="3.126" a="ball" b="ground" speed="3.99865"/>
+    <contact t="3.642" a="ball" b="ground" speed="2.52636"/>
+    <contact t="3.968" a="ball" b="ground" speed="1.59425"/>
+    <contact t="4.174" a="ball" b="ground" speed="1.00697"/>
+    <contact t="4.304" a="ball" b="ground" speed="0.633096"/>
+    <contact t="4.386" a="ball" b="ground" speed="0.398837"/>
+  </observe>
+  <unread></unread>
+  <flow runtime="type2" type1="sha256:1088b2c5217d2daa437615e0aea8dc76ad77256eb1661299f045c57321c0e38d" body="ball" observe="first_contact.speed" mode="target" target="10" control="height" unit="m" bounds="1 100" start="10" result="5.13693" observed="9.99788" reached="true" thoughts="29" read.target="10 m/s" read.control="height">
+    <steer>From what height must it be dropped to hit the ground at 10 m/s?</steer>
+    <think i="0" height="10" observed="13.9794" universe="sha256:1088b2c5217d2daa437615e0aea8dc76ad77256eb1661299f045c57321c0e38d"/>
+    <think i="1" height="1" observed="4.33944" universe="sha256:6710ca2c3496e2f83cd3408b848a740c3b4f7a8e369950c6dd86df1801240114"/>
+    <think i="2" height="1.77828" observed="5.83986" universe="sha256:8be8cad8a3e02b5bab4727618e2ac4aac22370075640aa01194e16e456e6adaf"/>
+    <think i="3" height="3.16228" observed="7.83061" universe="sha256:713723396373c7acd200634838f4ffe10ce5349feab962d8d24a7889aebfdffb"/>
+    <think i="4" height="5.62341" observed="10.4686" universe="sha256:53c91098f8cdc614387ef84512e6c81068136eba86ff05f8fd42e581d651cc8c"/>
+    <think i="5" height="10" observed="13.9794" universe="sha256:d36574668ca85ae871af4dd2aaf25ac90bdfb8f55aaf034ac726f0a208926195"/>
+    <think i="6" height="17.7828" observed="18.6572" universe="sha256:c3ce5570238771bea99f34863cc1b844ee3604c18819b9b329593f48dacc93de"/>
+    <think i="7" height="31.6228" observed="24.8844" universe="sha256:b7edda5e469ec8bd252def9dec44827dd652884f36a2b4e8a757f768a0942e5e"/>
+    <think i="8" height="56.2341" observed="33.2004" universe="sha256:bde8b52733ee1f234d4afb4a1752c301e76690617e61f51a98d0b5f56a5e6f9c"/>
+    <think i="9" height="100" observed="44.2819" universe="sha256:9c2cedfdac9234651031def50e53b873e2d232bc452419ac43c5afb5a5ee1769"/>
+    <think i="10" height="5.07681" observed="9.93904" universe="sha256:a386efd033abe034a17590e22f158c4dcd18c7818f0bc3ba8ec5d96589f35189"/>
+    <think i="11" height="5.13693" observed="9.99788" universe="sha256:ac85ddbf808e76b43dbff812a395d47a8792ee8e1edc9f45a5ec1e242fcd117f"/>
+    <think i="12" height="5.1411" observed="10.0077" universe="sha256:839c2f4ff77f2edff2ce1d3360f8825ddd5f749b8e91c0b0977169669e41069f"/>
+    <think i="13" height="5.13783" observed="9.99788" universe="sha256:b1496948bde3843a12fac5a69a3a47e5ee475b3cb22c7602116ca188f8c53ae2"/>
+    <think i="14" height="5.13853" observed="9.99788" universe="sha256:6bb94367f847b2e2365f9adae40c6f1c371d64ce07e1ce783df4511eb61be980"/>
+    <think i="15" height="5.13945" observed="9.99788" universe="sha256:219757d1a425270623c679d6fce43baadc3a2d3a053d8dc3a00dd940162ed87a"/>
+    <think i="16" height="5.14031" observed="9.99788" universe="sha256:0a6a99909fb53ebc14fc0d238a3cda5fb0e2709130f8922eacc2323f81fd20c4"/>
+    <think i="17" height="5.14085" observed="10.0077" universe="sha256:d83561b6cdb852f6bf8de192cb9b5c60441ee164567efce9dfe54948aad89094"/>
+    <think i="18" height="5.14043" observed="9.99788" universe="sha256:92e530f035dd0975d8c96eeab579d20e5c5afa59f6b1311fd3bf0b8f3e905f82"/>
+    <think i="19" height="5.14052" observed="9.99788" universe="sha256:ab4a8c626fa6cd1ca082f1878e0fd91e3c20006c346a17d3c90c1ff2012749cb"/>
+    <think i="20" height="5.14064" observed="9.99788" universe="sha256:a0f121647fcca7d65857e18d1bd17e9b215392bead9ce5f9e176600dcc9df45c"/>
+    <think i="21" height="5.14075" observed="10.0077" universe="sha256:32f49a044c28abd18f41629ab88163736f56ec66d4ff6c7644570c02f66d2e61"/>
+    <think i="22" height="5.14066" observed="9.99788" universe="sha256:c542a371652d6af311690cb9dbdee1f5cf35e4335af98c008d8478c88e7b515e"/>
+    <think i="23" height="5.14068" observed="9.99788" universe="sha256:0ad93835b3d1d9e53ae8bd4decee6ae1c6b4775306b6e3dd3a26069a22d37bd2"/>
+    <think i="24" height="5.14071" observed="9.99788" universe="sha256:648936bb9594bb97f49cb65da6a72bc5c676f877c0823a6f6e025523f2a14059"/>
+    <think i="25" height="5.14073" observed="9.99788" universe="sha256:5d68abd77e65934ff83bd7b4bb42279b08e4763a2cc7bb7a9fac6bb670aea4c0"/>
+    <think i="26" height="5.14074" observed="9.99788" universe="sha256:e0a2a6dfe9e09c49834ca3cc524164c76eeb8d34d319bce940191600716c7e7b"/>
+    <think i="27" height="5.14075" observed="10.0077" universe="sha256:b4f7c4861f3fe5868688cd523d127fe8da3e0ca0187c8739952a3f3a3b611dc9"/>
+    <think i="28" height="5.14075" observed="9.99788" universe="sha256:e8dccbc455db171d1630a88f9bd828119c016cf00c5a67436a51f3f4807f2cb2"/>
+    <unread></unread>
+  </flow>
+</universe>

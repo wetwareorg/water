@@ -1,0 +1,59 @@
+<universe id="sha256:c9c051746cf560dd83411db2aee1e6ae0f1d04991aec51b8036453b8e6b573b3" engine="water/0" units="SI" axes="z-up">
+  <read>A ball is thrown at 20 m/s at 30 degrees.</read>
+  <tree>
+    <field id="gravity" type="gravity" g="0 0 -9.80665" assumed="g"/>
+    <body id="ground" name="ground" static="true" position="0 0 0" velocity="0 0 0" assumed="name static">
+      <shape id="ground.shape" type="plane" normal="0 0 1" offset="0" assumed="normal offset type"/>
+      <material id="ground.material" name="concrete" density="2400" restitution="0.7" friction="0.7" assumed="density friction name restitution"/>
+    </body>
+    <body id="ball" name="ball" mass="3.97935" static="false" position="0 0 0.1" velocity="14.0889 0 14.1952" read.name="ball" read.velocity="steer: At what angle does it land farthest?" assumed="mass position">
+      <shape id="ball.shape" type="sphere" radius="0.1" read.type="ball" assumed="radius"/>
+      <material id="ball.material" name="plastic" density="950" restitution="0.7" friction="0.35" assumed="density friction name restitution"/>
+    </body>
+  </tree>
+  <mechanics integrator="velocity-verlet" dt="0.001" t_end="7.1" steps="7100" assumed="dt t_end"/>
+  <observe energy.start="799.773" energy.end="446.081">
+    <body id="ball" position="100.031 0 0.981041" velocity="14.0889 0 -2.54151" z_max="10.3738" t_z_max="1.448" first_contact.t="2.896" first_contact.with="ground" first_contact.speed="14.2" first_contact.range="40.8015"/>
+    <contact t="2.896" a="ball" b="ground" speed="14.2"/>
+    <contact t="4.924" a="ball" b="ground" speed="9.94299"/>
+    <contact t="6.344" a="ball" b="ground" speed="6.96045"/>
+  </observe>
+  <unread></unread>
+  <flow runtime="type2" type1="sha256:4113cf1736ae303b409a7856618fc3f55a1c1d01a5c9b8d739a4b60964a5c31f" body="ball" observe="first_contact.range" mode="max" control="angle" unit="degrees" bounds="0 90" start="30" result="45.2153" observed="40.8015" thoughts="33" read.control="angle">
+    <steer>At what angle does it land farthest?</steer>
+    <think i="0" angle="30" observed="35.3338" universe="sha256:4113cf1736ae303b409a7856618fc3f55a1c1d01a5c9b8d739a4b60964a5c31f"/>
+    <think i="1" angle="0" observed="none" universe="sha256:17bb5f678b469eddc8674141f8e0ee5c36092aee658d04a5cdfd58ce452b861c"/>
+    <think i="2" angle="11.25" observed="15.6141" universe="sha256:45fabaf0903fd699b04dff97d2322cfe57fe4b80a7bb5de5e23b04b6e0771ec5"/>
+    <think i="3" angle="22.5" observed="28.8435" universe="sha256:2aa47095743da622c65417dd9b85379d407ab43047bc52e0be9bacd99efca26c"/>
+    <think i="4" angle="33.75" observed="37.6988" universe="sha256:559d6c0b8ce866475047c8eb0f4c94d45e9eca7455ce26ddcbb1af51d68c539e"/>
+    <think i="5" angle="45" observed="40.8001" universe="sha256:fb3131137701a7414529796ada6379203db96dbbb02a82027fd0868da5a3defc"/>
+    <think i="6" angle="56.25" observed="37.6899" universe="sha256:744fe2d3ec4ac4abfd7717a1982047428d126f34eb8796a6081528ead67e75db"/>
+    <think i="7" angle="67.5" observed="28.8467" universe="sha256:09a44b40ba578d18314636cc6330a0bbe4cc869722e1e5d1d27fa03ff83b63de"/>
+    <think i="8" angle="78.75" observed="15.6111" universe="sha256:3223bac747d1e17ffb361b2bf4415148f6c691e5a6067530e4f337570d4de115"/>
+    <think i="9" angle="90" observed="4.99533e-15" universe="sha256:229bf007436f09581a0ae959bec31302e7de8786422df4501eedb75f174f4ce8"/>
+    <think i="10" angle="42.3442" observed="40.6216" universe="sha256:a1264bf47b0221dae1b1c299613f57d1356c5b34e8ce1f6d2dbeb959d58a4cd5"/>
+    <think i="11" angle="47.6558" observed="40.6171" universe="sha256:61914cb7eef398b6d8326e3ce1408a10f083f070f670aba1077f76c2b17fcfdb"/>
+    <think i="12" angle="39.0615" observed="39.9261" universe="sha256:8f7a811462bd7675b200da72123777b37b4bb0b1ef15ef87a490ed0a88108f93"/>
+    <think i="13" angle="44.3731" observed="40.7866" universe="sha256:9d6aa9556c8cc3499b82bd2ee56a5540e981012ada9f0c2fe0b14730164112d4"/>
+    <think i="14" angle="45.6269" observed="40.7848" universe="sha256:9de17b3300a78ae3642d121ec78557028298b808c4175fd2c1e9a5af97203394"/>
+    <think i="15" angle="43.5981" observed="40.7432" universe="sha256:ca48394cf9ec5ac1cc454d09aef5a5884b244836c82386ac07138fff29aa5169"/>
+    <think i="16" angle="44.852" observed="40.7919" universe="sha256:5f9b071ce581dcd3657263c9415c1d2e307be977a05fbfb1853feb2887c2fbc0"/>
+    <think i="17" angle="45.148" observed="40.7933" universe="sha256:b130bfaf4ec4cca39d3731d91fe2053fa25ba8b82ee6a64170fa9b5b560f961a"/>
+    <think i="18" angle="45.3309" observed="40.7887" universe="sha256:bf716593d597d4fecb6fbd7afc6edf5c062b38f87791c4a72f3ea07d3853c189"/>
+    <think i="19" angle="45.0349" observed="40.7893" universe="sha256:78a12f40f9fd2d926328189f8ba64815256ad07638ee99d9920e57cc62e804da"/>
+    <think i="20" angle="45.2179" observed="40.7996" universe="sha256:799a9e0bef041d42b37e6cc376c31a21c8726a0b2a7bed9b4d2cdd0526207914"/>
+    <think i="21" angle="45.2611" observed="40.7967" universe="sha256:854497eef3efcacbb5850377bc2f5e863f8ab8eef3a3fdab4720a856555163d7"/>
+    <think i="22" angle="45.1912" observed="40.7905" universe="sha256:c8763e8e33215ffe06d3a7da7427f8ce2ed98c20c3c47a4c3340f8d258b1b713"/>
+    <think i="23" angle="45.2344" observed="40.7878" universe="sha256:acd7bc1dd5b17427045328473703667fee394dc397a4716b05f766e5439c8852"/>
+    <think i="24" angle="45.2077" observed="40.7928" universe="sha256:5fc38a2ea9b07f4e78fe934f3deeb5b6224403bd08b54cd1475f22b200993b94"/>
+    <think i="25" angle="45.2242" observed="40.7951" universe="sha256:5807f690789754941a9e57f5baadd3ae2321ca996f80aa9771631262145402d4"/>
+    <think i="26" angle="45.214" observed="40.7883" universe="sha256:d0cf6a425c82a7b8782b13583d3b3d1190b29c97e87c7c37f146316c6be665e1"/>
+    <think i="27" angle="45.2203" observed="40.7979" universe="sha256:0d93e3f4e4367011deacff58193c200e3d4940b9dcb33386bc9b59c2ddc57c88"/>
+    <think i="28" angle="45.2164" observed="40.8007" universe="sha256:50e403808b0185f8d4a828e8f0b2fd32754add202f9fb62845d93b86009bc6de"/>
+    <think i="29" angle="45.2155" observed="40.8013" universe="sha256:2ab0f618680207bffd34921237073fd578baa527cf0f7eede502debaf7083f3d"/>
+    <think i="30" angle="45.2149" observed="40.7876" universe="sha256:7a39f348a3ee9099cdfe3c8bb91291334a5c49d121015e0ccf5a8a5c640dcebc"/>
+    <think i="31" angle="45.2158" observed="40.8011" universe="sha256:b0c9a7c259665fe4906772c58966024ccf57c0be8a039b21c9088857b8fafb90"/>
+    <think i="32" angle="45.2153" observed="40.8015" universe="sha256:c9c051746cf560dd83411db2aee1e6ae0f1d04991aec51b8036453b8e6b573b3"/>
+    <unread></unread>
+  </flow>
+</universe>

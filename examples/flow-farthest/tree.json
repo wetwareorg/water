@@ -1,0 +1,157 @@
+{
+ "kind": "universe",
+ "id": "universe",
+ "attrs": {
+  "units": "SI",
+  "axes": "z-up",
+  "engine": "water/0",
+  "dt": 0.001,
+  "t_end": 7.1
+ },
+ "children": [
+  {
+   "kind": "field",
+   "id": "gravity",
+   "attrs": {
+    "type": "gravity",
+    "g": [
+     0.0,
+     0.0,
+     -9.80665
+    ]
+   },
+   "children": [],
+   "assumed": [
+    "g"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ground",
+   "attrs": {
+    "name": "ground",
+    "static": true,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ground.shape",
+     "attrs": {
+      "type": "plane",
+      "normal": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "offset": 0.0
+     },
+     "children": [],
+     "assumed": [
+      "normal",
+      "offset",
+      "type"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ground.material",
+     "attrs": {
+      "name": "concrete",
+      "density": 2400.0,
+      "restitution": 0.7,
+      "friction": 0.7
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "assumed": [
+    "name",
+    "static"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "ball",
+   "attrs": {
+    "name": "ball",
+    "mass": 3.97935069455,
+    "static": false,
+    "position": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "velocity": [
+     14.088905616761673,
+     0.0,
+     14.19516602658702
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "ball.shape",
+     "attrs": {
+      "type": "sphere",
+      "radius": 0.1
+     },
+     "children": [],
+     "read": {
+      "type": "ball"
+     },
+     "assumed": [
+      "radius"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "ball.material",
+     "attrs": {
+      "name": "plastic",
+      "density": 950.0,
+      "restitution": 0.7,
+      "friction": 0.35
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "ball",
+    "velocity": "steer: At what angle does it land farthest?"
+   },
+   "assumed": [
+    "mass",
+    "position"
+   ]
+  }
+ ],
+ "read": {
+  "text": "A ball is thrown at 20 m/s at 30 degrees."
+ },
+ "assumed": [
+  "dt",
+  "t_end"
+ ]
+}

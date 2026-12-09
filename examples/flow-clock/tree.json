@@ -1,0 +1,148 @@
+{
+ "kind": "universe",
+ "id": "universe",
+ "attrs": {
+  "units": "SI",
+  "axes": "z-up",
+  "engine": "water/0",
+  "dt": 0.001,
+  "t_end": 11.3
+ },
+ "children": [
+  {
+   "kind": "field",
+   "id": "gravity",
+   "attrs": {
+    "type": "gravity",
+    "g": [
+     0.0,
+     0.0,
+     -9.80665
+    ]
+   },
+   "children": [],
+   "assumed": [
+    "g"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "pivot",
+   "attrs": {
+    "name": "pivot",
+    "static": true,
+    "position": [
+     0.0,
+     0.0,
+     2.5
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "pivot.shape",
+     "attrs": {
+      "type": "point"
+     },
+     "children": [],
+     "assumed": [
+      "type"
+     ]
+    }
+   ],
+   "assumed": [
+    "name",
+    "position",
+    "static"
+   ]
+  },
+  {
+   "kind": "body",
+   "id": "bob",
+   "attrs": {
+    "name": "bob",
+    "mass": 1.0,
+    "static": false,
+    "position": [
+     0.17195537012018444,
+     0.0,
+     1.5247926356523607
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "children": [
+    {
+     "kind": "shape",
+     "id": "bob.shape",
+     "attrs": {
+      "type": "sphere",
+      "radius": 0.0631048291312
+     },
+     "children": [],
+     "read": {
+      "type": "bob"
+     },
+     "assumed": [
+      "radius"
+     ]
+    },
+    {
+     "kind": "material",
+     "id": "bob.material",
+     "attrs": {
+      "name": "plastic",
+      "density": 950.0,
+      "restitution": 0.7,
+      "friction": 0.35
+     },
+     "children": [],
+     "assumed": [
+      "density",
+      "friction",
+      "name",
+      "restitution"
+     ]
+    }
+   ],
+   "read": {
+    "name": "bob",
+    "mass": "1 kg",
+    "position": "steer: A period of 2 s."
+   },
+   "assumed": [
+    "velocity"
+   ]
+  },
+  {
+   "kind": "joint",
+   "id": "rod",
+   "attrs": {
+    "type": "rod",
+    "a": "pivot",
+    "b": "bob",
+    "length": 0.9902515098655689
+   },
+   "children": [],
+   "read": {
+    "type": "pendulum",
+    "length": "steer: A period of 2 s."
+   }
+  }
+ ],
+ "read": {
+  "text": "A simple pendulum of length 2 m with a 1 kg bob is released from 10 degrees."
+ },
+ "assumed": [
+  "dt",
+  "t_end"
+ ]
+}
