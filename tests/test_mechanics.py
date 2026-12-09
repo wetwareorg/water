@@ -142,6 +142,25 @@ class MechanicsTest(unittest.TestCase):
         hits = [e["speed"] for e in o["events"] if e.get("b") == "ground"]
         self.assertAlmostEqual(hits[1], hits[0], delta=0.02 * hits[0])
 
+    def test_gentle_wall_impact_bounces(self):
+        o = run("A ball rolls toward a wall at 0.01 m/s from 0.01 m away.")
+        self.assertTrue(any(e.get("b") == "wall" for e in o["events"]))
+        self.assertLess(o["bodies"]["ball"]["velocity"][0], 0)
+
+    def test_period_of_drifting_spring_pair(self):
+        t, _ = read("Two 1 kg blocks connected by a spring with k = 50 N/m on a frictionless table, stretched 0.2 m, move at 3 m/s.")
+        obs, _ = simulate(t)
+        self.assertAlmostEqual(obs["bodies"]["block2"]["period"], 2 * math.pi * math.sqrt(0.5 / 50), places=2)
+
+    def test_trace_samples_every_nth_step(self):
+        t, _ = read("A ball is dropped from 1 m for 4 ms with a time step of 1 ms.")
+        _, samples = simulate(t, trace_every=2)
+        self.assertEqual([round(s[0], 6) for s in samples], [0.002, 0.004])
+
+    def test_friction_stop_never_moves_backward(self):
+        t, _ = read("A block slides at 0.01 m/s on a wooden floor with a time step of 10 ms.")
+        self.assertGreaterEqual(simulate(t)[0]["bodies"]["block"]["position"][0], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

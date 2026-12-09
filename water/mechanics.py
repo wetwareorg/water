@@ -89,7 +89,7 @@ def world(tree: Node) -> World:
             e, mu = (mat.attrs["restitution"], mat.attrs["friction"]) if mat else (1.0, 0.0)
             t = sh.attrs["type"]
             vol = 4 / 3 * math.pi * sh.attrs["radius"] ** 3 if t == "sphere" else (math.prod(sh.attrs["size"]) if t == "box" else 0.0)
-            static = bool(a.get("static"))
+            static = a.get("static") is True
             plane = None
             if t == "plane":
                 n = sh.attrs["normal"]
@@ -232,6 +232,11 @@ def step(w: World, t: float, events: list):
         vt1 = sub(v1[i], mul(n, dot(v1[i], n)))
         if dot(vt1, vt) < 0:
             v1[i] = sub(v1[i], vt1)
+            vt0 = sub(vs[i], mul(n, dot(vs[i], n)))
+            at0 = norm(sub(a0[i], mul(n, dot(a0[i], n))))
+            dx = sub(x1[i], xs[i])
+            ts = min(dt, norm(vt0) / at0) if at0 else dt
+            x1[i] = add(sub(x1[i], sub(dx, mul(n, dot(dx, n)))), mul(vt0, ts / 2))
     for i, b in enumerate(w.bodies):
         if b.w:
             b.x, b.v = x1[i], v1[i]
@@ -298,8 +303,6 @@ def _overlap(a, b):
 
 
 def _contacts(w: World, t: float, events: list):
-    gmag = norm(w.g)
-    v_rest = 2 * gmag * w.dt + 1e-9
     dyn = [b for b in w.bodies if b.w]
     for b in dyn:
         for p in w.bodies:
@@ -313,7 +316,7 @@ def _contacts(w: World, t: float, events: list):
             vn = dot(b.v, n)
             if vn >= 0:
                 continue
-            if -vn <= v_rest:
+            if -vn <= 2 * max(0.0, -dot(w.g, n)) * w.dt + 1e-9:
                 b.v = sub(b.v, mul(n, vn))
             else:
                 e = math.sqrt(b.e * p.e)
@@ -344,7 +347,8 @@ def _along(b, axis):
     if isinstance(axis, Body):
         r = sub(b.x, axis.x)
         return r[2] * b.v[0] - r[0] * b.v[2]
-    return dot(b.v, axis)
+    direction, other = axis
+    return dot(sub(b.v, other.v), direction)
 
 
 def simulate(tree: Node, trace_every: int = 0):
@@ -362,7 +366,7 @@ def simulate(tree: Node, trace_every: int = 0):
             axis = other  # swing: count reversals of angular velocity about the pivot
         else:
             d = sub(end.x, other.x)
-            axis = mul(d, 1 / norm(d)) if norm(d) else [1.0, 0.0, 0.0]
+            axis = (mul(d, 1 / norm(d)) if norm(d) else [1.0, 0.0, 0.0], other)  # stretch rate along the spring
         axes[end.id] = (axis, _along(end, axis), [])
     events: list = []
     samples = []
@@ -384,7 +388,7 @@ def simulate(tree: Node, trace_every: int = 0):
                 if prev > 0 >= cur:
                     cross.append(t)
                 axes[b.id] = (axis, cur, cross)
-        if trace_every and k % trace_every == 0:
+        if trace_every and (k + 1) % trace_every == 0:
             samples.append((t, [(b.id, list(b.x), list(b.v)) for b in dyn]))
     w.dt = dt
     obs = {"steps": steps, "energy": {"start": e0, "end": energy(w)}, "events": events, "bodies": {}}
