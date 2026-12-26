@@ -1,5 +1,7 @@
 # water
 
+> **Resurrected legacy engine.** Unarchived 2026-12-26 for integration into the wetware Discord fleet, [`wetwarehq/disco-`](https://github.com/wetwarehq/disco-) ([WET-198](https://linear.app/wetwarehq/issue/WET-198/osdisco)).
+
 The cybernetic physics engine of Wetware.
 
 ```
