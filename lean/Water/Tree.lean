@@ -51,8 +51,13 @@ theorem allowed_descends (k c : Kind) (h : allowed k c = true) : level c = level
 def types : Kind → List String
   | .field => ["gravity", "fluid"]
   | .shape => ["sphere", "box", "point", "plane"]
-  | .joint => ["spring", "rod"]
+  | .joint => ["spring", "rod", "spherical", "fixed", "hinge", "slide"]
   | _ => []
+
+def integrators : List String := ["velocity-verlet", "avbd"]
+
+def supportRelations : List String :=
+  ["supported_by", "on_surface", "attached_to", "inside", "hinged_to"]
 
 structure Node where
   kind : String
@@ -93,6 +98,21 @@ def vec? : Option Json → Option (List JsonNumber)
     if xs.size = 3 then xs.toList.mapM fun | .num x => some x | _ => none else none
   | _ => none
 
+def vec4? : Option Json → Option (List JsonNumber)
+  | some (.arr xs) =>
+    if xs.size = 4 then xs.toList.mapM fun | .num x => some x | _ => none else none
+  | _ => none
+
+def isBool : Option Json → Bool
+  | some (.bool _) => true
+  | _ => false
+
+def isNonnegInt (j : Option Json) : Bool :=
+  (num? j).any fun x => x.mantissa ≥ 0 && x.exponent == 0
+
+def nle (x y : JsonNumber) : Bool :=
+  x.mantissa * (10 ^ y.exponent : Int) ≤ y.mantissa * (10 ^ x.exponent : Int)
+
 def isStatic (n : Node) : Bool := get? n "static" == some (.bool true)
 
 def typeOf (n : Node) : String := (str? (get? n "type")).getD "None"
@@ -115,6 +135,9 @@ def nodeErrors (bodyIds dynIds : List String) (n : Node) : List String := Id.run
   | some .universe =>
     for f in ["dt", "t_end"] do
       if !isPos (get? n f) then e := e ++ [err s!"{f} must be > 0"]
+    if let some iv := get? n "integrator" then
+      let s := (str? (some iv)).getD "None"
+      if !integrators.contains s then e := e ++ [err s!"unknown integrator {s}"]
   | some .body =>
     if (shapeOf n).length != 1 then e := e ++ [err "body needs exactly one shape"]
     if (n.children.filter (·.kind == "material")).length > 1 then e := e ++ [err "body has more than one material"]
@@ -125,6 +148,22 @@ def nodeErrors (bodyIds dynIds : List String) (n : Node) : List String := Id.run
     else if !isPos (get? n "mass") then e := e ++ [err "mass must be > 0"]
     if ((shapeOf n).head?.any (typeOf · == "plane")) && !isStatic n then
       e := e ++ [err "a plane must be static"]
+    if (get? n "quaternion").isSome && !((vec4? (get? n "quaternion")).any (·.any (·.mantissa != 0))) then
+      e := e ++ [err "quaternion must be a nonzero 4-vector"]
+    if (get? n "angular_velocity").isSome && (vec? (get? n "angular_velocity")).isNone then
+      e := e ++ [err "angular_velocity must be a 3-vector"]
+    if (get? n "lock_rotation").isSome && !isBool (get? n "lock_rotation") then
+      e := e ++ [err "lock_rotation must be a bool"]
+    for f in ["collision_group", "collision_mask"] do
+      if (get? n f).isSome && !isNonnegInt (get? n f) then
+        e := e ++ [err s!"{f} must be a non-negative int"]
+    if let some sv := get? n "support" then
+      let s := (str? (some sv)).getD "None"
+      if s == n.id then e := e ++ [err "support cannot be self"]
+      else if !bodyIds.contains s then e := e ++ [err s!"support {s} is not a body"]
+    if let some rv := get? n "support_relation" then
+      let r := (str? (some rv)).getD "None"
+      if !supportRelations.contains r then e := e ++ [err s!"unknown support_relation {r}"]
   | some .shape =>
     let t := typeOf n
     if t == "sphere" && !isPos (get? n "radius") then e := e ++ [err "radius must be > 0"]
@@ -149,11 +188,27 @@ def nodeErrors (bodyIds dynIds : List String) (n : Node) : List String := Id.run
       if !bodyIds.contains x then e := e ++ [err s!"end {x} is not a body"]
     if a == b then e := e ++ [err "joint ends must differ"]
     else if !(dynIds.contains a || dynIds.contains b) then e := e ++ [err "joint needs a dynamic end"]
-    if typeOf n == "spring" then
+    let jt := typeOf n
+    if jt == "spring" then
       if !isPos (get? n "stiffness") then e := e ++ [err "stiffness must be > 0"]
       if !isNonneg (get? n "rest_length") then e := e ++ [err "rest_length must be >= 0"]
       if !isNonneg (get? n "damping") then e := e ++ [err "damping must be >= 0"]
-    if typeOf n == "rod" && !isPos (get? n "length") then e := e ++ [err "length must be > 0"]
+    if jt == "rod" && !isPos (get? n "length") then e := e ++ [err "length must be > 0"]
+    if ["spherical", "fixed", "hinge", "slide"].contains jt then
+      for f in ["anchor_a", "anchor_b"] do
+        if (get? n f).isSome && (vec? (get? n f)).isNone then
+          e := e ++ [err s!"{f} must be a 3-vector"]
+      if ["hinge", "slide"].contains jt && !((vec? (get? n "axis")).any (·.any (·.mantissa != 0))) then
+        e := e ++ [err "axis must be a nonzero 3-vector"]
+      for f in ["limit_low", "limit_high"] do
+        if (get? n f).isSome && (num? (get? n f)).isNone then
+          e := e ++ [err s!"{f} must be a number"]
+      if let (some lo, some hi) := (num? (get? n "limit_low"), num? (get? n "limit_high")) then
+        if !nle lo hi then e := e ++ [err "limit_low must be <= limit_high"]
+      if (get? n "compliance").isSome && !isNonneg (get? n "compliance") then
+        e := e ++ [err "compliance must be >= 0"]
+      if (get? n "damping").isSome && !isNonneg (get? n "damping") then
+        e := e ++ [err "damping must be >= 0"]
   | none => pure ()
   return e
 

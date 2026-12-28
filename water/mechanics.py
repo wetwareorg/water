@@ -351,8 +351,24 @@ def _along(b, axis):
     return dot(sub(b.v, other.v), direction)
 
 
+def _needs_avbd(tree: Node) -> bool:
+    if tree.attrs.get("integrator") == "avbd":
+        return True
+    if tree.attrs.get("integrator") == "velocity-verlet":
+        return False
+    for c in tree.children:
+        if c.kind == "joint" and c.attrs.get("type") in ("spherical", "fixed", "hinge", "slide"):
+            return True
+        if c.kind == "body" and any(k in c.attrs for k in ("quaternion", "angular_velocity", "collision_group", "collision_mask")):
+            return True
+    return False
+
+
 def simulate(tree: Node, trace_every: int = 0):
     """Run the universe to t_end; return (observations, samples)."""
+    if _needs_avbd(tree):
+        from .avbd import simulate_avbd
+        return simulate_avbd(tree, trace_every=trace_every)
     w = world(tree)
     dt = w.dt
     steps = max(1, math.ceil(w.t_end / dt - 1e-9))
